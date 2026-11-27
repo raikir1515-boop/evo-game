@@ -562,7 +562,9 @@ function startFeed(){
  S.phase='feed';render();
 }
 function storable(){return S.food>0&&alive().some(sp=>has(sp,'glut')&&!isPara(sp)&&sp.store.length<3&&!mimicBlocked(sp));}
-function hungry(){return alive().some(sp=>!isPara(sp)&&!has(sp,'big')&&sp.eaten.length<need(sp)&&(S.food>0||(wetOK(sp)&&S.wet>0)));}
+function hungry(){return S.food>0&&alive().some(sp=>!isPara(sp)&&!has(sp,'big')&&sp.eaten.length<need(sp));}
+function wetLeft(){return S.wet>0&&alive().some(sp=>!isPara(sp)&&wetOK(sp)&&sp.eaten.length<need(sp));}
+function pollLeft(){return S.pfood>0&&alive().some(sp=>!isPara(sp)&&!has(sp,'poll')&&sp.eaten.length<need(sp));}
 function confirmPop(title,body,yes,fn){
  $('#mbox').innerHTML=`<div style="text-align:center"><h2>${esc(title)}</h2><p>${esc(body)}</p><div class="row" style="justify-content:center"><button class="pri" id="cfy">${esc(yes)}</button><button id="cfn">もどる</button></div></div>`;
  $('#modal').classList.add('show');$('#cfy').onclick=()=>{$('#modal').classList.remove('show');fn();};$('#cfn').onclick=()=>$('#modal').classList.remove('show');
@@ -717,8 +719,11 @@ function next(){if(!alive().length||S.era===ERAS.length-1){if(!S.over){S.over=tr
 function step(){
  const p=S.phase;
  if(p==='cards'){if(nOf('poll')&&alive().some(s=>!has(s,'poll')))startPoll();else rollFood();}
- else if(p==='pollfeed')endPoll();
- else if(p==='feed'){const g2=()=>{if(storable())confirmPop('餌を蓄えられる種がいますがよろしいですか？','貪食の種は、余った餌を3つまで次の時代に持ち越せます。','このまま進む',endFeed);else endFeed();};if(hungry())confirmPop('空腹な種がまだいますがよろしいですか？','餌が足りない種は、足りない分だけ個体数が減ります。','このまま進む',g2);else g2();}
+ else if(p==='pollfeed'){if(pollLeft())confirmPop('送粉の餌が配分されていませんがよろしいですか？','配らなかった送粉の餌はなくなります。','このまま進む',endPoll);else endPoll();}
+ else if(p==='feed'){
+  const g3=()=>{if(storable())confirmPop('餌を蓄えられる種がいますがよろしいですか？','貪食の種は、余った餌を3つまで次の時代に持ち越せます。','このまま進む',endFeed);else endFeed();};
+  const g2=()=>{if(wetLeft())confirmPop('水生昆虫の餌が配分されていませんがよろしいですか？','配らなかった水生の餌はなくなります。','このまま進む',g3);else g3();};
+  if(hungry())confirmPop('空腹な種がまだいますがよろしいですか？','餌が足りない種は、足りない分だけ個体数が減ります。','このまま進む',g2);else g2();}
  else if(p==='pred')rollPred();
  else if(p==='prey')endPrey();
  else if(p==='mass')rollMass();
