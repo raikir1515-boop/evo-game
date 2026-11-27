@@ -110,6 +110,7 @@ table.rank .you{font-size:11px;background:var(--acc);color:#fff;border-radius:6p
 .bigfirst{font-size:13px;font-weight:700;color:#fff;background:#5b5f66;border-radius:10px;padding:3px 8px;width:fit-content}
 .rcards{display:flex;flex-wrap:wrap;gap:2px;margin-top:3px}.rc{display:inline-flex;border-radius:6px;padding:1px;background:#0000000d}.rc.m{background:#f6d365;box-shadow:0 0 0 2px #e0a800}
 .rmvp{font-size:12px;font-weight:700;margin-top:3px;display:flex;align-items:center;justify-content:flex-end;gap:3px;opacity:.85}
+.spsum{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 2px}.spsum span{background:light-dark(#f1e8d8,#3a342a);border-radius:10px;padding:3px 10px;font-size:14px}.spsum b{font-size:18px}.spsum .ex b{color:var(--pred)}
 .bornb{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:700;color:#fff;background:#b8457a;border-radius:10px;padding:3px 8px;width:fit-content}
 .food i{border-radius:3px;background:var(--food);width:14px;height:14px;display:block}.food i.o{background:transparent;border:2px dashed var(--food)}.food i.w{background:var(--wet)}.food i.p{background:var(--poll)}.food i.st{background:#8a5a1a}
 .chips{display:flex;flex-wrap:wrap;gap:4px}.chip{font-size:13px;border:1px solid var(--line);border-radius:6px;padding:0 6px 0 2px;display:inline-flex;align-items:center;gap:2px;background:var(--card);color:var(--ink)}
@@ -947,6 +948,7 @@ function end(){
  const rows=S.hist.map(h=>`<tr><td>${esc(h.era)}<br><span class="mute">個体数 ${h.pop}・形質 ${h.tr}・種 ${h.sp||0}${h.carn?`・肉食 ${h.carn}`:''}${h.para?`・寄生 ${h.para}`:''}</span></td><td class="n">+${h.sub}</td></tr>`).join('');
  $('#mbox').innerHTML=`<div class="mute">結果</div><h2>${a.length?`${a.length}種が現在まで生き抜いた`:'あなたの系統は途絶えた'}</h2>
  <p class="big">${a.length?`${tot}<span style="font-size:22px"> 点　ゲームクリア！</span>`:`0<span style="font-size:20px"> 点（累計 ${c}点）すべて絶滅…</span>`}</p>
+ <div class="spsum"><span>誕生した種 <b>${S.sp.length}</b></span><span>生き残った種 <b>${a.length}</b></span><span class="ex">絶滅した種 <b>${S.sp.length-a.length}</b></span></div>
  <div id="rankbox"><p class="mute" style="margin-top:14px">ランキングを読み込んでいます…</p></div>
  <details style="margin-top:10px"><summary>得点の内訳</summary><table>${rows}${a.length?`<tr><td>完全変態ボーナス（生き残った完全変態の種 1種につき${METAPT}点）</td><td class="n">+${f.meta}</td></tr><tr><td>武器形質ボーナス（個体数4以上の武器形質の種 1種につき${WEAPPT}点）</td><td class="n">+${f.weap}</td></tr><tr><td>警告色ボーナス（警告色の種が2つで10点・3つ以上で15点。いま ${nOf('warn')}種）</td><td class="n">+${f.warn}</td></tr>`:''}<tr><td><b>${a.length?'合計':'累計'}</b></td><td class="n"><b>${a.length?tot:c}</b></td></tr></table></details>
  ${a.length?'':'<p>地球の歴史でも、これまでに現れた種の大半は絶滅したと考えられている。</p>'}
