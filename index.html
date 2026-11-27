@@ -261,9 +261,10 @@ const IC={
  poll:`<g ${F}><circle cx="22" cy="20" r="8"/><circle cx="36" cy="16" r="8"/><circle cx="44" cy="28" r="8"/><circle cx="36" cy="40" r="8"/><circle cx="22" cy="36" r="8"/></g><circle cx="32" cy="28" r="6" fill="currentColor"/><path d="M30 46v14M30 54c-6-2-10-2-14 2"/><g fill="currentColor"><circle cx="50" cy="48" r="1.6"/><circle cx="54" cy="52" r="1.6"/><circle cx="48" cy="54" r="1.6"/></g>`,
  det:`<path d="M6 46C10 30 26 22 50 22c-2 16-16 28-44 24z" ${F} stroke-dasharray="4 2.5"/><circle cx="26" cy="36" r="2.5"/><circle cx="36" cy="31" r="3"/><path d="M6 46l36-20"/><path d="M4 54h56" stroke-width="2"/><g fill="currentColor"><circle cx="12" cy="59" r="1.8"/><circle cx="22" cy="60" r="2.2"/><circle cx="34" cy="59" r="1.8"/><circle cx="46" cy="60" r="2.2"/><circle cx="56" cy="59" r="1.6"/></g>`,
  para:`<g ${F}><circle cx="12" cy="48" r="6"/><circle cx="22" cy="50" r="6.5"/><circle cx="33" cy="50" r="6.5"/><circle cx="44" cy="48" r="6"/></g><circle cx="52" cy="44" r="5" ${F2}/><path d="M28 16c4-4 10-4 14 0M38 14l-6-6M42 18l8-2"/><ellipse cx="32" cy="20" rx="6" ry="4" ${F2}/><path d="M28 22l-4 8 6 12" stroke-width="2"/><path d="M30 42l1 3" stroke-width="3"/>`,
+ warn:`<g transform="translate(18 0)"><ellipse cx="-8" cy="24" rx="9" ry="4" transform="rotate(-35 -8 24)" fill="#ffffff" fill-opacity=".7" stroke="#2b2118" stroke-width="1.6"/><ellipse cx="8" cy="24" rx="9" ry="4" transform="rotate(35 8 24)" fill="#ffffff" fill-opacity=".7" stroke="#2b2118" stroke-width="1.6"/><path d="M-2 9l-4-5M2 9l4-5" stroke="#2b2118" stroke-width="1.8"/><circle cx="0" cy="12" r="4" fill="#2b2118" stroke="none"/><ellipse cx="0" cy="21" rx="3.5" ry="5" fill="#f2b400" stroke="#2b2118" stroke-width="1.6"/><path d="M0 26v3" stroke="#2b2118" stroke-width="2"/><ellipse cx="0" cy="42" rx="7" ry="12" fill="#f2b400" stroke="#2b2118" stroke-width="1.8"/><g stroke="#2b2118" stroke-width="3.2" stroke-linecap="butt"><path d="M-6.2 37h12.4M-6.8 43h13.6M-5.5 49h11"/></g></g><g transform="translate(46 0)"><ellipse cx="-8" cy="24" rx="9" ry="4" transform="rotate(-35 -8 24)" fill="#ffffff" fill-opacity=".7" stroke="#2b2118" stroke-width="1.6"/><ellipse cx="8" cy="24" rx="9" ry="4" transform="rotate(35 8 24)" fill="#ffffff" fill-opacity=".7" stroke="#2b2118" stroke-width="1.6"/><path d="M-2 9l-4-5M2 9l4-5" stroke="#2b2118" stroke-width="1.8"/><circle cx="0" cy="12" r="4" fill="#2b2118" stroke="none"/><ellipse cx="0" cy="21" rx="4.5" ry="5" fill="#f2b400" stroke="#2b2118" stroke-width="1.6"/><ellipse cx="0" cy="40" rx="9" ry="13" fill="#f2b400" stroke="#2b2118" stroke-width="1.8"/><g stroke="#2b2118" stroke-width="3.2" stroke-linecap="butt"><path d="M-8 35h16M-9 41h18M-7.5 47h15"/></g></g>`,
  dorm:`<path d="M10 8h36"/><path d="M28 8v6"/><path d="M28 14c-9 0-12 10-12 20s5 20 12 20 12-10 12-20-3-20-12-20z" ${F}/><path d="M18 26q10 4 20 0M17 36q11 4 22 0M19 46q9 4 18 0"/><path d="M46 22h8l-8 9h8M50 36h5l-5 6h5"/>`
 };
-const COL={wing:'#3a7ca5',eye:'#6b4fb8',shell:'#8a5a2b',meta:'#c26b12',glut:'#a77b12',big:'#5b5f66',fert:'#b8457a',carn:'#b42318',social:'#7a5a2a',aqua:'#2563a8',mimic:'#3f7d3a',weapon:'#6d3b1f',poll:'#d9468b',det:'#6e6556',para:'#8b2252',dorm:'#4b5d8a'};
+const COL={wing:'#3a7ca5',eye:'#6b4fb8',shell:'#8a5a2b',meta:'#c26b12',glut:'#a77b12',big:'#5b5f66',fert:'#b8457a',carn:'#b42318',social:'#7a5a2a',aqua:'#2563a8',mimic:'#3f7d3a',weapon:'#6d3b1f',poll:'#d9468b',det:'#6e6556',para:'#8b2252',dorm:'#4b5d8a',warn:'#b07800'};
 const PHOTO={};
 const icon=(t,s=68)=>PHOTO[t]&&s>=40?`<img src="${PHOTO[t]}" alt="" width="${s}" height="${s}" style="border-radius:${Math.round(s/6)}px;object-fit:cover;display:block">`:`<svg viewBox="0 0 64 64" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:${COL[t]}" aria-hidden="true">${IC[t]}</svg>`;
 
@@ -281,17 +282,18 @@ const TR={
  eye:{n:'大きな複眼',s:'捕食を1回防ぐ',k:3,g:'Pax6',req:null,e:'捕食者フェイズで、この種への捕食を1回だけ防ぐ。',learn:'捕食者は強い選択圧になる。捕食者をいち早く見つける眼は、生き残りに有利に働く。'},
  shell:{n:'鞘翅',s:'捕食を2回防ぐ',k:2,g:'',req:'wing',e:'捕食者フェイズで、この種への捕食を2回まで防ぐ（大きな複眼と重ねられる）。「翅」を付けたのと同じ時代には付けられない。',learn:'甲虫では前翅が硬い鞘翅になり、飛ぶための後翅と体を守っている。'},
  meta:{n:'完全変態',s:'必要な餌−1・クリア時+5点',k:2,g:'変態ホルモン経路',req:'wing',e:'必要な餌が1少ない。新生代まで生き残ってクリアしたとき、この種が生き残っていれば、追加5点。「翅」を付けたのと同じ時代には付けられない。',learn:'完全変態をする昆虫は、蛹の時期をはさんで、幼虫と成虫で体のつくりが大きく変わる。幼虫と成虫が別の食べ物やすみかを利用できるため、同じ種の中で資源を奪い合いにくくなると考えられている。'},
- glut:{n:'貯食',s:'餌を3つまで次の時代へ',k:3,g:'',req:null,e:'餌を3つまで「たくわえ枠」にためておき、次の時代のサイコロの値に加えられる。「寄生」をもつ種には付けられない。',learn:'餌をたくわえられると、餌の少ない時期を乗り切りやすい。'},
+ glut:{n:'貯食',s:'餌を3つまで次の時代へ',k:3,g:'',req:null,e:'餌を3つまで「たくわえ枠」にためておき、次の時代のサイコロの値に加えられる（加えた餌はどの種でも食べられる。次の時代までにこの種が絶滅すると、たくわえた餌はなくなる）。「寄生」をもつ種には付けられない。',learn:'餌をたくわえられると、餌の少ない時期を乗り切りやすい。'},
  fert:{n:'多産',s:'餌が余れば個体数+2',k:2,g:'',req:null,e:'給餌の後、サイコロの餌が余っていれば、それを1つ使って個体数 +2（上限6）。「寄生」をもつ種には付けられない。',learn:'餌に余裕があると、多くの子を残せる。'},
  carn:{n:'肉食',s:'毎時代+4点・捕食数+2',k:2,g:'',req:null,e:'この種がいる状態で時代を終えるたび、追加4点。この種がいると、捕食数が +2 される（種の数だけ重なる）。',learn:'捕食者が増えると、周りの生物にかかる捕食の圧力も強まる。'},
  social:{n:'社会性',s:'個体数2ごとに餌サイコロ+1個',k:2,g:'',req:null,e:'この種の個体数2につき1個、追加の「社会性のサイコロ」（目：1 1 2 2 3 3）を振れる。出た目はサイコロの餌に加わる（種の数だけ重なる）。',learn:'集団で協力して餌を集めると、1匹では得られない量の餌を確保できる。'},
  aqua:{n:'水生',s:'水生専用の餌+2',k:2,g:'',req:null,e:'給餌の前に、「水生の餌」を +2 得る（種の数だけ重なる）。この餌は水生の種だけが食べられる。',learn:'トンボやゲンゴロウなどの昆虫は、陸上とは異なる水中という新たなニッチ（生態的地位）を獲得し、陸上の生物とは別の資源を利用できるようになった。'},
  det:{n:'腐食性',s:'前の時代の捕食数+1だけ餌+',k:2,g:'',req:null,e:'給餌の前に、1つ前の時代に捕食された個体数の合計＋1だけ、サイコロの餌が増える（種の数では重ならない）。',learn:'死んだ生物の体や落ち葉（デトリタス）を食べる腐食性の生物は、分解者として生態系の中で栄養をめぐらせる。'},
- mimic:{n:'擬態',s:'捕食数−1・捕食されにくい',k:2,g:'',req:null,e:'この種がいると、捕食数が −1 される。餌の利用が最後になるが、「擬態」をもたない種がいる限り、捕食者フェイズで選択されない。「大型化」をもつ種には付けられない。',learn:'まわりの環境や他の生物に似た姿は、捕食者に見つかりにくい。'},
- weapon:{n:'武器形質',s:'2種いればクリア時+20点',k:3,g:'',req:null,e:'新生代まで生き残ってクリアしたとき、武器形質をもつ種が2つ以上生き残っていれば、追加20点（1回だけ）。',learn:'角や大あごのような武器形質は、同じ種の中の競争（性選択）で発達することが多い。'},
+ mimic:{n:'擬態',s:'捕食数−1・捕食されにくい',k:2,g:'',req:null,e:'この種がいると、捕食数が −1 される。餌の利用が最後になるが、「擬態」をもたない種がいる限り、捕食者フェイズで選択されない。「大型化」「警告色」をもつ種には付けられない。',learn:'まわりの環境や他の生物に似た姿は、捕食者に見つかりにくい。'},
+ weapon:{n:'武器形質',s:'個体数4以上でクリア時+10',k:2,g:'',req:null,e:'新生代まで生き残ってクリアしたとき、個体数4以上の武器形質の種1つにつき、追加10点。',learn:'クワガタムシの大あごやカブトムシの角のような武器形質は、同じ種のオスどうしがメスをめぐって争う中で発達したと考えられている（性選択）。'},
+ warn:{n:'警告色',s:'2種以上で捕食を防ぐ・クリア時+10〜15',k:3,g:'',req:null,e:'警告色をもつ種が2つ以上いると、警告色の種はそれぞれ捕食を1回防ぐ。3つ以上いれば、それぞれ2回防ぐ。1種だけのときは効果がない。新生代まで生き残ってクリアしたとき、警告色の種が2つ生き残っていれば追加10点、3つ以上なら追加15点。「擬態」をもつ種には付けられない。',learn:'毒やまずさをもつ生物の中には、目立つ色で捕食者に警告するものがいる。似た警告色をもつ種が複数いると、捕食者が早く学習するため、どの種も食べられにくくなると考えられている（ミュラー型擬態）。'},
  para:{n:'寄生',s:'餌不要・毎時代 宿主の個体数−1',k:2,g:'',req:null,e:'付けるときに、寄生をもたない他の種を1つ「宿主」に選ぶ。この種は餌を食べない。そのかわり、毎時代の給餌の後に宿主の個体数が1減る（同じ宿主に寄生の種が2つあれば2減る）。この種の個体数は宿主の個体数を超えられず、時代の終わりに超えた分は減る。宿主が絶滅すると、この種も絶滅する。「大型化」「多産」「貯食」をもつ種には付けられない。この種がいる状態で時代を終えるたび、追加1点。',learn:'寄生者は宿主から栄養を得て生きる。宿主がいなくなれば、寄生者も生きられない。'},
  dorm:{n:'休眠',s:'大量絶滅で必ず生存・以後 形質を付けられない',k:2,g:'',req:null,e:'大量絶滅フェイズで、生存判定をせずに必ず生き残る。休眠を付けた種には、これ以上形質を付けられない。',learn:'休眠によって、厳しい環境の時期をやり過ごす生物は多い。'},
- big:{n:'大型化',s:'餌2倍・捕食者サイコロ−1',k:0,g:'インスリン経路',req:null,e:'1個体につき餌が2つ必要（最優先で食べる）。この種がいる限り、捕食者サイコロが1つ減る。「擬態」「寄生」をもつ種には付けられない。',learn:'体が大きくなると捕食されにくくなる一方、多くの餌を必要とする。',extra:'石炭紀に1枚'},
+ big:{n:'大型化',s:'餌2倍・捕食者サイコロ−1',k:0,g:'インスリン経路',req:null,e:'1個体につき餌が2つ必要（最優先で食べる）。餌が足りないときに減る個体数は、足りない餌の数の半分（切り上げ）。この種がいる限り、捕食者サイコロが1つ減る。「擬態」「寄生」をもつ種には付けられない。',learn:'体が大きくなると捕食されにくくなる一方、多くの餌を必要とする。',extra:'石炭紀に1枚'},
  poll:{n:'送粉',s:'送粉の餌を他の種に配る',k:0,g:'',req:null,e:'この種がいると、給餌の前に送粉サイコロ（0〜5）を振り、出た数の「送粉の餌」を自分以外の種に配れる。',learn:'花粉を運ぶ昆虫は植物の繁殖を助け、植物は蜜や花粉という資源を提供する。',extra:'白亜紀に1枚'}
 };
 const GENE={'vestigial・Hox遺伝子群':'vestigial は翅の形成に必要な遺伝子。Hox遺伝子群は体節ごとに「どこに何をつくるか」を決める。','Pax6':'Pax6 は眼の形成を指令する遺伝子で、ハエと哺乳類で相同な遺伝子が使われている。','クチクラを硬くする遺伝子':'外骨格（クチクラ）の硬さは、クチクラをつくるタンパク質や、それを架橋して硬くする遺伝子のはたらきで決まる。','変態ホルモン経路':'幼若ホルモンとエクジソンが、脱皮と変態の時期を制御する。','インスリン経路':'インスリン経路は、栄養状態に応じて体の大きさを調節する。'};
@@ -307,8 +309,8 @@ const TIPS={
  'ph:cards':['① 手札','毎時代3枚配られる（キープしたカードは追加）。<br>・カードを種に<b>ドラッグ</b>：形質にする<br>・カードを<b>タップ</b>：分岐（個体数2の新しい種）／個体数+1／喪失（形質を1つ捨てる）／キープ（2枚まで）<br>引き直しは各時代1回・1枚。形質は1種に5つまで。'],
  'ph:poll':['送粉','送粉サイコロ（0〜5）を振り、出た数の「送粉の餌」を、送粉の種以外に配る。配らなかった分はなくなる。'],
  'ph:food':['② 餌の量','餌のサイコロ（0〜5）を2個（三畳紀からは3個）振った合計が餌になる。<br>＋社会性：個体数2ごとに社会性のサイコロ（1 1 2 2 3 3）を1個<br>＋貯食でたくわえた餌<br>＋腐食性：前の時代に捕食された個体数＋1<br>水生の種がいれば、別に「水生の餌」が1種につき+2。'],
- 'ph:feed':['③ 給餌','各種は個体数と同じ数の餌が必要（大型化は2倍、完全変態は−1）。足りない分だけ個体数が減る。<br>寄生されている種は、給餌の後に寄生の種1つにつき個体数がさらに1減る。<br>大型化の種は最優先で食べ、擬態の種は最後。余った餌はなくなる（多産・貯食で使える分を除く）。'],
- 'ph:pred':['④ 捕食者','捕食者サイコロの数＝合計個体数 ÷ 3（切り捨て・最低1個）− 大型化。<br>目：ペルム紀まで 0 0 1 1 2 2／三畳紀から 0 1 1 2 2 3<br>捕食数＝出目の合計 ＋ 肉食の種1つにつき2 − 擬態の種1つにつき1<br>捕食数を種に割り当てる。大きな複眼は1回、鞘翅は2回まで防ぐ。擬態の種は、ほかの種がいる限り選ばれない。'],
+ 'ph:feed':['③ 給餌','各種は個体数と同じ数の餌が必要（大型化は2倍、完全変態は−1）。足りない分だけ個体数が減る（大型化は半分・切り上げ）。<br>寄生されている種は、給餌の後に寄生の種1つにつき個体数がさらに1減る。<br>大型化の種は最優先で食べ、擬態の種は最後。余った餌はなくなる（多産・貯食で使える分を除く）。'],
+ 'ph:pred':['④ 捕食者','捕食者サイコロの数＝合計個体数 ÷ 3（切り捨て・最低1個）− 大型化。<br>目：ペルム紀まで 0 0 1 1 2 2／三畳紀から 0 1 1 2 2 3<br>捕食数＝出目の合計 ＋ 肉食の種1つにつき2 − 擬態の種1つにつき1<br>捕食数を種に割り当てる。大きな複眼は1回、鞘翅は2回まで防ぐ。警告色は2種以上いれば1回（3種以上なら2回）防ぐ。擬態の種は、ほかの種がいる限り選ばれない。'],
  'ph:mass':['大量絶滅','捕食者フェイズのかわりに、種ごとに生存判定をする。<br>生存率　形質0：30%／1：45%／2：60%／3以上：75%<br>休眠の種は必ず生き残る。<br><b>※ゲームだけの設定</b>：実際の大量絶滅で「形質が多い種ほど生き残った」という関係が示されているわけではない。'],
  'ph:end':['時代の終わり','この時代の得点を累計に足す：生き残った種の個体数＋形質の数＋種の数（1種につき1点）＋肉食の種1つにつき4点＋寄生の種1つにつき1点。'],
  '!白亜紀':['白亜紀末の大量絶滅（約6600万年前）','巨大隕石の衝突による大量絶滅。鳥類以外の恐竜などが姿を消した。<br><b>ゲームでは</b>時代の最後に、捕食者フェイズのかわりに大量絶滅フェイズ。生存率はペルム紀末と同じ（形質0：30%／1：45%／2：60%／3以上：75%）。休眠の種は必ず生き残る。']
@@ -452,6 +454,8 @@ function why(act,t,sp){
   if(has(sp,'dorm'))return '休眠の種にはもう付けられない';
   if(sp.traits.length>=MAXT)return `形質は${MAXT}つまで`;
   if(t==='mimic'&&has(sp,'big'))return '大型化の種には付けられない';
+  if(t==='mimic'&&has(sp,'warn'))return '警告色の種には付けられない';
+  if(t==='warn'&&has(sp,'mimic'))return '擬態の種には付けられない';
   if(t==='big'&&has(sp,'mimic'))return '擬態の種には付けられない';
   if(t==='big'&&has(sp,'para'))return '寄生の種には付けられない';
   if(t==='para'&&has(sp,'big'))return '大型化の種には付けられない';
@@ -486,7 +490,7 @@ function setHost(id){
  const p=byId(S.hostFor),h=byId(id);if(!p||!h||h===p||!h.alive||has(h,'para'))return;
  p.host=h.id;G(`${esc(p.name)}は${esc(h.name)}を宿主にした。`);S.hostFor=null;capPara();render();
 }
-function canDrop(sp,t){return !(t==='wing'&&has(sp,'meta'));}
+function canDrop(sp,t){return !(t==='wing'&&(has(sp,'meta')||has(sp,'shell')));}
 function dropTrait(t){
  const sp=byId(S.lossFor);if(!sp||!has(sp,t)||!canDrop(sp,t))return;
  sp.traits.splice(sp.traits.indexOf(t),1);if(t==='para')sp.host=null;
@@ -635,7 +639,7 @@ function endFeed(){
  else{
   const tot=sum(alive().map(s=>s.pop));S.ndBase=Math.max(1,Math.floor(tot/3));S.ndCut=Math.min(S.ndBase,nOf('big'));S.nd=S.ndBase-S.ndCut;
   S.phase='pred';S.pd=[];S.count=0;
-  for(const sp of alive()){sp.shield=(has(sp,'eye')?1:0)+(has(sp,'shell')?2:0);sp.res='';sp.pa=0;sp.def=0;sp.defBy='';sp.lost=0;}
+  for(const sp of alive()){sp.shield=(has(sp,'eye')?1:0)+(has(sp,'shell')?2:0)+warnBlk(sp);sp.res='';sp.pa=0;sp.def=0;sp.defBy='';sp.lost=0;}
  }
  render();
 }
@@ -678,8 +682,9 @@ const SURV=[6,9,12,15];
 const WARN='<svg viewBox="0 0 64 64" width="110" height="110" aria-hidden="true"><path d="M32 6 60 56H4z" fill="#b42318" stroke="#b42318" stroke-width="4" stroke-linejoin="round"/><path d="M32 24v14" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="47" r="3.6" fill="#fff"/></svg>';
 const LOCK='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const SHD='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="currentColor"/></svg>';
-function defSplit(sp,blk){const sh=Math.min(blk,has(sp,'shell')?2:0),ey=blk-sh;return [sh&&`鞘翅で${sh}回`,ey&&`大きな複眼で${ey}回`].filter(Boolean).join('・');}
-function shields(sp,used){const src=[...(has(sp,'shell')?['鞘翅','鞘翅']:[]),...(has(sp,'eye')?['複眼']:[])];return `<span class="shds"><span class="mute">防御</span>${src.map((n,i)=>`<span class="shd${i<used?' on':''}" title="${n}">${SHD}<small>${n}</small></span>`).join('')}</span>`;}
+const warnBlk=sp=>{if(!has(sp,'warn'))return 0;const n=nOf('warn');return n>=3?2:n>=2?1:0;};
+function defSplit(sp,blk){const sh=Math.min(blk,has(sp,'shell')?2:0),wn=Math.min(blk-sh,warnBlk(sp)),ey=blk-sh-wn;return [sh&&`鞘翅で${sh}回`,wn&&`警告色で${wn}回`,ey&&`大きな複眼で${ey}回`].filter(Boolean).join('・');}
+function shields(sp,used){const src=[...(has(sp,'shell')?['鞘翅','鞘翅']:[]),...Array(warnBlk(sp)).fill('警告色'),...(has(sp,'eye')?['複眼']:[])];return `<span class="shds"><span class="mute">防御</span>${src.map((n,i)=>`<span class="shd${i<used?' on':''}" title="${n}">${SHD}<small>${n}</small></span>`).join('')}</span>`;}
 function faces(sp){const o=SURV[Math.min(3,sp.traits.length)];return Array.from({length:20},(_,i)=>i<o);}
 const survPct=sp=>SURV[Math.min(3,sp.traits.length)]*5;
 function rollMass(){
@@ -731,19 +736,20 @@ function endEra(){
 }
 function eraBonusPopup(h){
  const items=[];
- if(h.carn)items.push(['carn',`肉食の種 ${h.carn/CARNPT}種 × ${CARNPT}点`,h.carn]);
- if(h.para)items.push(['para',`寄生の種 ${h.para}種 × 1点`,h.para]);
- $('#mbox').innerHTML=`<div style="text-align:center"><h2>${esc(h.era)}の時代ボーナス！</h2><div class="row" style="justify-content:center;gap:18px;margin:10px 0">${items.map(([t,l,v])=>`<div style="display:grid;justify-items:center;gap:6px"><div style="display:inline-grid;place-items:center;width:110px;height:110px;border-radius:22px;background:${COL[t]}22">${icon(t,88)}</div><b>${esc(TR[t].n)}</b><span class="mute">${esc(l)}</span><span class="bigpt">+${v}点</span></div>`).join('')}</div><p class="mute">この時代の得点（+${h.sub}点）に含まれています。</p><button class="pri" id="okeb">つづける</button></div>`;
+ if(h.carn)items.push(['carn',`${h.carn/CARNPT}種 × ${CARNPT}点`,h.carn]);
+ if(h.para)items.push(['para',`${h.para}種 × 1点`,h.para]);
+ $('#mbox').innerHTML=`<div style="text-align:center"><h2>${esc(h.era)}の時代ボーナス！</h2><div class="row" style="justify-content:center;gap:18px;margin:10px 0">${items.map(([t,l,v])=>`<div style="display:grid;justify-items:center;gap:6px;width:150px"><div style="display:inline-grid;place-items:center;width:110px;height:110px;border-radius:22px;background:${COL[t]}22">${icon(t,88)}</div><b>${esc(TR[t].n)}</b><span class="mute">${esc(l)}</span><span class="bigpt">+${v}点</span></div>`).join('')}</div><p class="mute">この時代の得点（+${h.sub}点）に含まれています。</p><button class="pri" id="okeb">つづける</button></div>`;
  $('#modal').classList.add('show');se('bonus.mp3',.9);$('#okeb').onclick=()=>$('#modal').classList.remove('show');
 }
 function finalPopup(){
  const f=finalBon(),items=[];
- if(f.meta)items.push(['meta',`完全変態の種 ${nOf('meta')}種 × ${METAPT}点`,f.meta]);
- if(f.weap)items.push(['weapon',`武器形質の種 ${nOf('weapon')}種（2種以上）`,f.weap]);
- $('#mbox').innerHTML=`<div style="text-align:center"><h2>クリアボーナス獲得！</h2><div class="row" style="justify-content:center;gap:18px;margin:10px 0">${items.map(([t,l,v])=>`<div style="display:grid;justify-items:center;gap:6px"><div style="display:inline-grid;place-items:center;width:120px;height:120px;border-radius:22px;background:${COL[t]}22">${icon(t,96)}</div><b>${esc(TR[t].n)}</b><span class="mute">${esc(l)}</span><span class="bigpt">+${v}点</span></div>`).join('')}</div><button class="pri" id="okfin">結果を見る</button></div>`;
+ if(f.meta)items.push(['meta',`${nOf('meta')}種 × ${METAPT}点`,f.meta]);
+ if(f.weap)items.push(['weapon',`${f.weap/WEAPPT}種 × ${WEAPPT}点`,f.weap]);
+ if(f.warn)items.push(['warn',`${nOf('warn')}種`,f.warn]);
+ $('#mbox').innerHTML=`<div style="text-align:center"><h2>クリアボーナス獲得！</h2><div class="row" style="justify-content:center;gap:18px;margin:10px 0">${items.map(([t,l,v])=>`<div style="display:grid;justify-items:center;gap:6px;width:150px"><div style="display:inline-grid;place-items:center;width:120px;height:120px;border-radius:22px;background:${COL[t]}22">${icon(t,96)}</div><b>${esc(TR[t].n)}</b><span class="mute">${esc(l)}</span><span class="bigpt">+${v}点</span></div>`).join('')}</div><button class="pri" id="okfin">結果を見る</button></div>`;
  $('#modal').classList.add('show');se('bonus.mp3',.9);$('#okfin').onclick=()=>end();
 }
-function next(){if(!alive().length||S.era===ERAS.length-1){if(!S.over){S.over=true;const f=finalBon();if(f.meta||f.weap){finalPopup();return;}}end();return;}S.era++;startEra();}
+function next(){if(!alive().length||S.era===ERAS.length-1){if(!S.over){S.over=true;const f=finalBon();if(f.meta||f.weap||f.warn){finalPopup();return;}}end();return;}S.era++;startEra();}
 function step(){
  const p=S.phase;
  if(p==='cards'){if(nOf('poll')&&alive().some(s=>!has(s,'poll')))startPoll();else rollFood();}
@@ -758,12 +764,12 @@ function step(){
  else if(p==='massdone'){massBgmOff(false);kill();endEra();setTimeout(playBgm,2200);}
  else if(p==='end')next();
 }
-const CARNPT=4,WEAPPT=20,METAPT=5,RANK=[100,70];
+const CARNPT=4,WEAPPT=10,WARNPT=10,METAPT=5,RANK=[100,70];
 function eraScore(){const a=alive(),r={pop:sum(a.map(s=>s.pop)),tr:sum(a.map(s=>s.traits.length)),sp:a.length,carn:nOf('carn')*CARNPT,para:nOf('para')};r.sub=r.pop+r.tr+r.sp+r.carn+r.para;return r;}
 const cum=()=>sum(S.hist.map(h=>h.sub));
 const cleared=()=>alive().length>0&&S.hist.length===ERAS.length;
-function finalBon(){return cleared()?{meta:nOf('meta')*METAPT,weap:nOf('weapon')>=2?WEAPPT:0}:{meta:0,weap:0};}
-function finalScore(){if(!alive().length)return 0;const f=finalBon();return cum()+f.meta+f.weap;}
+function finalBon(){return cleared()?{meta:nOf('meta')*METAPT,weap:alive().filter(sp=>has(sp,'weapon')&&sp.pop>=4).length*WEAPPT,warn:nOf('warn')>=3?15:nOf('warn')>=2?WARNPT:0}:{meta:0,weap:0,warn:0};}
+function finalScore(){if(!alive().length)return 0;const f=finalBon();return cum()+f.meta+f.weap+f.warn;}
 function stepLabel(){
  const p=S.phase;
  if(p==='cards'){if(S.dealing)return 'カードを配っています…';if(S.hostFor)return '宿主をえらぶ';if(S.lossFor)return '捨てる形質をえらぶ';if(S.rd)return '引き直すカードをえらぶ';if(S.hand.length)return `手札を使う（残り${S.hand.length}枚）`;return nOf('poll')&&alive().some(s=>!has(s,'poll'))?'送粉サイコロを振る':'餌の量を決める（サイコロ）';}
@@ -920,7 +926,7 @@ function end(){
  $('#mbox').innerHTML=`<div class="mute">結果</div><h2>${a.length?`${a.length}種が現在まで生き抜いた`:'あなたの系統は途絶えた'}</h2>
  <p class="big">${a.length?`${tot}<span style="font-size:22px"> 点　ゲームクリア！</span>`:`0<span style="font-size:20px"> 点（累計 ${c}点）すべて絶滅…</span>`}</p>
  <div id="rankbox"><p class="mute" style="margin-top:14px">ランキングを読み込んでいます…</p></div>
- <details style="margin-top:10px"><summary>得点の内訳</summary><table>${rows}${a.length?`<tr><td>完全変態ボーナス（生き残った完全変態の種 1種につき${METAPT}点）</td><td class="n">+${f.meta}</td></tr><tr><td>武器形質ボーナス（武器形質の種が2つ以上で${WEAPPT}点。いま ${nOf('weapon')}種）</td><td class="n">+${f.weap}</td></tr>`:''}<tr><td><b>${a.length?'合計':'累計'}</b></td><td class="n"><b>${a.length?tot:c}</b></td></tr></table></details>
+ <details style="margin-top:10px"><summary>得点の内訳</summary><table>${rows}${a.length?`<tr><td>完全変態ボーナス（生き残った完全変態の種 1種につき${METAPT}点）</td><td class="n">+${f.meta}</td></tr><tr><td>武器形質ボーナス（個体数4以上の武器形質の種 1種につき${WEAPPT}点）</td><td class="n">+${f.weap}</td></tr><tr><td>警告色ボーナス（警告色の種が2つで10点・3つ以上で15点。いま ${nOf('warn')}種）</td><td class="n">+${f.warn}</td></tr>`:''}<tr><td><b>${a.length?'合計':'累計'}</b></td><td class="n"><b>${a.length?tot:c}</b></td></tr></table></details>
  ${a.length?'':'<p>地球の歴史でも、これまでに現れた種の大半は絶滅したと考えられている。</p>'}
  <p>時代の環境、生命史、遺伝学、進化発生学など、どれか一つだけでは進化を理解することはできない。プレイ中の「学びの記録」も読み返してみよう。</p>
  <div class="row" style="margin-top:12px"><button class="pri" id="again">もう一度あそぶ</button><button id="closeres">とじる（記録を見返す）</button></div>`;
