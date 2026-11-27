@@ -108,6 +108,8 @@ table.rank tr.top1 .rk,table.rank tr.top2 .rk,table.rank tr.top3 .rk{font-size:2
 table.rank tr.me{outline:3px solid var(--acc);outline-offset:-3px}
 table.rank .you{font-size:11px;background:var(--acc);color:#fff;border-radius:6px;padding:1px 5px;vertical-align:middle}
 .bigfirst{font-size:13px;font-weight:700;color:#fff;background:#5b5f66;border-radius:10px;padding:3px 8px;width:fit-content}
+.rcards{display:flex;flex-wrap:wrap;gap:2px;margin-top:3px}.rc{display:inline-flex;border-radius:6px;padding:1px;background:#0000000d}.rc.m{background:#f6d365;box-shadow:0 0 0 2px #e0a800}
+.rmvp{font-size:12px;font-weight:700;margin-top:3px;display:flex;align-items:center;justify-content:flex-end;gap:3px;opacity:.85}
 .bornb{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:700;color:#fff;background:#b8457a;border-radius:10px;padding:3px 8px;width:fit-content}
 .food i{border-radius:3px;background:var(--food);width:14px;height:14px;display:block}.food i.o{background:transparent;border:2px dashed var(--food)}.food i.w{background:var(--wet)}.food i.p{background:var(--poll)}.food i.st{background:#8a5a1a}
 .chips{display:flex;flex-wrap:wrap;gap:4px}.chip{font-size:13px;border:1px solid var(--line);border-radius:6px;padding:0 6px 0 2px;display:inline-flex;align-items:center;gap:2px;background:var(--card);color:var(--ink)}
@@ -336,7 +338,7 @@ function saveRank(a){try{localStorage.setItem(RKEY,JSON.stringify(a))}catch(e){}
 const rkSort=(a,b)=>b.score-a.score||b.cum-a.cum||a.t-b.t;
 let DB=null;
 const DBP=(async()=>{try{if(window.claude&&typeof window.claude.use==='function')DB=await window.claude.use('db');}catch(e){DB=null;}})();
-const clean=x=>({id:String(x.id),name:[...String(x.name||'ななし')].slice(0,10).join(''),score:Math.max(0,Math.round(Number(x.score)||0)),cum:Math.max(0,Math.round(Number(x.cum)||0)),clear:!!x.clear,t:Number(x.t)||0});
+const clean=x=>({id:String(x.id),name:[...String(x.name||'ななし')].slice(0,10).join(''),score:Math.max(0,Math.round(Number(x.score)||0)),cum:Math.max(0,Math.round(Number(x.cum)||0)),clear:!!x.clear,t:Number(x.t)||0,mvp:(typeof x.mvp==='string'&&TR[x.mvp])?x.mvp:'',mvpNote:String(x.mvpNote||'').slice(0,40),cards:Array.isArray(x.cards)?x.cards.filter(c=>typeof c==='string'&&TR[c]).slice(0,20):[]});
 const tmo=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r({code:'timeout'}),ms))]);
 /* ===== 共有ランキングの保存先 =====
    GitHub Pages などで Firebase(Firestore) を使う場合は、下の FIREBASE_CONFIG に
@@ -367,18 +369,36 @@ function getStore(){
 }
 async function sharedList(){try{const st=await tmo(getStore(),10000);if(st)return await tmo(st.list(),10000);}catch(e){}return null;}
 async function recordAndLoad(rec){
- try{const st=await tmo(getStore(),10000);if(st){rec.id=await tmo(st.add({name:rec.name,score:rec.score,cum:rec.cum,clear:rec.clear,t:rec.t}),10000);
+ try{const st=await tmo(getStore(),10000);if(st){rec.id=await tmo(st.add({name:rec.name,score:rec.score,cum:rec.cum,clear:rec.clear,t:rec.t,mvp:rec.mvp,mvpNote:rec.mvpNote,cards:rec.cards}),10000);
    return {shared:true,list:await tmo(st.list(),10000)};}}catch(e){}
  const r=loadRank();r.push(rec);r.sort(rkSort);saveRank(r.slice(0,100));return {shared:false,list:r.map(clean)};
 }
+function rankRow(x,i,myId){
+ const cards=x.cards&&x.cards.length?`<div class="rcards">${x.cards.map(c=>`<span class="rc${c===x.mvp?' m':''}" title="${esc(TR[c].n)}">${icon(c,18)}</span>`).join('')}</div>`:'';
+ const mvp=x.mvp?`<div class="rmvp">${icon(x.mvp,16)}活躍：${esc(TR[x.mvp].n)}${x.mvpNote?`（${esc(x.mvpNote)}）`:''}</div>`:'';
+ return `<tr class="${i<3?'top'+(i+1):''}${x.id===myId?' me':''}"><td class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</td><td class="rn">${esc(x.name)}${x.id===myId?' <span class="you">あなた</span>':''}${cards}</td><td class="rs">${x.clear?`<b>${x.score}点</b> ゲームクリア`:`<b>0点</b>（累計 ${x.cum}点）すべて絶滅…`}${mvp}</td></tr>`;
+}
+/* ===== 活躍したカードの集計 ===== */
+function st(t,k,v){if(!v||!S.stat)return;const o=S.stat[t]||(S.stat[t]={pts:0,food:0,blk:0,born:0,save:0});o[k]+=v;}
+function mvpOf(){
+ const f=finalBon(),stat=JSON.parse(JSON.stringify(S.stat||{}));const add=(t,v)=>{if(!v)return;(stat[t]||(stat[t]={pts:0,food:0,blk:0,born:0,save:0})).pts+=v;};
+ add('meta',f.meta);add('weapon',f.weap);add('warn',f.warn);
+ let best=null,bv=0;
+ for(const [t,o] of Object.entries(stat)){const v=o.pts+o.food+o.blk+o.born+o.save*5;if(v>bv){bv=v;best=t;}}
+ if(!best)return {k:'',note:''};
+ const o=stat[best],parts=[];
+ if(o.food)parts.push(['餌+'+o.food,o.food]);if(o.blk)parts.push(['防御'+o.blk+'回',o.blk]);if(o.born)parts.push(['個体+'+o.born,o.born]);if(o.save)parts.push(['大量絶滅を'+o.save+'回回避',o.save*5]);if(o.pts)parts.push([o.pts+'点',o.pts]);
+ parts.sort((a,b)=>b[1]-a[1]);
+ return {k:best,note:parts.slice(0,2).map(x=>x[0]).join('・')};
+}
 async function showRanking(){
  const box=$('#rankbox');if(!box)return;
- if(!S.recP){S.rec={id:'l'+Date.now()+Math.random(),name:player||'ななし',score:finalScore(),cum:cum(),clear:!!alive().length,t:Date.now()};S.recP=recordAndLoad(S.rec);}
+ if(!S.recP){const mv=mvpOf();S.rec={id:'l'+Date.now()+Math.random(),name:player||'ななし',score:finalScore(),cum:cum(),clear:!!alive().length,t:Date.now(),mvp:mv.k,mvpNote:mv.note,cards:[...(S.used||[])]};S.recP=recordAndLoad(S.rec);}
  const res=await S.recP;if(!$('#rankbox'))return;
  if(res.shared&&S.reload){const l=await sharedList();if(l)res.list=l;}
  S.reload=true;
  const rk=res.list.slice().sort(rkSort),myId=String(S.rec.id),me=rk.findIndex(x=>x.id===myId);
- const rrow=(x,i)=>`<tr class="${i<3?'top'+(i+1):''}${x.id===myId?' me':''}"><td class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</td><td class="rn">${esc(x.name)}${x.id===myId?' <span class="you">あなた</span>':''}</td><td class="rs">${x.clear?`<b>${x.score}点</b> ゲームクリア`:`<b>0点</b>（累計 ${x.cum}点）すべて絶滅…`}</td></tr>`;
+ const rrow=(x,i)=>rankRow(x,i,myId);
  $('#rankbox').innerHTML=`<h3 style="margin-top:14px">ランキング</h3><table class="rank">${rk.slice(0,10).map(rrow).join('')}${me>=10?`<tr><td colspan="3" class="mute" style="text-align:center">…</td></tr>${rrow(rk[me],me)}`:''}</table>`;
 }
 const bgm=document.getElementById('bgm');bgm.volume=.35;
@@ -396,7 +416,7 @@ function addSp(traits,pop){const id=S.next++;const sp={id,name:'種'+'ABCDEFGHIJ
 function newGame(auto){massBgmOff(false);
  clearInterval(timer);
  S={era:0,deck:shuffle([...DECK]),hand:[],kept:[],sp:[],next:1,phase:'cards',pick:null,hostFor:null,lossFor:null,rd:null,redraw:false,rolls:null,poll:null,food:0,wet:0,pfood:0,carryUsed:0,pd:[],nd:0,count:0,learn:[],game:[],hist:[],lastPred:0,predNow:0,seen:new Set()};
- S.waitStart=!auto;addSp([],2);startEra();
+ S.waitStart=!auto;S.stat={};S.used=new Set();addSp([],2);startEra();
 }
 function startEra(){
  const e=ERAS[S.era];
@@ -480,7 +500,7 @@ function useCard(id){
  if(!sp||why(act,t,sp))return;
  S.hand.splice(i,1);S.pick=null;
  if(act==='trait'){
-  sp.traits.push(t);if(t==='wing')sp.wingEra=S.era;G(`カード「${esc(TR[t].n)}」を使い、${esc(sp.name)}に形質「${esc(TR[t].n)}」を付けた。`);learnTrait(t);
+  sp.traits.push(t);if(S.used)S.used.add(t);if(t==='wing')sp.wingEra=S.era;G(`カード「${esc(TR[t].n)}」を使い、${esc(sp.name)}に形質「${esc(TR[t].n)}」を付けた。`);learnTrait(t);
   if(t==='para')S.hostFor=sp.id;
  }else if(act==='pop'){sp.pop++;G(`カード「${esc(TR[t].n)}」を1枚使い、${esc(sp.name)}の個体数 +1（${sp.pop}）。`);}
  else if(act==='loss'){S.lossFor=sp.id;G(`カード「${esc(TR[t].n)}」を1枚使い、${esc(sp.name)}の形質を1つ捨てる。`);}
@@ -548,7 +568,7 @@ const mimicBlocked=sp=>has(sp,'mimic')&&alive().some(o=>!has(o,'mimic')&&!isPara
 function startPoll(){
  S.phase='rolling';S.rollKind='poll';render();
  spin(()=>{S.poll=pick(POLL);renderDice(true);},()=>{
-  S.poll=pick(POLL);S.pfood=S.poll;
+  S.poll=pick(POLL);S.pfood=S.poll;st('poll','food',S.pfood);
   G(`送粉サイコロ ${S.poll} → 送粉の餌 <b>${S.pfood}</b>（送粉の種以外に配れる）。`);
   for(const sp of alive()){sp.eaten=[];sp.store=[];sp.acts=[];}
   S.bigDoneP=false;S.phase='pollfeed';render();
@@ -563,7 +583,7 @@ function rollFood(){
  spin(()=>{S.rolls=rf();S.srolls=rs();renderDice(true);},()=>{
   S.rolls=rf();S.srolls=rs();S.carryUsed=cr;for(const sp of alive())sp.carry=0;
   const aq=2*nOf('aqua'),dt=nOf('det')*(S.lastPred+1);S.detUsed=dt;
-  S.food=sum(S.rolls)+sum(S.srolls)+cr+dt;S.wet=aq;
+  S.food=sum(S.rolls)+sum(S.srolls)+cr+dt;S.wet=aq;st('social','food',sum(S.srolls));st('det','food',dt);st('aqua','food',aq);st('glut','food',cr);
   G(`餌のサイコロ ${S.rolls.join('＋')}${S.srolls.length?`＋社会性のサイコロ ${S.srolls.join('＋')}`:''}${cr?`＋たくわえ ${cr}`:''}${nOf('det')?`＋腐食性 ${dt}${nOf('det')>1?`（${S.lastPred+1}×${nOf('det')}種）`:''}`:''} → 餌 <b>${S.food}</b>。${nOf('aqua')?`水生の餌 <b>${S.wet}</b>（水生 ${nOf('aqua')}種 × 2）。`:''}`);
   if(cr)G(`貯食でたくわえた餌 ${cr} を、サイコロの値に加えた。`);
   startFeed();
@@ -627,7 +647,7 @@ function endFeed(){
   const short=Math.max(0,n-got);
   if(short>0){const loss=has(sp,'big')?Math.ceil(short/2):short;sp.pop-=loss;sp.res=`餌不足 −${loss}`;G(`${esc(sp.name)}：餌が ${short} 足りず、個体数 −${loss}（${Math.max(0,sp.pop)}）。`);}
   else{sp.res='餌は足りた';
-   if(has(sp,'fert')&&sp.pop<6&&S.food>0){S.food--;const g=Math.min(2,6-sp.pop);sp.pop+=g;sp.born=g;sp.fx='+'+g;G(`<b>${esc(sp.name)}（多産）：余った餌で子を増やし、個体数 +${g}</b>（${sp.pop}）。`);}
+   if(has(sp,'fert')&&sp.pop<6&&S.food>0){S.food--;const g=Math.min(2,6-sp.pop);sp.pop+=g;sp.born=g;st('fert','born',g);sp.fx='+'+g;G(`<b>${esc(sp.name)}（多産）：余った餌で子を増やし、個体数 +${g}</b>（${sp.pop}）。`);}
   }
  }
  for(const sp of alive()){sp.eaten=[];sp.store=[];sp.acts=[];}
@@ -646,7 +666,7 @@ function endFeed(){
 function rollPred(){
  const fin=()=>{
   S.pd=Array.from({length:S.nd},()=>pick(PRED()));const raw=sum(S.pd),c=2*nOf('carn'),so=nOf('mimic');
-  S.count=Math.max(0,raw+c-so);S.cParts={raw,c,so};
+  S.count=Math.max(0,raw+c-so);S.cParts={raw,c,so};st('mimic','blk',Math.min(so,raw+c));st('big','blk',S.ndCut||0);
   G(`捕食者サイコロ ${S.nd}個：${S.pd.join('・')||'なし'}（合計 ${raw}）${c?`＋肉食 ${c}`:''}${so?`−擬態 ${so}`:''} → 捕食数 <b>${S.count}</b>。`);
   if(!S.seen.has('pred')){S.seen.add('pred');L('evo','捕食は自然選択の大きな要因の一つ。どの種が多く食べられるかで、系統の運命が変わる。');}
   S.phase='prey';render();
@@ -670,6 +690,7 @@ function endPrey(){
  for(const sp of alive()){
   if(!sp.pa)continue;
   const blk=Math.min(sp.pa,sp.shield),loss=sp.pa-blk,by=defSplit(sp,blk);
+  {const sh=Math.min(blk,has(sp,'shell')?2:0),wn=Math.min(blk-sh,warnBlk(sp));st('shell','blk',sh);st('warn','blk',wn);st('eye','blk',blk-sh-wn);}
   sp.pop-=loss;S.predNow+=Math.min(loss,sp.pop+loss);sp.def=blk;sp.defBy=by;sp.lost=Math.min(loss,sp.pop+loss);sp.res='';
   G(`${esc(sp.name)}：捕食 ${sp.pa}${blk?`、<b>${by}防いだ</b>`:''} → 個体数 −${loss}（${Math.max(0,sp.pop)}）。`);
   sp.pa=0;
@@ -692,7 +713,7 @@ function rollMass(){
  drumRoll(2.0);
  spin(()=>{for(const sp of alive())if(!has(sp,'dorm'))sp.hit=Math.floor(Math.random()*20);renderBoard();},()=>{
   for(const sp of alive()){
-   if(has(sp,'dorm')){sp.res='休眠でやり過ごした';G(`${esc(sp.name)}：休眠して大量絶滅をやり過ごした。`);continue;}
+   if(has(sp,'dorm')){st('dorm','save',1);sp.res='休眠でやり過ごした';G(`${esc(sp.name)}：休眠して大量絶滅をやり過ごした。`);continue;}
    const f=faces(sp),k=Math.floor(Math.random()*20);sp.hit=k;
    if(f[k]){sp.res='○ 生き残った';G(`${esc(sp.name)}：生存率 ${survPct(sp)}% → ○ 生き残った。`);}
    else{sp.res='× 絶滅';sp.pop=0;G(`${esc(sp.name)}：生存率 ${survPct(sp)}% → × 絶滅した。`);}
@@ -729,6 +750,7 @@ function kill(){
 function endEra(){
  kill();
  for(const sp of alive())sp.fx='';
+ for(const sp of alive()){for(const t of sp.traits)st(t,'pts',1);if(has(sp,'carn'))st('carn','pts',CARNPT);if(has(sp,'para'))st('para','pts',1);}
  const h={era:ERAS[S.era].n,...eraScore(),det:alive().map(sp=>({n:sp.name,sp:1,pop:sp.pop,tr:sp.traits.length,carn:has(sp,'carn')?CARNPT:0,para:has(sp,'para')?1:0}))};S.hist.push(h);
  G(`<b>${esc(h.era)}の得点 +${h.sub}</b>（個体数 ${h.pop}・形質 ${h.tr}・種 ${h.sp}${h.carn?`・肉食 ${h.carn}`:''}${h.para?`・寄生 ${h.para}`:''}）。累計 ${cum()}点。`);
  S.phase='end';render();se('era.mp3',.9);
@@ -944,7 +966,7 @@ async function rankView(){
  if(!list)list=loadRank().map(clean);
  const box=$('#rkv');if(!box)return;
  const rk=list.sort(rkSort).slice(0,10);
- box.innerHTML=rk.length?`<table class="rank">${rk.map((x,i)=>`<tr class="${i<3?'top'+(i+1):''}"><td class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</td><td class="rn">${esc(x.name)}</td><td class="rs">${x.clear?`<b>${x.score}点</b> ゲームクリア`:`<b>0点</b>（累計 ${x.cum}点）すべて絶滅…`}</td></tr>`).join('')}</table>`:'<p class="mute">まだ記録がありません。最初の記録を残そう！</p>';
+ box.innerHTML=rk.length?`<table class="rank">${rk.map((x,i)=>rankRow(x,i,'')).join('')}</table>`:'<p class="mute">まだ記録がありません。最初の記録を残そう！</p>';
 }
 function cardList(){
  const rows=Object.entries(TR).map(([t,v])=>`<tr><td>${icon(t,40)}</td><td><b>${esc(v.n)}</b><br><span class="short">${esc(v.s)}</span></td><td>${esc(v.e)}${v.req?`<br><span class="mute">条件：${esc(TR[v.req].n)}</span>`:''}</td><td class="n">${v.extra?esc(v.extra):v.k+'枚'}</td></tr>`).join('');
