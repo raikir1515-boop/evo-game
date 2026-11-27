@@ -107,6 +107,7 @@ table.rank tr.top3{background:linear-gradient(90deg,#e8b08a88,transparent);font-
 table.rank tr.top1 .rk,table.rank tr.top2 .rk,table.rank tr.top3 .rk{font-size:22px}
 table.rank tr.me{outline:3px solid var(--acc);outline-offset:-3px}
 table.rank .you{font-size:11px;background:var(--acc);color:#fff;border-radius:6px;padding:1px 5px;vertical-align:middle}
+.bigfirst{font-size:13px;font-weight:700;color:#fff;background:#5b5f66;border-radius:10px;padding:3px 8px;width:fit-content}
 .bornb{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:700;color:#fff;background:#b8457a;border-radius:10px;padding:3px 8px;width:fit-content}
 .food i{border-radius:3px;background:var(--food);width:14px;height:14px;display:block}.food i.o{background:transparent;border:2px dashed var(--food)}.food i.w{background:var(--wet)}.food i.p{background:var(--poll)}.food i.st{background:#8a5a1a}
 .chips{display:flex;flex-wrap:wrap;gap:4px}.chip{font-size:13px;border:1px solid var(--line);border-radius:6px;padding:0 6px 0 2px;display:inline-flex;align-items:center;gap:2px;background:var(--card);color:var(--ink)}
@@ -546,7 +547,7 @@ function startPoll(){
   S.poll=pick(POLL);S.pfood=S.poll;
   G(`送粉サイコロ ${S.poll} → 送粉の餌 <b>${S.pfood}</b>（送粉の種以外に配れる）。`);
   for(const sp of alive()){sp.eaten=[];sp.store=[];sp.acts=[];}
-  S.phase='pollfeed';render();
+  S.bigDoneP=false;S.phase='pollfeed';render();
  });
 }
 function endPoll(){
@@ -565,8 +566,15 @@ function rollFood(){
  });
  render();
 }
+function bigPending(){
+ if(S.phase==='feed')return S.bigDone?[]:alive().filter(sp=>has(sp,'big')&&sp.bigMan&&!isPara(sp)&&sp.eaten.length<need(sp)&&(S.food>0||S.wet>0));
+ if(S.phase==='pollfeed')return S.bigDoneP?[]:alive().filter(sp=>has(sp,'big')&&!has(sp,'poll')&&!isPara(sp)&&sp.eaten.length<need(sp)&&S.pfood>0);
+ return [];
+}
 function startFeed(){
+ S.bigDone=false;
  for(const sp of alive().filter(s=>has(s,'big')&&!isPara(s))){
+  sp.bigMan=wetOK(sp)&&S.wet>0;if(sp.bigMan){G(`${esc(sp.name)}（大型化・水生）：最優先で食べる。普通の餌か水生の餌かを選んで配る。`);continue;}
   let take=0;while(sp.eaten.length<need(sp)&&S.food>0){S.food--;sp.eaten.push('c');take++;}
   if(take)G(`${esc(sp.name)}（大型化）：最優先でサイコロの餌を ${take} 食べた。`);
  }
@@ -581,7 +589,7 @@ function confirmPop(title,body,yes,fn){
  $('#modal').classList.add('show');$('#cfy').onclick=()=>{$('#modal').classList.remove('show');fn();};$('#cfn').onclick=()=>$('#modal').classList.remove('show');
 }
 function autoFeed(){
- if(S.phase!=='feed')return;let g=200,n0=S.food;
+ if(S.phase!=='feed'||bigPending().length)return;let g=200,n0=S.food;
  while(S.food>0&&g--){
   const c=alive().filter(sp=>!isPara(sp)&&!has(sp,'big')&&sp.eaten.length<need(sp)&&!mimicBlocked(sp));
   if(!c.length)break;
@@ -597,11 +605,12 @@ function give(id,k,mode){
  const ph=S.phase;
  if(mode==='undo'){const a=sp.acts.pop();if(!a)return;const [m,src]=a;const arr=m==='store'?sp.store:sp.eaten;arr.splice(arr.lastIndexOf(src),1);
   if(src==='c')S.food++;else if(src==='w')S.wet++;else S.pfood++;render();return;}
- if(ph==='pollfeed'){if(k!=='p'||has(sp,'poll')||S.pfood<=0||sp.eaten.length>=need(sp))return;sp.eaten.push('p');sp.acts.push(['eat','p']);S.pfood--;render();return;}
- if(ph!=='feed')return;
+ const lockB=!has(sp,'big')&&bigPending().length>0;
+ if(ph==='pollfeed'){if(lockB||k!=='p'||has(sp,'poll')||S.pfood<=0||sp.eaten.length>=need(sp))return;sp.eaten.push('p');sp.acts.push(['eat','p']);S.pfood--;render();return;}
+ if(ph!=='feed'||lockB)return;
  if(mode==='store'){if(!has(sp,'glut')||sp.store.length>=3||S.food<=0||mimicBlocked(sp))return;sp.store.push('c');sp.acts.push(['store','c']);S.food--;render();return;}
  if(sp.eaten.length>=need(sp))return;
- if(has(sp,'big')&&k!=='w')return;
+ if(has(sp,'big')&&!sp.bigMan&&k!=='w')return;
  if(k==='w'){if(!wetOK(sp)||S.wet<=0)return;S.wet--;}
  else{if(S.food<=0||mimicBlocked(sp))return;S.food--;}
  sp.eaten.push(k);sp.acts.push(['eat',k]);render();
@@ -803,13 +812,16 @@ const dots=(n,eat=0,gone=0,born=0)=>`<span class="dots">${Array.from({length:Mat
   else if(p==='cards'&&P&&P.act!=='split'){w=why(P.act,S.hand[P.i],sp);if(!w)cls=' ok';}
   if((p==='feed'||p==='pollfeed')&&sp.alive&&!isPara(sp)){
    const n=need(sp),got=sp.eaten.length,short=Math.max(0,n-got),loss=has(sp,'big')?Math.ceil(short/2):short;
-   const canC=p==='feed'&&!has(sp,'big')&&got<n&&S.food>0&&!mimicBlocked(sp),canW=p==='feed'&&wetOK(sp)&&got<n&&S.wet>0,canP=p==='pollfeed'&&!has(sp,'poll')&&got<n&&S.pfood>0;
+   const lk=!has(sp,'big')&&bigPending().length>0;
+   const canC=!lk&&p==='feed'&&(!has(sp,'big')||sp.bigMan)&&got<n&&S.food>0&&!mimicBlocked(sp),canW=!lk&&p==='feed'&&wetOK(sp)&&got<n&&S.wet>0,canP=!lk&&p==='pollfeed'&&!has(sp,'poll')&&got<n&&S.pfood>0;
    if(canC||canW||canP)cls=' ok';
    body=`<span class="row" style="gap:6px"><span class="mute">必要 ${n}</span><span class="dots food">${Array.from({length:n},(_,k)=>`<i class="${k<got?{c:'',w:'w',p:'p'}[sp.eaten[k]]:'o'}"></i>`).join('')}</span></span>${p==='pollfeed'?'':(()=>{const pn=parasOf(sp).length;return pn?`<span class="row" style="gap:8px">${short?`<span class="loss">餌不足 −${loss}</span>`:'<span class="gain">餌OK</span>'}<span class="loss" style="color:#8b2252">寄生で −${pn}</span></span>`:short?`<span class="loss">このままだと −${loss}</span>`:'<span class="gain">OK</span>'})()}`;
    if(has(sp,'glut'))body+=`<span class="row" style="gap:6px"><span class="mute">たくわえ</span><span class="dots food">${[0,1,2].map(k=>`<i class="${k<sp.store.length?'st':'o'}"></i>`).join('')}</span></span>`;
    if(p==='feed'&&mimicBlocked(sp))body+='<span class="why">擬態：最後に</span>';
    if(p==='pollfeed'&&has(sp,'poll'))body+='<span class="why">自分には配れない</span>';
-   const bigF=has(sp,'big')&&p==='feed';
+   if(lk)body+='<span class="why">大型化の種が先に食べる</span>';
+   if(has(sp,'big')&&bigPending().includes(sp))body+=`<span class="bigfirst">大型化：この種から先に配る${p==='feed'?'（普通の餌か水生の餌を選ぶ）':''}</span>`;
+   const bigF=has(sp,'big')&&p==='feed'&&!sp.bigMan;
    if(bigF)body+='<span class="mute">大型化：餌は自動で食べた</span>';
    if(!bigF||has(sp,'glut')||wetOK(sp))body+=`<span class="mini"><button data-f="${sp.id}" data-m="undo" ${sp.acts.length?'':'disabled'} aria-label="取り消す">−</button>${p==='pollfeed'?`<button class="p" data-f="${sp.id}" data-k="p" ${canP?'':'disabled'}>＋送粉</button>`:`${bigF?'':`<button data-f="${sp.id}" data-k="c" ${canC?'':'disabled'}>＋餌</button>`}${wetOK(sp)?`<button class="w" data-f="${sp.id}" data-k="w" ${canW?'':'disabled'}>＋水生</button>`:''}${has(sp,'glut')?`<button data-f="${sp.id}" data-k="c" data-m="store" ${sp.store.length<3&&S.food>0&&!mimicBlocked(sp)?'':'disabled'}>たくわえ</button>`:''}`}</span>`;
   }
@@ -854,10 +866,12 @@ function render(){
  if(p!=='rolling'||!['poll','food'].includes(S.rollKind))renderDice(false);
  let st='';
  if(p==='pollfeed')st=`<p class="short">残りの送粉の餌 <span style="color:var(--poll)">${S.pfood}</span></p>`;
- if(p==='feed')st=`<p class="short">残り：<span style="color:var(--food)">餌 ${S.food}</span>${nOf('aqua')?`　<span style="color:var(--wet)">水生の餌 ${S.wet}</span>`:''}</p><button id="autof" class="autof" ${S.food>0&&alive().some(sp=>!isPara(sp)&&!has(sp,'big')&&sp.eaten.length<need(sp))?'':'disabled'}>おまかせで餌を配る</button>`;
+ if(p==='feed')st=`<p class="short">残り：<span style="color:var(--food)">餌 ${S.food}</span>${nOf('aqua')?`　<span style="color:var(--wet)">水生の餌 ${S.wet}</span>`:''}</p><button id="autof" class="autof" ${!bigPending().length&&S.food>0&&alive().some(sp=>!isPara(sp)&&!has(sp,'big')&&sp.eaten.length<need(sp))?'':'disabled'}>おまかせで餌を配る</button>`;
  if(['pred','prey'].includes(p)||(p==='rolling'&&S.rollKind==='pred')){const cp=S.cParts;st=`<div class="dgrp"><h3>捕食者サイコロ <span class="mute">目 ${PRED().join(' ')}</span></h3>${S.ndCut?`<p class="bigcut">合計個体数÷3 → ${S.ndBase}個　${icon('big',18)}<b>大型化で −${S.ndCut}個</b> → ${S.nd}個</p>`:''}<div class="pd" id="pd">${(S.pd.length?S.pd:Array(S.nd).fill('?')).map(v=>die('pred',v,44)).join('')}${Array(S.ndCut||0).fill(0).map(()=>`<span class="cutd">${die('pred','',44)}<span class="cx">${icon('big',26)}</span></span>`).join('')}</div></div>${p==='prey'&&cp?`<div class="predbig"><div class="pl">捕食数</div><div class="pn">${S.count}</div><div class="pf">出目 ${cp.raw}${cp.c?` ＋ 肉食 ${cp.c}`:''}${cp.so?` − 擬態 ${cp.so}`:''}</div><div class="pr">${remain()?`あと <b>${remain()}</b> 匹を種に割り当てる`:'割り当て完了'}</div></div>`:''}`;}
  if(['mass','massdone'].includes(p)||(p==='rolling'&&S.rollKind==='mass'))st=`<p class="short">生存率　形質0：30%　1：45%　2：60%　3以上：75%</p><p class="mute">休眠の種は必ず生存</p>`;
+ if((p==='feed'||p==='pollfeed')&&bigPending().length)st+=`<button id="bigdone" class="autof" style="background:#5b5f66">大型化の種への配分を終える</button>`;
  $('#status').innerHTML=st;
+ {const bd=$('#bigdone');if(bd)bd.onclick=()=>{se();if(S.phase==='feed')S.bigDone=true;else S.bigDoneP=true;G('大型化の種への配分を終えた。');render();};}
  {const af=$('#autof');if(af)af.onclick=()=>{se();autoFeed();};}
  const b=$('#step');b.textContent=stepLabel();
  b.disabled=p==='rolling'||(p==='cards'&&(S.dealing||S.hand.length>0||!!S.rd||!!S.hostFor||!!S.lossFor))||(p==='prey'&&(canPrey()||!preyValid()));
