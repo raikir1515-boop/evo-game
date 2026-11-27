@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /ranks/{id} {
+      // だれでもランキングを読める
+      allow read: if true;
+      // 新しい記録の追加だけを許可し、形のおかしいデータは拒否する
+      allow create: if request.resource.data.keys().hasOnly(['name', 'score', 'cum', 'clear', 't'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 20
+        && request.resource.data.score is int
+        && request.resource.data.score >= 0 && request.resource.data.score <= 1000
+        && request.resource.data.cum is int
+        && request.resource.data.cum >= 0 && request.resource.data.cum <= 1000
+        && request.resource.data.clear is bool
+        && request.resource.data.t is int;
+      // 書き換え・削除は禁止（消すときは Firebase コンソールから）
+      allow update, delete: if false;
+    }
+  }
+}
