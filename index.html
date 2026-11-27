@@ -312,8 +312,19 @@ const TIPS={
  'ph:end':['時代の終わり','この時代の得点を累計に足す：生き残った種の個体数＋形質の数＋種の数（1種につき1点）＋肉食の種1つにつき4点＋寄生の種1つにつき1点。'],
  '!白亜紀':['白亜紀末の大量絶滅（約6600万年前）','巨大隕石の衝突による大量絶滅。鳥類以外の恐竜などが姿を消した。<br><b>ゲームでは</b>時代の最後に、捕食者フェイズのかわりに大量絶滅フェイズ。生存率はペルム紀末と同じ（形質0：30%／1：45%／2：60%／3以上：75%）。休眠の種は必ず生き残る。']
 };
+function cardTip(t){const v=TR[t];if(!v)return null;return [v.n,`${esc(v.e)}${v.req?`<br><span style="opacity:.8">条件：${esc(TR[v.req].n)}</span>`:''}`];}
+function bindCardTip(el){
+ const t=el.dataset.ct;if(!t)return;el.dataset.tip='card:'+t;let lp=null,sx=0,sy=0;
+ el.addEventListener('pointerenter',ev=>{if(ev.pointerType==='mouse'&&!document.querySelector('.ghost'))showTip(el);});
+ el.addEventListener('pointerleave',ev=>{if(ev.pointerType==='mouse')hideTip();});
+ el.addEventListener('pointerdown',ev=>{el._lp=false;if(ev.pointerType==='mouse')return;sx=ev.clientX;sy=ev.clientY;clearTimeout(lp);lp=setTimeout(()=>{el._lp=true;showTip(el);},500);});
+ el.addEventListener('pointermove',ev=>{if(lp&&Math.hypot(ev.clientX-sx,ev.clientY-sy)>8){clearTimeout(lp);lp=null;hideTip();}});
+ const end=()=>{clearTimeout(lp);lp=null;if(el._lp)setTimeout(()=>{hideTip();},1500);};
+ el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+ el.addEventListener('click',ev=>{if(el._lp){ev.stopImmediatePropagation();ev.preventDefault();}},true);
+}
 function eraTip(i){const h=S.hist[i];if(!h)return null;const rows=(h.det||[]).map(d=>`<tr><td>${esc(d.n)}</td><td>個体数 ${d.pop}＋形質 ${d.tr}＋種 1${d.carn?`＋肉食 ${d.carn}`:''}${d.para?`＋寄生 ${d.para}`:''}</td><td class="n">${d.pop+d.tr+1+d.carn+d.para}</td></tr>`).join('');return [`${h.era}　+${h.sub}点`,rows?`<table class="etip">${rows}</table>`:'生き残った種がなく 0点'];}
-function showTip(el){const k=el.dataset.tip,t=k.startsWith('era:')?eraTip(+k.slice(4)):TIPS[k];if(!t)return;const tip=$('#tip');tip.innerHTML=`<b>${esc(t[0])}</b>${t[1]}`;tip.style.display='block';const r=el.getBoundingClientRect(),w=tip.offsetWidth;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';tip.style.top=(r.bottom+8)+'px';}
+function showTip(el){const k=el.dataset.tip||'',t=k.startsWith('era:')?eraTip(+k.slice(4)):k.startsWith('card:')?cardTip(k.slice(5)):TIPS[k];if(!t)return;const tip=$('#tip');tip.innerHTML=`<b>${esc(t[0])}</b>${t[1]}`;tip.style.display='block';const r=el.getBoundingClientRect(),w=tip.offsetWidth;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';tip.style.top=(r.bottom+8)+'px';}
 function hideTip(){$('#tip').style.display='none';}
 let S,timer=null,soundOn=true,player=null,draftName='';
 const RKEY='dokidoki-evo-rank-v1';
@@ -493,11 +504,11 @@ function bindDrag(el){
  const i=+el.dataset.h;let sx=0,sy=0,dragging=false,ghost=null,moved=false;
  const valid=()=>alive().filter(sp=>!why('trait',S.hand[i],sp));
  el.onpointerdown=ev=>{if(S.hostFor||S.lossFor)return;sx=ev.clientX;sy=ev.clientY;dragging=true;moved=false;el.setPointerCapture(ev.pointerId);};
- el.onpointermove=ev=>{if(!dragging)return;if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)>8){moved=true;ghost=document.createElement('div');ghost.className='ghost';ghost.innerHTML=icon(S.hand[i],56)+`<b>${esc(TR[S.hand[i]].n)}</b>`;document.body.appendChild(ghost);
+ el.onpointermove=ev=>{if(!dragging)return;if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)>8){moved=true;hideTip();ghost=document.createElement('div');ghost.className='ghost';ghost.innerHTML=icon(S.hand[i],56)+`<b>${esc(TR[S.hand[i]].n)}</b>`;document.body.appendChild(ghost);
    const ok=new Set(valid().map(s=>s.id));document.querySelectorAll('.sp[data-id]').forEach(x=>x.classList.toggle('drop',ok.has(+x.dataset.id)));}
   if(moved&&ghost){ghost.style.left=ev.clientX+'px';ghost.style.top=ev.clientY+'px';const over=document.elementFromPoint(ev.clientX,ev.clientY);document.querySelectorAll('.sp.over').forEach(x=>x.classList.remove('over'));const t=over&&over.closest('.sp.drop');if(t)t.classList.add('over');}};
  const finish=ev=>{if(!dragging)return;dragging=false;
-  if(!moved){se();S.pick=S.pick&&S.pick.i===i?null:{i,act:'trait'};render();return;}
+  if(!moved){if(el._lp)return;se();S.pick=S.pick&&S.pick.i===i?null:{i,act:'trait'};render();return;}
   if(ghost)ghost.remove();ghost=null;
   const over=document.elementFromPoint(ev.clientX,ev.clientY),t=over&&over.closest('.sp.drop');
   document.querySelectorAll('.sp.drop,.sp.over').forEach(x=>x.classList.remove('drop','over'));
@@ -707,6 +718,14 @@ function endEra(){
  const h={era:ERAS[S.era].n,...eraScore(),det:alive().map(sp=>({n:sp.name,sp:1,pop:sp.pop,tr:sp.traits.length,carn:has(sp,'carn')?CARNPT:0,para:has(sp,'para')?1:0}))};S.hist.push(h);
  G(`<b>${esc(h.era)}の得点 +${h.sub}</b>（個体数 ${h.pop}・形質 ${h.tr}・種 ${h.sp}${h.carn?`・肉食 ${h.carn}`:''}${h.para?`・寄生 ${h.para}`:''}）。累計 ${cum()}点。`);
  S.phase='end';render();se('era.mp3',.9);
+ if(h.carn||h.para)setTimeout(()=>eraBonusPopup(h),700);
+}
+function eraBonusPopup(h){
+ const items=[];
+ if(h.carn)items.push(['carn',`肉食の種 ${h.carn/CARNPT}種 × ${CARNPT}点`,h.carn]);
+ if(h.para)items.push(['para',`寄生の種 ${h.para}種 × 1点`,h.para]);
+ $('#mbox').innerHTML=`<div style="text-align:center"><h2>${esc(h.era)}の時代ボーナス！</h2><div class="row" style="justify-content:center;gap:18px;margin:10px 0">${items.map(([t,l,v])=>`<div style="display:grid;justify-items:center;gap:6px"><div style="display:inline-grid;place-items:center;width:110px;height:110px;border-radius:22px;background:${COL[t]}22">${icon(t,88)}</div><b>${esc(TR[t].n)}</b><span class="mute">${esc(l)}</span><span class="bigpt">+${v}点</span></div>`).join('')}</div><p class="mute">この時代の得点（+${h.sub}点）に含まれています。</p><button class="pri" id="okeb">つづける</button></div>`;
+ $('#modal').classList.add('show');se('bonus.mp3',.9);$('#okeb').onclick=()=>$('#modal').classList.remove('show');
 }
 function finalPopup(){
  const f=finalBon(),items=[];
@@ -844,7 +863,7 @@ function render(){
  b.disabled=p==='rolling'||(p==='cards'&&(S.dealing||S.hand.length>0||!!S.rd||!!S.hostFor||!!S.lossFor))||(p==='prey'&&(canPrey()||!preyValid()));
  $('#guide').textContent=p==='cards'?(S.hostFor?'宿主をえらぶ':S.lossFor?'捨てる形質をタップ':S.mode?(S.mode==='keep'?'キープするカードを選択':S.mode==='redraw'?'引き直すカードを選択':'捨てるカードを選択'):P?(P.act==='trait'?'形質を付ける種をタップ（ドラッグでもよい）':P.act==='pop'?'個体数を増やす種をタップ':'形質を捨てる種をタップ'):''):p==='pollfeed'?'送粉の餌を配る':p==='feed'?'餌を配る':p==='prey'?'捕食を割り当てる（欠けた丸＝食べられる個体）':'';
  renderBoard();
- const card=(t,inner,cls='')=>`<div class="tc${cls}" style="--cc:${COL[t]}"><div class="nm">${esc(TR[t].n)}</div>${PHOTO[t]?`<div class="art photo" style="background-image:url(${PHOTO[t]})"></div>`:`<div class="art">${icon(t)}</div>`}<div class="eff">${esc(TR[t].s)}</div>${TR[t].req?`<div class="req">条件：${esc(TR[TR[t].req].n)}</div>`:''}${inner}</div>`;
+ const card=(t,inner,cls='')=>`<div class="tc${cls}" data-ct="${t}" style="--cc:${COL[t]}"><div class="nm">${esc(TR[t].n)}</div>${PHOTO[t]?`<div class="art photo" style="background-image:url(${PHOTO[t]})"></div>`:`<div class="art">${icon(t)}</div>`}<div class="eff">${esc(TR[t].s)}</div>${TR[t].req?`<div class="req">条件：${esc(TR[TR[t].req].n)}</div>`:''}${inner}</div>`;
  const busy=!!(S.hostFor||S.lossFor||S.dealing);
  if(p!=='cards')$('#handwrap').innerHTML=S.kept.length?`<p class="mute">キープ中：${S.kept.map(t=>esc(TR[t].n)).join('、')}</p>`:'';
  else{
@@ -870,6 +889,7 @@ function render(){
  document.querySelectorAll('[data-cancel]').forEach(x=>x.onclick=()=>{S.pick=null;S.mode=null;S.ksel=null;render();});
  document.querySelectorAll('[data-to]').forEach(x=>x.onclick=()=>{se();useCard(+x.dataset.to);});
  document.querySelectorAll('.tc.drag[data-h]').forEach(bindDrag);
+ document.querySelectorAll('#handwrap .tc[data-ct]').forEach(bindCardTip);
  document.querySelectorAll('[data-kp]').forEach(x=>x.onclick=()=>{se();keep(S.pick.i);});
  document.querySelectorAll('[data-u]').forEach(x=>x.onclick=()=>{se();unkeep(+x.dataset.u);});
  document.querySelectorAll('[data-rt]').forEach(x=>x.onclick=()=>{se();rdToggle(+x.dataset.rt);});
