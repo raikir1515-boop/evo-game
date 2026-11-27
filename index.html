@@ -278,15 +278,15 @@ const ERAS=[
 ];
 const TR={
  wing:{n:'翅',s:'鞘翅・完全変態の条件',k:4,g:'vestigial・Hox遺伝子群',req:null,e:'このカード自体の効果はない。「鞘翅」「完全変態」を付けるための条件になる（形質の数には入る）。',learn:'翅で分散できると、新しい生息地に広がりやすい。昆虫では翅の獲得が多様化に関わったと考えられている。'},
- eye:{n:'発達した複眼',s:'捕食を1回防ぐ',k:3,g:'Pax6',req:null,e:'捕食者フェイズで、この種への捕食を1回だけ防ぐ。',learn:'捕食者は強い選択圧になる。捕食者をいち早く見つける眼は、生き残りに有利に働く。'},
- shell:{n:'鞘翅',s:'捕食を2回防ぐ',k:2,g:'',req:'wing',e:'捕食者フェイズで、この種への捕食を2回まで防ぐ（発達した複眼と重ねられる）。「翅」を付けたのと同じ時代には付けられない。',learn:'甲虫では前翅が硬い鞘翅になり、飛ぶための後翅と体を守っている。'},
+ eye:{n:'大きな複眼',s:'捕食を1回防ぐ',k:3,g:'Pax6',req:null,e:'捕食者フェイズで、この種への捕食を1回だけ防ぐ。',learn:'捕食者は強い選択圧になる。捕食者をいち早く見つける眼は、生き残りに有利に働く。'},
+ shell:{n:'鞘翅',s:'捕食を2回防ぐ',k:2,g:'',req:'wing',e:'捕食者フェイズで、この種への捕食を2回まで防ぐ（大きな複眼と重ねられる）。「翅」を付けたのと同じ時代には付けられない。',learn:'甲虫では前翅が硬い鞘翅になり、飛ぶための後翅と体を守っている。'},
  meta:{n:'完全変態',s:'必要な餌−1・クリア時+5点',k:2,g:'変態ホルモン経路',req:'wing',e:'必要な餌が1少ない。新生代まで生き残ってクリアしたとき、この種が生き残っていれば、追加5点。「翅」を付けたのと同じ時代には付けられない。',learn:'完全変態をする昆虫は、蛹の時期をはさんで、幼虫と成虫で体のつくりが大きく変わる。幼虫と成虫が別の食べ物やすみかを利用できるため、同じ種の中で資源を奪い合いにくくなると考えられている。'},
  glut:{n:'貯食',s:'餌を3つまで次の時代へ',k:3,g:'',req:null,e:'餌を3つまで「たくわえ枠」にためておき、次の時代のサイコロの値に加えられる。「寄生」をもつ種には付けられない。',learn:'餌をたくわえられると、餌の少ない時期を乗り切りやすい。'},
  fert:{n:'多産',s:'餌が余れば個体数+2',k:2,g:'',req:null,e:'給餌の後、サイコロの餌が余っていれば、それを1つ使って個体数 +2（上限6）。「寄生」をもつ種には付けられない。',learn:'餌に余裕があると、多くの子を残せる。'},
  carn:{n:'肉食',s:'毎時代+4点・捕食数+2',k:2,g:'',req:null,e:'この種がいる状態で時代を終えるたび、追加4点。この種がいると、捕食数が +2 される（種の数だけ重なる）。',learn:'捕食者が増えると、周りの生物にかかる捕食の圧力も強まる。'},
  social:{n:'社会性',s:'個体数2ごとに餌サイコロ+1個',k:2,g:'',req:null,e:'この種の個体数2につき1個、追加の「社会性のサイコロ」（目：1 1 2 2 3 3）を振れる。出た目はサイコロの餌に加わる（種の数だけ重なる）。',learn:'集団で協力して餌を集めると、1匹では得られない量の餌を確保できる。'},
  aqua:{n:'水生',s:'水生専用の餌+2',k:2,g:'',req:null,e:'給餌の前に、「水生の餌」を +2 得る（種の数だけ重なる）。この餌は水生の種だけが食べられる。',learn:'トンボやゲンゴロウなどの昆虫は、陸上とは異なる水中という新たなニッチ（生態的地位）を獲得し、陸上の生物とは別の資源を利用できるようになった。'},
- det:{n:'デトリタス食',s:'前の時代の捕食数+1だけ餌+',k:2,g:'',req:null,e:'給餌の前に、1つ前の時代に捕食された個体数の合計＋1だけ、サイコロの餌が増える（種の数では重ならない）。',learn:'死んだ生物の体や落ち葉を食べる分解者は、生態系の中で栄養をめぐらせる。'},
+ det:{n:'腐食性',s:'前の時代の捕食数+1だけ餌+',k:2,g:'',req:null,e:'給餌の前に、1つ前の時代に捕食された個体数の合計＋1だけ、サイコロの餌が増える（種の数では重ならない）。',learn:'死んだ生物の体や落ち葉（デトリタス）を食べる腐食性の生物は、分解者として生態系の中で栄養をめぐらせる。'},
  mimic:{n:'擬態',s:'捕食数−1・捕食されにくい',k:2,g:'',req:null,e:'この種がいると、捕食数が −1 される。餌の利用が最後になるが、「擬態」をもたない種がいる限り、捕食者フェイズで選択されない。「大型化」をもつ種には付けられない。',learn:'まわりの環境や他の生物に似た姿は、捕食者に見つかりにくい。'},
  weapon:{n:'武器形質',s:'2種いればクリア時+20点',k:3,g:'',req:null,e:'新生代まで生き残ってクリアしたとき、武器形質をもつ種が2つ以上生き残っていれば、追加20点（1回だけ）。',learn:'角や大あごのような武器形質は、同じ種の中の競争（性選択）で発達することが多い。'},
  para:{n:'寄生',s:'餌不要・毎時代 宿主の個体数−1',k:2,g:'',req:null,e:'付けるときに、寄生をもたない他の種を1つ「宿主」に選ぶ。この種は餌を食べない。そのかわり、毎時代の給餌の後に宿主の個体数が1減る（同じ宿主に寄生の種が2つあれば2減る）。この種の個体数は宿主の個体数を超えられず、時代の終わりに超えた分は減る。宿主が絶滅すると、この種も絶滅する。「大型化」「多産」「貯食」をもつ種には付けられない。この種がいる状態で時代を終えるたび、追加1点。',learn:'寄生者は宿主から栄養を得て生きる。宿主がいなくなれば、寄生者も生きられない。'},
@@ -306,9 +306,9 @@ const TIPS={
  '!ペルム紀末':['ペルム紀末の大量絶滅（約2億5200万年前）','史上最大の大量絶滅。シベリアの大規模な火山活動による温暖化や海の酸素欠乏が原因と考えられている。<br><b>ゲームでは</b>捕食者フェイズのかわりに大量絶滅フェイズ。種ごとに生存判定をする。<br>生存率　形質0：30%／1：45%／2：60%／3以上：75%<br>休眠の種は必ず生き残る。'],
  'ph:cards':['① 手札','毎時代3枚配られる（キープしたカードは追加）。<br>・カードを種に<b>ドラッグ</b>：形質にする<br>・カードを<b>タップ</b>：分岐（個体数2の新しい種）／個体数+1／喪失（形質を1つ捨てる）／キープ（2枚まで）<br>引き直しは各時代1回・1枚。形質は1種に5つまで。'],
  'ph:poll':['送粉','送粉サイコロ（0〜5）を振り、出た数の「送粉の餌」を、送粉の種以外に配る。配らなかった分はなくなる。'],
- 'ph:food':['② 餌の量','餌のサイコロ（0〜5）を2個（三畳紀からは3個）振った合計が餌になる。<br>＋社会性：個体数2ごとに社会性のサイコロ（1 1 2 2 3 3）を1個<br>＋貯食でたくわえた餌<br>＋デトリタス食：前の時代に捕食された個体数＋1<br>水生の種がいれば、別に「水生の餌」が1種につき+2。'],
+ 'ph:food':['② 餌の量','餌のサイコロ（0〜5）を2個（三畳紀からは3個）振った合計が餌になる。<br>＋社会性：個体数2ごとに社会性のサイコロ（1 1 2 2 3 3）を1個<br>＋貯食でたくわえた餌<br>＋腐食性：前の時代に捕食された個体数＋1<br>水生の種がいれば、別に「水生の餌」が1種につき+2。'],
  'ph:feed':['③ 給餌','各種は個体数と同じ数の餌が必要（大型化は2倍、完全変態は−1）。足りない分だけ個体数が減る。<br>寄生されている種は、給餌の後に寄生の種1つにつき個体数がさらに1減る。<br>大型化の種は最優先で食べ、擬態の種は最後。余った餌はなくなる（多産・貯食で使える分を除く）。'],
- 'ph:pred':['④ 捕食者','捕食者サイコロの数＝合計個体数 ÷ 3（切り捨て・最低1個）− 大型化。<br>目：ペルム紀まで 0 0 1 1 2 2／三畳紀から 0 1 1 2 2 3<br>捕食数＝出目の合計 ＋ 肉食の種1つにつき2 − 擬態の種1つにつき1<br>捕食数を種に割り当てる。発達した複眼は1回、鞘翅は2回まで防ぐ。擬態の種は、ほかの種がいる限り選ばれない。'],
+ 'ph:pred':['④ 捕食者','捕食者サイコロの数＝合計個体数 ÷ 3（切り捨て・最低1個）− 大型化。<br>目：ペルム紀まで 0 0 1 1 2 2／三畳紀から 0 1 1 2 2 3<br>捕食数＝出目の合計 ＋ 肉食の種1つにつき2 − 擬態の種1つにつき1<br>捕食数を種に割り当てる。大きな複眼は1回、鞘翅は2回まで防ぐ。擬態の種は、ほかの種がいる限り選ばれない。'],
  'ph:mass':['大量絶滅','捕食者フェイズのかわりに、種ごとに生存判定をする。<br>生存率　形質0：30%／1：45%／2：60%／3以上：75%<br>休眠の種は必ず生き残る。<br><b>※ゲームだけの設定</b>：実際の大量絶滅で「形質が多い種ほど生き残った」という関係が示されているわけではない。'],
  'ph:end':['時代の終わり','この時代の得点を累計に足す：生き残った種の個体数＋形質の数＋種の数（1種につき1点）＋肉食の種1つにつき4点＋寄生の種1つにつき1点。'],
  '!白亜紀':['白亜紀末の大量絶滅（約6600万年前）','巨大隕石の衝突による大量絶滅。鳥類以外の恐竜などが姿を消した。<br><b>ゲームでは</b>時代の最後に、捕食者フェイズのかわりに大量絶滅フェイズ。生存率はペルム紀末と同じ（形質0：30%／1：45%／2：60%／3以上：75%）。休眠の種は必ず生き残る。']
@@ -560,7 +560,7 @@ function rollFood(){
   S.rolls=rf();S.srolls=rs();S.carryUsed=cr;for(const sp of alive())sp.carry=0;
   const aq=2*nOf('aqua'),dt=nOf('det')?S.lastPred+1:0;S.detUsed=dt;
   S.food=sum(S.rolls)+sum(S.srolls)+cr+dt;S.wet=aq;
-  G(`餌のサイコロ ${S.rolls.join('＋')}${S.srolls.length?`＋社会性のサイコロ ${S.srolls.join('＋')}`:''}${cr?`＋たくわえ ${cr}`:''}${nOf('det')?`＋デトリタス食 ${dt}`:''} → 餌 <b>${S.food}</b>。${nOf('aqua')?`水生の餌 <b>${S.wet}</b>（水生 ${nOf('aqua')}種 × 2）。`:''}`);
+  G(`餌のサイコロ ${S.rolls.join('＋')}${S.srolls.length?`＋社会性のサイコロ ${S.srolls.join('＋')}`:''}${cr?`＋たくわえ ${cr}`:''}${nOf('det')?`＋腐食性 ${dt}`:''} → 餌 <b>${S.food}</b>。${nOf('aqua')?`水生の餌 <b>${S.wet}</b>（水生 ${nOf('aqua')}種 × 2）。`:''}`);
   if(cr)G(`貯食でたくわえた餌 ${cr} を、サイコロの値に加えた。`);
   startFeed();
  });
@@ -671,14 +671,14 @@ function endPrey(){
   sp.pa=0;
  }
  if(alive().some(s=>s.def))S.defAnim=S.era;
- if(S.predNow)G(`この時代に捕食された個体数 ${S.predNow}（デトリタス食の種がいれば、次の時代のサイコロの餌に加わる）。`);
+ if(S.predNow)G(`この時代に捕食された個体数 ${S.predNow}（腐食性の種がいれば、次の時代のサイコロの餌に加わる）。`);
  kill();endEra();
 }
 const SURV=[6,9,12,15];
 const WARN='<svg viewBox="0 0 64 64" width="110" height="110" aria-hidden="true"><path d="M32 6 60 56H4z" fill="#b42318" stroke="#b42318" stroke-width="4" stroke-linejoin="round"/><path d="M32 24v14" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="47" r="3.6" fill="#fff"/></svg>';
 const LOCK='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const SHD='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="currentColor"/></svg>';
-function defSplit(sp,blk){const sh=Math.min(blk,has(sp,'shell')?2:0),ey=blk-sh;return [sh&&`鞘翅で${sh}回`,ey&&`発達した複眼で${ey}回`].filter(Boolean).join('・');}
+function defSplit(sp,blk){const sh=Math.min(blk,has(sp,'shell')?2:0),ey=blk-sh;return [sh&&`鞘翅で${sh}回`,ey&&`大きな複眼で${ey}回`].filter(Boolean).join('・');}
 function shields(sp,used){const src=[...(has(sp,'shell')?['鞘翅','鞘翅']:[]),...(has(sp,'eye')?['複眼']:[])];return `<span class="shds"><span class="mute">防御</span>${src.map((n,i)=>`<span class="shd${i<used?' on':''}" title="${n}">${SHD}<small>${n}</small></span>`).join('')}</span>`;}
 function faces(sp){const o=SURV[Math.min(3,sp.traits.length)];return Array.from({length:20},(_,i)=>i<o);}
 const survPct=sp=>SURV[Math.min(3,sp.traits.length)]*5;
@@ -787,7 +787,7 @@ function renderDice(spinning){
  const dt=R&&!sp2?S.detUsed:(nOf('det')?S.lastPred+1:0),showDt=nOf('det')||(R&&!sp2&&S.detUsed);
  const food=R&&!sp2?sum(R)+sum(S.srolls)+cr+dt:'?';
  const box=(l,v,c)=>`<span class="op">＋</span><span class="modb" style="color:${c};border-color:${c}"><span><small>${l}</small>+${v}</span></span>`;
- h+=`<div class="dgrp"><h3>餌の量 <span class="mute">サイコロ 0〜5 × ${fn}個</span></h3><div class="dset ${sp2?'spin':''}">${vals.map(v=>die('food',v)).join('<span class="op">＋</span>')}${svals.length?`<span class="op">＋</span>${svals.map(v=>die('soc',v)).join('<span class="op">＋</span>')}`:''}${cr?box('たくわえ',cr,'#8a5a1a'):''}${showDt?box('デトリタス食',dt,'#6e6556'):''}<span class="op">＝</span><span class="res">${food}</span></div>${svals.length?'<div class="mute">茶色：社会性のサイコロ（1〜3）</div>':''}</div>`;
+ h+=`<div class="dgrp"><h3>餌の量 <span class="mute">サイコロ 0〜5 × ${fn}個</span></h3><div class="dset ${sp2?'spin':''}">${vals.map(v=>die('food',v)).join('<span class="op">＋</span>')}${svals.length?`<span class="op">＋</span>${svals.map(v=>die('soc',v)).join('<span class="op">＋</span>')}`:''}${cr?box('たくわえ',cr,'#8a5a1a'):''}${showDt?box('腐食性',dt,'#6e6556'):''}<span class="op">＝</span><span class="res">${food}</span></div>${svals.length?'<div class="mute">茶色：社会性のサイコロ（1〜3）</div>':''}</div>`;
  const aq=nOf('aqua');
  if(aq)h+=`<div class="dgrp"><h3>水生の餌</h3><div class="dset"><span class="modb" style="color:var(--wet);border-color:var(--wet)"><span><small>水生 ${aq}種</small>+${2*aq}</span></span><span class="op">＝</span><span class="res w">${2*aq}</span></div></div>`;
  $('#dice').innerHTML=h;
