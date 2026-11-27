@@ -585,9 +585,10 @@ function give(id,k,mode){
  if(mode==='undo'){const a=sp.acts.pop();if(!a)return;const [m,src]=a;const arr=m==='store'?sp.store:sp.eaten;arr.splice(arr.lastIndexOf(src),1);
   if(src==='c')S.food++;else if(src==='w')S.wet++;else S.pfood++;render();return;}
  if(ph==='pollfeed'){if(k!=='p'||has(sp,'poll')||S.pfood<=0||sp.eaten.length>=need(sp))return;sp.eaten.push('p');sp.acts.push(['eat','p']);S.pfood--;render();return;}
- if(ph!=='feed'||has(sp,'big'))return;
+ if(ph!=='feed')return;
  if(mode==='store'){if(!has(sp,'glut')||sp.store.length>=3||S.food<=0||mimicBlocked(sp))return;sp.store.push('c');sp.acts.push(['store','c']);S.food--;render();return;}
  if(sp.eaten.length>=need(sp))return;
+ if(has(sp,'big')&&k!=='w')return;
  if(k==='w'){if(!wetOK(sp)||S.wet<=0)return;S.wet--;}
  else{if(S.food<=0||mimicBlocked(sp))return;S.food--;}
  sp.eaten.push(k);sp.acts.push(['eat',k]);render();
@@ -784,8 +785,9 @@ const dots=(n,eat=0,gone=0,born=0)=>`<span class="dots">${Array.from({length:Mat
    if(has(sp,'glut'))body+=`<span class="row" style="gap:6px"><span class="mute">たくわえ</span><span class="dots food">${[0,1,2].map(k=>`<i class="${k<sp.store.length?'st':'o'}"></i>`).join('')}</span></span>`;
    if(p==='feed'&&mimicBlocked(sp))body+='<span class="why">擬態：最後に</span>';
    if(p==='pollfeed'&&has(sp,'poll'))body+='<span class="why">自分には配れない</span>';
-   if(has(sp,'big')&&p==='feed')body+='<span class="mute">自動で食べた</span>';
-   else body+=`<span class="mini"><button data-f="${sp.id}" data-m="undo" ${sp.acts.length?'':'disabled'} aria-label="取り消す">−</button>${p==='pollfeed'?`<button class="p" data-f="${sp.id}" data-k="p" ${canP?'':'disabled'}>＋送粉</button>`:`<button data-f="${sp.id}" data-k="c" ${canC?'':'disabled'}>＋餌</button>${wetOK(sp)?`<button class="w" data-f="${sp.id}" data-k="w" ${canW?'':'disabled'}>＋水生</button>`:''}${has(sp,'glut')?`<button data-f="${sp.id}" data-k="c" data-m="store" ${sp.store.length<3&&S.food>0&&!mimicBlocked(sp)?'':'disabled'}>たくわえ</button>`:''}`}</span>`;
+   const bigF=has(sp,'big')&&p==='feed';
+   if(bigF)body+='<span class="mute">大型化：餌は自動で食べた</span>';
+   if(!bigF||has(sp,'glut')||wetOK(sp))body+=`<span class="mini"><button data-f="${sp.id}" data-m="undo" ${sp.acts.length?'':'disabled'} aria-label="取り消す">−</button>${p==='pollfeed'?`<button class="p" data-f="${sp.id}" data-k="p" ${canP?'':'disabled'}>＋送粉</button>`:`${bigF?'':`<button data-f="${sp.id}" data-k="c" ${canC?'':'disabled'}>＋餌</button>`}${wetOK(sp)?`<button class="w" data-f="${sp.id}" data-k="w" ${canW?'':'disabled'}>＋水生</button>`:''}${has(sp,'glut')?`<button data-f="${sp.id}" data-k="c" data-m="store" ${sp.store.length<3&&S.food>0&&!mimicBlocked(sp)?'':'disabled'}>たくわえ</button>`:''}`}</span>`;
   }
   if(isPara(sp)&&sp.alive){const h=byId(sp.host);body+=`<span class="ptag">寄生 → 宿主は${esc(h.name)}<br>餌は不要。給餌の後に${esc(h.name)}の個体数 −1<br>個体数の上限は${esc(h.name)}と同じ（${Math.max(0,h.pop)}）</span>`;}
   if(sp.alive&&parasOf(sp).length){const ps=parasOf(sp);body+=`<span class="ptag h">${ps.map(x=>esc(x.name)).join('・')}に寄生されている<br>給餌の後に個体数 −${ps.length}</span>`;}
