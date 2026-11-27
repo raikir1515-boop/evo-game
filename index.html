@@ -296,7 +296,7 @@ const TR={
  glut:{n:'貯食',s:'餌を3つまで次の時代へ',k:2,g:'',req:null,e:'給餌のときに、サイコロの餌を3つまで「たくわえ枠」にためられる。たくわえた餌は次の時代のサイコロの餌に加わり、どの種でも食べられる。次の時代までにこの種が絶滅すると、たくわえた餌はなくなる。「寄生」をもつ種には付けられない。',learn:'餌をたくわえられると、餌の少ない時期を乗り切りやすい。'},
  fert:{n:'多産',s:'餌が余れば個体数+2',k:2,g:'',req:null,e:'給餌の後に、サイコロの餌が余っていれば、それを1つ使ってこの種の個体数が2増える（個体数の上限は6）。「寄生」をもつ種には付けられない。',learn:'餌に余裕があると、多くの子を残せる。'},
  carn:{n:'肉食',s:'毎時代+4点・捕食数+2',k:2,g:'',req:null,e:'この種が生き残った状態で時代を終えるたび、追加4点。この種がいると、捕食数が2増える（種の数だけ重なる）。',learn:'捕食者が増えると、周りの生物にかかる捕食の圧力も強まる。'},
- para:{n:'寄生',s:'餌不要・毎時代+2点・宿主の個体数−1',k:2,g:'',req:null,e:'付けるときに、「寄生」「毒」をもたないほかの種を1種「宿主」に選ぶ。この種は餌を食べない。そのかわり、給餌の後に宿主の個体数が1減る（同じ宿主に寄生の種が2種あれば2減る）。この種の個体数は宿主の個体数を超えられず、時代の終わりに超えた分は減る。宿主が絶滅すると、この種も絶滅する。この種が生き残った状態で時代を終えるたび、追加2点。「大型化」「多産」「貯食」をもつ種には付けられない。',learn:'寄生者は宿主から栄養を得て生きる。宿主がいなくなれば、寄生者も生きられない。'},
+ para:{n:'寄生',s:'餌不要・毎時代+2点・宿主の個体数−1',k:2,g:'',req:null,e:'付けるときに、「寄生」「毒」をもたないほかの種を1種「宿主」に選ぶ。この種は餌を食べない。そのかわり、給餌の後に宿主の個体数が1減る（同じ宿主に寄生の種が2種あれば2減る）。宿主が絶滅すると、この種も絶滅する。この種が生き残った状態で時代を終えるたび、追加2点。「大型化」「多産」「貯食」をもつ種には付けられない。',learn:'寄生者は宿主から栄養を得て生きる。宿主がいなくなれば、寄生者も生きられない。'},
  weapon:{n:'武器形質',s:'個体数4以上でクリア時+10',k:2,g:'',req:null,e:'新生代まで生き残ってクリアしたとき、個体数4以上の武器形質の種1種につき、追加10点。',learn:'クワガタムシの大あごやカブトムシの角のような武器形質は、同じ種のオスどうしがメスをめぐって争う中で発達したと考えられている（性選択）。'},
  dorm:{n:'休眠',s:'大量絶滅で必ず生存・休眠中は形質を付けられない',k:2,g:'',req:null,e:'大量絶滅フェイズで、生存判定をせずに必ず生き残る。休眠をもっているあいだは、この種に新しい形質を付けられない（「喪失」で休眠を捨てれば、また付けられる）。',learn:'休眠によって、厳しい環境の時期をやり過ごす生物は多い。'},
  big:{n:'大型化',s:'餌2倍・捕食者サイコロ−1',k:0,g:'インスリン経路',req:null,e:'この種の必要な餌が2倍になる（個体数1につき2つ）。ほかの種より先に餌を食べる。餌が足りないときは、足りない餌2つにつき個体数が1減る（1つだけ足りないときも1減る）。この種がいると、捕食者サイコロが1つ減る。「擬態」「寄生」をもつ種には付けられない。',learn:'体が大きくなると捕食されにくくなる一方、多くの餌を必要とする。',extra:'石炭紀に1枚'},
@@ -492,7 +492,7 @@ function why(act,t,sp){
   if((t==='meta'||t==='shell')&&sp.wingEra===S.era)return '翅と同じ時代には付けられない';
   return '';
  }
- if(act==='pop'){if(sp.pop>=6)return '個体数は6まで';if(isPara(sp)&&sp.pop>=byId(sp.host).pop)return '宿主の個体数を超えられない';return '';}
+ if(act==='pop'){if(sp.pop>=6)return '個体数は6まで';return '';}
  if(act==='loss')return sp.traits.length?'':'形質がない';
  return '';
 }
@@ -513,7 +513,7 @@ function useCard(id){
 }
 function setHost(id){
  const p=byId(S.hostFor),h=byId(id);if(!p||!h||h===p||!h.alive||has(h,'para')||has(h,'poison'))return;
- p.host=h.id;G(`${esc(p.name)}は${esc(h.name)}を宿主にした。`);S.hostFor=null;capPara();render();
+ p.host=h.id;G(`${esc(p.name)}は${esc(h.name)}を宿主にした。`);S.hostFor=null;render();
 }
 function canDrop(sp,t){return !(t==='wing'&&(has(sp,'meta')||has(sp,'shell')));}
 function dropTrait(t){
@@ -765,7 +765,6 @@ function massPop(){
 }
 function capPara(){for(const sp of alive())if(isPara(sp)){const h=byId(sp.host);if(h&&h.alive&&sp.pop>h.pop){const d=sp.pop-h.pop;sp.pop=h.pop;G(`${esc(sp.name)}（寄生）：宿主の${esc(h.name)}の個体数を超えた分 −${d}（${sp.pop}）。`);}}}
 function kill(){
- capPara();
  let ch=true;
  while(ch){ch=false;
   for(const sp of alive()){
@@ -880,7 +879,7 @@ const dots=(n,eat=0,gone=0,born=0)=>`<span class="dots">${Array.from({length:Mat
    if(bigF)body+='<span class="mute">大型化：餌は自動で食べた</span>';
    if(!bigF||has(sp,'glut')||wetOK(sp))body+=`<span class="mini"><button data-f="${sp.id}" data-m="undo" ${sp.acts.length?'':'disabled'} aria-label="取り消す">−</button>${p==='pollfeed'?`<button class="p" data-f="${sp.id}" data-k="p" ${canP?'':'disabled'}>＋送粉</button>`:`${bigF?'':`<button data-f="${sp.id}" data-k="c" ${canC?'':'disabled'}>＋餌</button>`}${wetOK(sp)?`<button class="w" data-f="${sp.id}" data-k="w" ${canW?'':'disabled'}>＋水生</button>`:''}${has(sp,'glut')?`<button data-f="${sp.id}" data-k="c" data-m="store" ${sp.store.length<3&&S.food>0&&!mimicBlocked(sp)?'':'disabled'}>たくわえ</button>`:''}`}</span>`;
   }
-  if(isPara(sp)&&sp.alive){const h=byId(sp.host);body+=`<span class="ptag">寄生 → 宿主は${esc(h.name)}<br>餌は不要。給餌の後に${esc(h.name)}の個体数 −1<br>個体数の上限は${esc(h.name)}と同じ（${Math.max(0,h.pop)}）</span>`;}
+  if(isPara(sp)&&sp.alive){const h=byId(sp.host);body+=`<span class="ptag">寄生 → 宿主は${esc(h.name)}<br>餌は不要。給餌の後に${esc(h.name)}の個体数 −1</span>`;}
   if(sp.alive&&parasOf(sp).length){const ps=parasOf(sp);body+=`<span class="ptag h">${ps.map(x=>esc(x.name)).join('・')}に寄生されている<br>給餌の後に個体数 −${ps.length}</span>`;}
   if(p!=='feed'&&sp.alive&&sp.carry)body+=`<span class="gain">たくわえ ${sp.carry}</span>`;
   if(p==='pred'&&sp.alive&&sp.shield)body+=shields(sp,0);
