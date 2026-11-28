@@ -111,6 +111,12 @@ table.rank .you{font-size:11px;background:var(--acc);color:#fff;border-radius:6p
 .rcards{display:flex;flex-wrap:wrap;gap:2px;margin-top:3px}.rc{display:inline-flex;border-radius:6px;padding:1px;background:#0000000d}.rc.m{background:#f6d365;box-shadow:0 0 0 2px #e0a800}
 .rmvp{font-size:12px;font-weight:700;margin-top:3px;display:flex;align-items:center;justify-content:flex-end;gap:3px;opacity:.85}
 .spsum{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 2px}.spsum span{background:light-dark(#f1e8d8,#3a342a);border-radius:10px;padding:3px 10px;font-size:14px}.spsum b{font-size:18px}.spsum .ex b{color:var(--pred)}
+.rkscroll{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.rtabs{display:flex;gap:6px;margin:6px 0}.rtabs button{padding:5px 12px;font-size:14px}.rtabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.crank .cname{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.pracb{background:#fff;color:#3d2e1e;border-radius:8px;padding:1px 8px;font-size:13px;font-weight:700}
+.credit{font-size:13px;opacity:.7;margin-top:2px}
+.lecnote{margin:8px 0 0;font-size:14px;font-weight:700;color:var(--acc)}
 .bornb{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:700;color:#fff;background:#b8457a;border-radius:10px;padding:3px 8px;width:fit-content}
 .food i{border-radius:3px;background:var(--food);width:14px;height:14px;display:block}.food i.o{background:transparent;border:2px dashed var(--food)}.food i.w{background:var(--wet)}.food i.p{background:var(--poll)}.food i.st{background:#8a5a1a}
 .chips{display:flex;flex-wrap:wrap;gap:4px}.chip{font-size:13px;border:1px solid var(--line);border-radius:6px;padding:0 6px 0 2px;display:inline-flex;align-items:center;gap:2px;background:var(--card);color:var(--ink)}
@@ -195,7 +201,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:6px 4px;b
 <body>
 <div class="wrap">
   <header class="hd">
-    <div><h1>ドキドキ進化ゲーム</h1></div>
+    <div><h1>ドキドキ進化ゲーム</h1><div class="credit">製作者：らいき</div></div>
     <div class="row"><button id="snd" aria-pressed="true">音：オン</button><button id="rules">遊び方</button><button id="clist">カードリスト</button><button id="reset">最初から</button></div>
   </header>
   <div class="score" id="score"></div>
@@ -335,8 +341,8 @@ function bindCardTip(el){
 function eraTip(i){const h=S.hist[i];if(!h)return null;const rows=(h.det||[]).map(d=>`<tr><td>${esc(d.n)}</td><td>個体数 ${d.pop}＋形質 ${d.tr}＋種 1${d.carn?`＋肉食 ${d.carn}`:''}${d.para?`＋寄生 ${d.para}`:''}</td><td class="n">${d.pop+d.tr+1+d.carn+d.para}</td></tr>`).join('');return [`${h.era}　+${h.sub}点`,rows?`<table class="etip">${rows}</table>`:'生き残った種がなく 0点'];}
 function showTip(el){const k=el.dataset.tip||'',t=k.startsWith('era:')?eraTip(+k.slice(4)):k.startsWith('card:')?cardTip(k.slice(5)):TIPS[k];if(!t)return;const tip=$('#tip');tip.innerHTML=`<b>${esc(t[0])}</b>${t[1]}`;tip.style.display='block';const r=el.getBoundingClientRect(),w=tip.offsetWidth;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';tip.style.top=(r.bottom+8)+'px';}
 function hideTip(){$('#tip').style.display='none';}
-let S,timer=null,soundOn=true,player=null,draftName='';
-const RKEY='dokidoki-evo-rank-v1';
+let S,timer=null,soundOn=true,player=null,draftName='',practice=false;
+const RKEY='dokidoki-evo-rank-v2';
 function loadRank(){try{return JSON.parse(localStorage.getItem(RKEY)||'[]')}catch(e){return []}}
 function saveRank(a){try{localStorage.setItem(RKEY,JSON.stringify(a))}catch(e){}}
 const rkSort=(a,b)=>b.score-a.score||b.cum-a.cum||a.t-b.t;
@@ -361,11 +367,11 @@ function getStore(){
  if(storeP)return storeP;
  storeP=(async()=>{
   await DBP;
-  if(DB)return {add:async r=>(await DB.collection('ranks').add(r)).id,list:async()=>(await DB.collection('ranks').orderBy('score','desc').limit(500).get()).docs.map(d=>clean({...d.data(),id:d.id}))};
+  if(DB)return {add:async r=>(await DB.collection('ranks').add(r)).id,list:async()=>(await DB.collection('ranks').orderBy('score','desc').limit(1000).get()).docs.map(d=>clean({...d.data(),id:d.id}))};
   if(FIREBASE_CONFIG){try{
    const V='10.12.2',A=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),FS=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
    const fdb=FS.getFirestore(A.initializeApp(FIREBASE_CONFIG)),col=FS.collection(fdb,'ranks');
-   return {add:async r=>(await FS.addDoc(col,r)).id,list:async()=>(await FS.getDocs(FS.query(col,FS.orderBy('score','desc'),FS.limit(500)))).docs.map(d=>clean({...d.data(),id:d.id}))};
+   return {add:async r=>(await FS.addDoc(col,r)).id,list:async()=>(await FS.getDocs(FS.query(col,FS.orderBy('score','desc'),FS.limit(1000)))).docs.map(d=>clean({...d.data(),id:d.id}))};
   }catch(e){return null;}}
   return null;})();
  storeP.then(v=>{if(!v)storeP=null;});
@@ -375,7 +381,7 @@ async function sharedList(){try{const st=await tmo(getStore(),10000);if(st)retur
 async function recordAndLoad(rec){
  try{const st=await tmo(getStore(),10000);if(st){rec.id=await tmo(st.add({name:rec.name,score:rec.score,cum:rec.cum,clear:rec.clear,t:rec.t,mvp:rec.mvp,mvpNote:rec.mvpNote,cards:rec.cards}),10000);
    return {shared:true,list:await tmo(st.list(),10000)};}}catch(e){}
- const r=loadRank();r.push(rec);r.sort(rkSort);saveRank(r.slice(0,100));return {shared:false,list:r.map(clean)};
+ const r=loadRank();r.push(rec);r.sort(rkSort);saveRank(r.slice(0,1000));return {shared:false,list:r.map(clean)};
 }
 function rankRow(x,i,myId){
  const cards=x.cards&&x.cards.length?`<div class="rcards">${x.cards.map(c=>`<span class="rc${c===x.mvp?' m':''}" title="${esc(TR[c].n)}">${icon(c,18)}</span>`).join('')}</div>`:'';
@@ -395,15 +401,29 @@ function mvpOf(){
  parts.sort((a,b)=>b[1]-a[1]);
  return {k:best,note:parts.slice(0,2).map(x=>x[0]).join('・')};
 }
+function cardStats(list){
+ const recs=list.filter(x=>x.cards&&x.cards.length),st={};
+ for(const x of recs)for(const c of x.cards){const o=st[c]||(st[c]={n:0,mvp:0,sum:0,clear:0});o.n++;o.sum+=x.score;if(x.clear)o.clear++;}
+ for(const x of recs)if(x.mvp&&st[x.mvp])st[x.mvp].mvp++;
+ return {plays:recs.length,rows:Object.entries(st).sort((a,b)=>b[1].n-a[1].n||b[1].mvp-a[1].mvp)};
+}
+function rankPanel(el,list,myId,note){
+ const rk=list.slice().sort(rkSort),cs=cardStats(list);
+ const sc=rk.length?`<div class="rkscroll"><table class="rank">${rk.map((x,i)=>rankRow(x,i,myId)).join('')}</table></div>`:'<p class="mute">まだ記録がありません。最初の記録を残そう！</p>';
+ const cd=cs.plays?`<p class="mute" style="margin:4px 0">${cs.plays}回のプレイから集計（使った割合・活躍した回数・その回の平均点）</p><div class="rkscroll"><table class="rank crank">${cs.rows.map(([c,o],i)=>`<tr><td class="rk">${i+1}</td><td class="rn"><span class="cname">${icon(c,26)}${esc(TR[c].n)}</span></td><td class="rs"><b>${Math.round(o.n/cs.plays*100)}%</b>（${o.n}回）<div class="rmvp">活躍 ${o.mvp}回・平均 ${Math.round(o.sum/o.n)}点</div></td></tr>`).join('')}</table></div>`:'<p class="mute">まだ集計できる記録がありません。</p>';
+ el.innerHTML=`<div class="rtabs"><button class="on" data-rtab="s">得点ランキング（${rk.length}件）</button><button data-rtab="c">よく使われたカード</button></div>${note?`<p class="mute" style="margin:4px 0">${note}</p>`:''}<div class="rtab" data-p="s">${sc}</div><div class="rtab" data-p="c" hidden>${cd}</div>`;
+ el.querySelectorAll('[data-rtab]').forEach(b=>b.onclick=()=>{el.querySelectorAll('[data-rtab]').forEach(x=>x.classList.toggle('on',x===b));el.querySelectorAll('.rtab').forEach(p=>p.hidden=p.dataset.p!==b.dataset.rtab);});
+ const me=el.querySelector('tr.me');if(me)setTimeout(()=>me.scrollIntoView({block:'nearest'}),50);
+}
 async function showRanking(){
  const box=$('#rankbox');if(!box)return;
+ if(practice){const box2=$('#rankbox');box2.innerHTML='<h3 style="margin-top:14px">ランキング</h3><div id="rkin"><p class="mute">読み込んでいます…</p></div>';let l=await sharedList();if(!l)l=loadRank().map(clean);const el=$('#rkin');if(el)rankPanel(el,l,'','練習モードのため、この記録はランキングに載りません。');return;}
  if(!S.recP){const mv=mvpOf();S.rec={id:'l'+Date.now()+Math.random(),name:player||'ななし',score:finalScore(),cum:cum(),clear:!!alive().length,t:Date.now(),mvp:mv.k,mvpNote:mv.note,cards:[...(S.used||[])]};S.recP=recordAndLoad(S.rec);}
  const res=await S.recP;if(!$('#rankbox'))return;
  if(res.shared&&S.reload){const l=await sharedList();if(l)res.list=l;}
  S.reload=true;
- const rk=res.list.slice().sort(rkSort),myId=String(S.rec.id),me=rk.findIndex(x=>x.id===myId);
- const rrow=(x,i)=>rankRow(x,i,myId);
- $('#rankbox').innerHTML=`<h3 style="margin-top:14px">ランキング</h3><table class="rank">${rk.slice(0,10).map(rrow).join('')}${me>=10?`<tr><td colspan="3" class="mute" style="text-align:center">…</td></tr>${rrow(rk[me],me)}`:''}</table>`;
+ $('#rankbox').innerHTML='<h3 style="margin-top:14px">ランキング</h3><div id="rkin"></div>';
+ rankPanel($('#rkin'),res.list,String(S.rec.id),'');
 }
 const bgm=document.getElementById('bgm');bgm.volume=.35;
 function playBgm(){if(!soundOn)return;try{const p=bgm.play();if(p)p.catch(()=>{});}catch(e){}}
@@ -425,7 +445,7 @@ function newGame(auto){massBgmOff(false);
 function startEra(){
  const e=ERAS[S.era];
  const nc=S.deck.splice(0,DRAW);S.hand=[...S.kept];S.kept=[];S.dealing=true;S.dealAnim=null;
- S.phase='cards';S.mode=null;S.ksel=null;S.pick=null;S.hostFor=null;S.lossFor=null;S.rd=null;S.redraw=false;S.rolls=null;S.srolls=[];S.detUsed=0;S.poll=null;S.pd=[];S.count=0;S.carryUsed=0;S.food=0;S.wet=0;S.pfood=0;
+ S.phase='cards';S.mode=null;S.ksel=null;S.undo=null;S.pick=null;S.hostFor=null;S.lossFor=null;S.rd=null;S.redraw=false;S.rolls=null;S.srolls=[];S.detUsed=0;S.poll=null;S.pd=[];S.count=0;S.carryUsed=0;S.food=0;S.wet=0;S.pfood=0;
  S.lastPred=S.predNow;S.predNow=0;
  for(const sp of S.sp){sp.fx='';sp.res='';sp.hit=-1;sp.pa=0;sp.def=0;sp.defBy='';sp.lost=0;sp.born=0;sp.parLost=0;}
  L('env',`${esc(e.n)}：${esc(e.env)}`);L('tp',esc(e.topic));
@@ -506,14 +526,19 @@ function useCard(id){
  S.hand.splice(i,1);S.pick=null;
  if(act==='trait'){
   sp.traits.push(t);if(S.used)S.used.add(t);if(t==='wing')sp.wingEra=S.era;G(`カード「${esc(TR[t].n)}」を使い、${esc(sp.name)}に形質「${esc(TR[t].n)}」を付けた。`);learnTrait(t);
-  if(t==='para')S.hostFor=sp.id;
+  if(t==='para'){S.hostFor=sp.id;S.undo={i,t,sp:sp.id};}
  }else if(act==='pop'){sp.pop++;G(`カード「${esc(TR[t].n)}」を1枚使い、${esc(sp.name)}の個体数 +1（${sp.pop}）。`);}
- else if(act==='loss'){S.lossFor=sp.id;G(`カード「${esc(TR[t].n)}」を1枚使い、${esc(sp.name)}の形質を1つ捨てる。`);}
+ else if(act==='loss'){S.lossFor=sp.id;S.undo={i,t,sp:sp.id};G(`カード「${esc(TR[t].n)}」を1枚使い、${esc(sp.name)}の形質を1つ捨てる。`);}
  render();
+}
+function undoPending(){
+ const u=S.undo;if(!u)return;
+ if(S.hostFor){const sp=byId(S.hostFor);if(sp){const k=sp.traits.lastIndexOf('para');if(k>=0)sp.traits.splice(k,1);}S.hostFor=null;if(S.used&&!S.sp.some(x=>has(x,'para')))S.used.delete('para');}
+ S.lossFor=null;S.hand.splice(Math.min(u.i,S.hand.length),0,u.t);S.undo=null;G('取り消して、カードを手札に戻した。');render();
 }
 function setHost(id){
  const p=byId(S.hostFor),h=byId(id);if(!p||!h||h===p||!h.alive||has(h,'para')||has(h,'poison'))return;
- p.host=h.id;G(`${esc(p.name)}は${esc(h.name)}を宿主にした。`);S.hostFor=null;render();
+ p.host=h.id;G(`${esc(p.name)}は${esc(h.name)}を宿主にした。`);S.hostFor=null;S.undo=null;render();
 }
 function canDrop(sp,t){return !(t==='wing'&&(has(sp,'meta')||has(sp,'shell')));}
 function dropTrait(t){
@@ -521,7 +546,7 @@ function dropTrait(t){
  sp.traits.splice(sp.traits.indexOf(t),1);if(t==='para')sp.host=null;
  G(`${esc(sp.name)}は形質「${esc(TR[t].n)}」を失った。`);
  if(!S.seen.has('loss')){S.seen.add('loss');L('evo','形質が失われることも進化の一つ。洞窟生物の眼や、島の昆虫の翅などが例として知られる。');}
- S.lossFor=null;render();
+ S.lossFor=null;S.undo=null;render();
 }
 function split(i){
  if(alive().length>=6)return;
@@ -911,7 +936,7 @@ const dots=(n,eat=0,gone=0,born=0)=>`<span class="dots">${Array.from({length:Mat
 function render(){
  hideTip();
  const e=ERAS[S.era],p=S.phase,P=S.pick,now=eraScore();
- $('#score').innerHTML=`<div class="l1"><span>累計 <b class="t">${cum()}</b>点</span><span>いまの個体数 ${now.pop}・形質 ${now.tr}</span><span class="mute2">時代の終わりに（個体数＋形質＋種の数＋ボーナス）が加算</span></div>${S.hist.length?`<div class="l2">${S.hist.map((h,i)=>`<span class="eh" tabindex="0" data-tip="era:${i}">${esc(h.era)} +${h.sub}</span>`).join('　')}</div>`:''}`;
+ $('#score').innerHTML=`<div class="l1">${practice?'<span class="pracb">練習モード</span>':''}<span>累計 <b class="t">${cum()}</b>点</span><span>いまの個体数 ${now.pop}・形質 ${now.tr}</span><span class="mute2">時代の終わりに（個体数＋形質＋種の数＋ボーナス）が加算</span></div>${S.hist.length?`<div class="l2">${S.hist.map((h,i)=>`<span class="eh" tabindex="0" data-tip="era:${i}">${esc(h.era)} +${h.sub}</span>`).join('　')}</div>`:''}`;
  $('#strata').innerHTML=ERAS.map((x,i)=>`<div style="background:${x.c}" class="${i===S.era?'now':i<S.era?'past':''}">${esc(x.n)}<small>${x.tags.map(t=>t[0]==='!'?`<span class="x" tabindex="0" data-tip="!${esc(x.n)}">${esc(t.slice(1))}</span>`:`<span tabindex="0" data-tip="${esc(t)}">${esc(t)}</span>`).join('')}</small></div>`).join('');
  document.querySelectorAll('[data-tip]').forEach(el=>{el.onmouseenter=el.onfocus=()=>showTip(el);el.onmouseleave=el.onblur=hideTip;el.onclick=ev=>{ev.stopPropagation();$('#tip').style.display==='block'?hideTip():showTip(el);};});
  $('#era').innerHTML=`<div class="mute">${esc(e.t)}</div><h2>${esc(e.n)}</h2><div class="event"><b>${esc(e.ev)}</b>${esc(e.evt)}</div>${e.mass?'<p class="gnote">※ゲームでは形質が多いほど生き残りやすくしていますが、これは<b>ゲームだけの設定</b>です。実際の大量絶滅でそのような関係が示されているわけではありません。</p>':''}<p>${tg('env')}${esc(e.env)}</p><p>${tg('tp')}${esc(e.topic)}</p>`;
@@ -940,7 +965,8 @@ function render(){
   const MT={split:'分岐する',pop:'個体数+1にする',loss:'喪失に使う',keep:'キープする',redraw:'引き直す'};
   const acts=`<div class="cacts"><span class="mute">カードを1枚使って：</span><button data-mode="split" class="${M==='split'?'on':''}" ${busy||alive().length>=6?'disabled':''}>分岐</button><button data-mode="pop" class="${M==='pop'?'on':''}" ${busy?'disabled':''}>個体数+1</button><button data-mode="loss" class="${M==='loss'?'on':''}" ${busy||!alive().some(sp=>sp.traits.length)?'disabled':''}>喪失</button><span class="sep"></span><button data-mode="keep" class="${M==='keep'?'on':''}" ${busy||S.kept.length>=KEEPMAX?'disabled':''}>キープ（あと${KEEPMAX-S.kept.length}）</button><button data-mode="redraw" class="${M==='redraw'?'on':''}" ${busy||S.redraw?'disabled':''}>引き直し（${S.redraw?'済':'あと1回'}）</button></div>`;
   let bar='';
-  if(M==='keep'){const room=KEEPMAX-S.kept.length,k=S.ksel?S.ksel.size:0;bar=`<div class="actbar"><b>キープするカードを選択（${room}枚まで）</b><button class="pri" id="kgo" ${k?'':'disabled'}>${k}枚キープする</button><button data-cancel>やめる</button></div>`;}
+  if(S.hostFor||S.lossFor)bar=`<div class="actbar"><b>${S.hostFor?'寄生の宿主にする種をえらぶ':'捨てる形質をえらぶ（種の形質の ✕ を押す）'}</b><button id="undoP">やめる（カードを手札に戻す）</button></div>`;
+  else if(M==='keep'){const room=KEEPMAX-S.kept.length,k=S.ksel?S.ksel.size:0;bar=`<div class="actbar"><b>キープするカードを選択（${room}枚まで）</b><button class="pri" id="kgo" ${k?'':'disabled'}>${k}枚キープする</button><button data-cancel>やめる</button></div>`;}
   else if(M)bar=`<div class="actbar"><b>${M==='keep'?'キープするカードを選択':M==='redraw'?'引き直すカードを選択':`捨てるカードを選択（${MT[M]}）`}</b><button data-cancel>やめる</button></div>`;
   else if(sel!==null){const v=alive().filter(sp=>!why(act,t0,sp));bar=`<div class="actbar"><span class="short">${act==='trait'?`「${esc(TR[t0].n)}」を付ける種：`:act==='pop'?`「${esc(TR[t0].n)}」を捨てて個体数+1にする種：`:`「${esc(TR[t0].n)}」を捨てて形質を1つ失う種：`}</span>${v.length?v.map(sp=>`<button class="pri" data-to="${sp.id}" ${busy?'disabled':''}>${esc(sp.name)}</button>`).join(''):'<span class="why">えらべる種がいない</span>'}<button data-cancel>やめる</button></div>`;}
   else bar=`<p class="mute" style="margin:8px 0 0">カードを<b>種にドラッグ</b>（またはタップ）すると形質になる。</p>`;
@@ -953,6 +979,7 @@ function render(){
   if(pi!==null){S.mode=m;pickCard(pi);return;}
   S.mode=m;S.ksel=null;render();});
  const kg=$('#kgo');if(kg)kg.onclick=()=>{se();keepMany();};
+ {const up=$('#undoP');if(up)up.onclick=()=>{se();undoPending();};}
  if(S.mode)document.querySelectorAll('.tc.pick[data-h]').forEach(x=>x.onclick=()=>{se();pickCard(+x.dataset.h);});
  document.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>{se();const i=S.pick.i,a=x.dataset.a;if(a==='split'){split(i);return;}S.pick={i,act:a};if(a==='trait'){const v=alive().filter(sp=>!why('trait',S.hand[i],sp));if(v.length===1){useCard(v[0].id);return;}}render();});
  document.querySelectorAll('[data-cancel]').forEach(x=>x.onclick=()=>{S.pick=null;S.mode=null;S.ksel=null;render();});
@@ -993,8 +1020,7 @@ async function rankView(){
  list=await sharedList();
  if(!list)list=loadRank().map(clean);
  const box=$('#rkv');if(!box)return;
- const rk=list.sort(rkSort).slice(0,10);
- box.innerHTML=rk.length?`<table class="rank">${rk.map((x,i)=>rankRow(x,i,'')).join('')}</table>`:'<p class="mute">まだ記録がありません。最初の記録を残そう！</p>';
+ rankPanel(box,list,'','');
 }
 function cardList(){
  const rows=Object.entries(TR).map(([t,v])=>`<tr><td>${icon(t,40)}</td><td><b>${esc(v.n)}</b><br><span class="short">${esc(v.s)}</span></td><td>${esc(v.e)}${v.req?`<br><span class="mute">条件：${esc(TR[v.req].n)}</span>`:''}</td><td class="n">${v.extra?esc(v.extra):v.k+'枚'}</td></tr>`).join('');
@@ -1002,18 +1028,20 @@ function cardList(){
  $('#modal').classList.add('show');$('#close').onclick=backOrClose;
 }
 function rules(){
- $('#mbox').innerHTML=`<h2>ドキドキ進化ゲーム</h2>
+ $('#mbox').innerHTML=`<h2>ドキドキ進化ゲーム</h2><p class="mute" style="margin:-4px 0 8px">製作者：らいき</p>
  <ol>
  <li><b>手札</b>：3枚のカードを使う（形質にする・分岐（新たな種を増やす）・個体数+1・喪失・キープ）</li>
  <li><b>餌の量</b>：サイコロで決めて、種に配る</li>
  <li><b>捕食者</b>：食べられる数を種に割り当てる（大量絶滅の時代は生存判定）</li>
  </ol>
  <p><b>得点</b>：時代の終わりごとに「個体数＋形質の数＋種の数＋ボーナス」を足していく。すべての種が絶滅すると0点。</p>
- ${S.waitStart&&player===null?`<div class="namebox"><label for="pname"><b>なまえ</b>（10文字まで・ランキングに表示。入力するとはじめられます）</label><input id="pname" maxlength="10" placeholder="なまえを入れてね" autocomplete="off"></div>`:''}
- <div class="row"><button class="pri" id="start">はじめる</button><button id="cl2">カードリスト</button><button id="rk2">ランキング</button></div>`;
+ ${S.waitStart&&player===null?`<p class="lecnote">※このゲームは講義用の課題です。</p><div class="namebox"><label for="pname"><b>なまえ</b>（10文字まで・ランキングに表示。入力するとはじめられます）</label><input id="pname" maxlength="10" placeholder="なまえを入れてね" autocomplete="off"></div>`:''}
+ <div class="row"><button class="pri" id="start">はじめる</button>${S.waitStart&&player===null?'<button id="prac">練習モード（なまえ不要・記録なし）</button>':''}<button id="cl2">カードリスト</button><button id="rk2">ランキング</button></div>`;
  $('#modal').classList.add('show');
  const pn=$('#pname');if(pn){pn.value=draftName;const upd=()=>{draftName=pn.value;$('#start').disabled=!pn.value.trim();};upd();pn.oninput=upd;pn.focus();pn.onkeydown=ev=>{if(ev.key==='Enter'&&pn.value.trim())$('#start').click();};}
- $('#start').onclick=()=>{if(pn){const v=pn.value.trim();if(!v){pn.focus();return;}player=[...v].slice(0,10).join('');}$('#modal').classList.remove('show');playBgm();if(S.waitStart){S.waitStart=false;const f=S.onStart;S.onStart=null;if(f)f();}};$('#cl2').onclick=cardList;$('#rk2').onclick=rankView;
+ const go=()=>{$('#modal').classList.remove('show');playBgm();render();if(S.waitStart){S.waitStart=false;const f=S.onStart;S.onStart=null;if(f)f();}};
+ $('#start').onclick=()=>{if(pn){const v=pn.value.trim();if(!v){pn.focus();return;}player=[...v].slice(0,10).join('');}practice=false;go();};
+ {const pr=$('#prac');if(pr)pr.onclick=()=>{practice=true;go();};}$('#cl2').onclick=cardList;$('#rk2').onclick=rankView;
 }
 $('#step').onclick=step;
 $('#reset').onclick=()=>{$('#modal').classList.remove('show');newGame();rules();};
