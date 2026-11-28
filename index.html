@@ -306,7 +306,7 @@ const TR={
  meta:{n:'完全変態',s:'必要な餌−1・クリア時+5点',k:2,g:'変態ホルモン経路',req:'wing',e:'この種の必要な餌が1少なくなる。新生代まで生き残ってクリアしたとき、この種が生き残っていれば、追加5点。「翅」を付けたのと同じ時代には付けられない。',learn:'完全変態をする昆虫は、蛹の時期をはさんで、幼虫と成虫で体のつくりが大きく変わる。幼虫と成虫が別の食べ物やすみかを利用できるため、同じ種の中で資源を奪い合いにくくなると考えられている。'},
  eye:{n:'大きな複眼',s:'捕食を1回防ぐ',k:2,g:'Pax6',req:null,e:'捕食者フェイズで、この種への捕食を1回防ぐ。',learn:'捕食者は強い選択圧になる。捕食者をいち早く見つける眼は、生き残りに有利に働く。'},
  mimic:{n:'擬態',s:'捕食数−1・捕食されにくい',k:2,g:'',req:null,e:'この種がいると、捕食数が1減る（種の数だけ重なる）。捕食者フェイズでは、捕食を割り当てる順番が最後になる（擬態をもたない種にこれ以上割り当てられないときだけ選ばれる）。餌を食べる順番も最後になる。「大型化」「警告色」をもつ種には付けられない。',learn:'まわりの環境や他の生物に似た姿は、捕食者に見つかりにくい。'},
- warn:{n:'警告色',s:'2種以上で捕食を防ぐ・クリア時+10〜20',k:3,g:'',req:null,e:'警告色の種が2種以上いると、捕食者フェイズで、警告色の種への捕食をそれぞれ1回防ぐ。1種だけのときは効果がない。新生代まで生き残ってクリアしたとき、警告色の種が2種生き残っていれば追加10点、3種なら追加20点。「擬態」をもつ種には付けられない。',learn:'毒やまずさをもつ生物の中には、目立つ色で捕食者に警告するものがいる。似た警告色をもつ種が複数いると、捕食者が早く学習するため、どの種も食べられにくくなると考えられている（ミュラー型擬態）。'},
+ warn:{n:'警告色',s:'2種以上で捕食を防ぐ・クリア時+7〜12',k:3,g:'',req:null,e:'警告色の種が2種以上いると、捕食者フェイズで、警告色の種への捕食をそれぞれ1回防ぐ。1種だけのときは効果がない。新生代まで生き残ってクリアしたとき、警告色の種が2種生き残っていれば追加7点、3種なら追加12点。「擬態」をもつ種には付けられない。',learn:'毒やまずさをもつ生物の中には、目立つ色で捕食者に警告するものがいる。似た警告色をもつ種が複数いると、捕食者が早く学習するため、どの種も食べられにくくなると考えられている（ミュラー型擬態）。'},
  poison:{n:'毒',s:'捕食されると次回の捕食数−2（防げば−1）',k:2,g:'',req:null,e:'捕食者フェイズで、この種への捕食1回につき、次回の捕食者フェイズの捕食数が減る（食べられた場合は2、防いだ場合は1）。この種は「寄生」の宿主に選ばれない。',learn:'毒をもつ昆虫を食べた捕食者は、その経験から、似た昆虫を避けるようになることがある。'},
  social:{n:'社会性',s:'個体数2ごとに社会性サイコロ+1個',k:2,g:'',req:null,e:'給餌の前に、この種の個体数2につき1個、社会性サイコロ（目：1 1 1 2 2 2）を振る。出た目の合計だけ、サイコロの餌が増える（種の数だけ重なる）。',learn:'集団で協力して餌を集めると、1匹では得られない量の餌を確保できる。'},
  aqua:{n:'水生',s:'水生専用の餌+2',k:2,g:'',req:null,e:'給餌の前に、「水生の餌」を2つ得る（種の数だけ重なる）。水生の餌は、水生の種だけが食べられる。',learn:'トンボやゲンゴロウなどの昆虫は、陸上とは異なる水中という新たなニッチ（生態的地位）を獲得し、陸上の生物とは別の資源を利用できるようになった。'},
@@ -914,11 +914,11 @@ function step(){
  else if(p==='massdone'){massBgmOff(false);kill();endEra();setTimeout(playBgm,2200);}
  else if(p==='end')next();
 }
-const CARNPT=4,PARAPT=2,WEAPPT=10,WARNPT=10,METAPT=5,RANK=[100,70];
+const CARNPT=4,PARAPT=2,WEAPPT=10,WARNPT=7,WARNPT3=12,METAPT=5,RANK=[100,70];
 function eraScore(){const a=alive(),r={pop:sum(a.map(s=>s.pop)),tr:sum(a.map(s=>s.traits.length)),sp:a.length,carn:nOf('carn')*CARNPT,para:nOf('para')*PARAPT};r.sub=r.pop+r.tr+r.sp+r.carn+r.para;return r;}
 const cum=()=>sum(S.hist.map(h=>h.sub));
 const cleared=()=>alive().length>0&&S.hist.length===ERAS.length;
-function finalBon(){return cleared()?{meta:nOf('meta')*METAPT,weap:alive().filter(sp=>has(sp,'weapon')&&sp.pop>=4).length*WEAPPT,warn:nOf('warn')>=3?20:nOf('warn')>=2?WARNPT:0}:{meta:0,weap:0,warn:0};}
+function finalBon(){return cleared()?{meta:nOf('meta')*METAPT,weap:alive().filter(sp=>has(sp,'weapon')&&sp.pop>=4).length*WEAPPT,warn:nOf('warn')>=3?WARNPT3:nOf('warn')>=2?WARNPT:0}:{meta:0,weap:0,warn:0};}
 function finalScore(){if(!alive().length)return 0;const f=finalBon();return cum()+f.meta+f.weap+f.warn;}
 function stepLabel(){
  const p=S.phase;
@@ -1083,7 +1083,7 @@ function end(){
  <div class="spsum"><span>誕生した種 <b>${S.sp.length}</b></span><span>生き残った種 <b>${a.length}</b></span><span class="ex">絶滅した種 <b>${S.sp.length-a.length}</b></span></div>
  ${livingSection()}
  <div id="rankbox"><p class="mute" style="margin-top:14px">ランキングを読み込んでいます…</p></div>
- <details style="margin-top:10px"><summary>得点の内訳</summary><table>${rows}${a.length?`<tr><td>完全変態ボーナス（生き残った完全変態の種 1種につき${METAPT}点）</td><td class="n">+${f.meta}</td></tr><tr><td>武器形質ボーナス（個体数4以上の武器形質の種 1種につき${WEAPPT}点）</td><td class="n">+${f.weap}</td></tr><tr><td>警告色ボーナス（警告色の種が2種で10点・3種で20点。いま ${nOf('warn')}種）</td><td class="n">+${f.warn}</td></tr>`:''}<tr><td><b>${a.length?'合計':'累計'}</b></td><td class="n"><b>${a.length?tot:c}</b></td></tr></table></details>
+ <details style="margin-top:10px"><summary>得点の内訳</summary><table>${rows}${a.length?`<tr><td>完全変態ボーナス（生き残った完全変態の種 1種につき${METAPT}点）</td><td class="n">+${f.meta}</td></tr><tr><td>武器形質ボーナス（個体数4以上の武器形質の種 1種につき${WEAPPT}点）</td><td class="n">+${f.weap}</td></tr><tr><td>警告色ボーナス（警告色の種が2種で${WARNPT}点・3種で${WARNPT3}点。いま ${nOf('warn')}種）</td><td class="n">+${f.warn}</td></tr>`:''}<tr><td><b>${a.length?'合計':'累計'}</b></td><td class="n"><b>${a.length?tot:c}</b></td></tr></table></details>
  ${a.length?'':'<p>地球の歴史でも、これまでに現れた種の大半は絶滅したと考えられている。</p>'}
  <p>時代の環境、生命史、遺伝学、進化発生学など、どれか一つだけでは進化を理解することはできない。プレイ中の「学びの記録」も読み返してみよう。</p>
  <div class="row" style="margin-top:12px"><button class="pri" id="again">もう一度あそぶ</button><button id="closeres">とじる（記録を見返す）</button></div>`;
