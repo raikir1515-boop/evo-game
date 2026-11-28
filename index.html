@@ -130,7 +130,7 @@ table.rank .you{font-size:11px;background:var(--acc);color:#fff;border-radius:6p
 .zknew{display:inline-block;margin-left:6px;padding:0 6px;border-radius:8px;background:#e0533d;color:#fff;font-size:11px;font-weight:700;vertical-align:2px}
 .lvu{margin:4px 0 0 10px;font-size:13px;font-weight:700;color:var(--acc)}
 .bornb{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:700;color:#fff;background:#b8457a;border-radius:10px;padding:3px 8px;width:fit-content}
-.food i{border-radius:3px;background:var(--food);width:14px;height:14px;display:block}.food i.o{background:transparent;border:2px dashed var(--food)}.food i.w{background:var(--wet)}.food i.p{background:var(--poll)}.food i.st{background:#8a5a1a}
+.food i{border-radius:3px;background:var(--food);width:14px;height:14px;display:block}.food i.o{background:transparent;border:2px dashed var(--food)}.food i.w{background:var(--wet)}.food i.p{background:var(--poll)}.food i.st{background:#8a5a1a}.food i.st.w{background:var(--wet);box-shadow:0 0 0 2px #8a5a1a}
 .chips{display:flex;flex-wrap:wrap;gap:4px}.chip{font-size:13px;border:1px solid var(--line);border-radius:6px;padding:0 6px 0 2px;display:inline-flex;align-items:center;gap:2px;background:var(--card);color:var(--ink)}
 .chip svg{width:18px;height:18px}
 button.chip{min-height:32px;cursor:pointer;border-color:var(--acc)}
@@ -711,7 +711,7 @@ function startFeed(){
  }
  S.phase='feed';render();
 }
-function storable(){return S.food>0&&alive().some(sp=>has(sp,'glut')&&!isPara(sp)&&sp.store.length<3&&!mimicBlocked(sp));}
+function storable(){return alive().some(sp=>has(sp,'glut')&&!isPara(sp)&&sp.store.length<3&&((S.food>0&&!mimicBlocked(sp))||(S.wet>0&&wetOK(sp))));}
 function hungry(){return S.food>0&&alive().some(sp=>!isPara(sp)&&!has(sp,'big')&&sp.eaten.length<need(sp));}
 function wetLeft(){return S.wet>0&&alive().some(sp=>!isPara(sp)&&wetOK(sp)&&sp.eaten.length<need(sp));}
 function pollLeft(){return S.pfood>0&&alive().some(sp=>!isPara(sp)&&!has(sp,'poll')&&sp.eaten.length<need(sp));}
@@ -739,7 +739,7 @@ function give(id,k,mode){
  const lockB=!has(sp,'big')&&bigPending().length>0;
  if(ph==='pollfeed'){if(lockB||k!=='p'||has(sp,'poll')||S.pfood<=0||sp.eaten.length>=need(sp))return;sp.eaten.push('p');sp.acts.push(['eat','p']);S.pfood--;render();return;}
  if(ph!=='feed'||lockB)return;
- if(mode==='store'){if(!has(sp,'glut')||sp.store.length>=3||S.food<=0||mimicBlocked(sp))return;sp.store.push('c');sp.acts.push(['store','c']);S.food--;render();return;}
+ if(mode==='store'){if(!has(sp,'glut')||sp.store.length>=3)return;if(k==='w'){if(!wetOK(sp)||S.wet<=0)return;S.wet--;}else{if(S.food<=0||mimicBlocked(sp))return;S.food--;}sp.store.push(k);sp.acts.push(['store',k]);render();return;}
  if(sp.eaten.length>=need(sp))return;
  if(has(sp,'big')&&!sp.bigMan&&k!=='w')return;
  if(k==='w'){if(!wetOK(sp)||S.wet<=0)return;S.wet--;}
@@ -792,6 +792,12 @@ const nonMimicRoom=()=>alive().some(s=>!has(s,'mimic')&&s.pa<maxPa(s));
 const canTake=sp=>sp.alive&&sp.pa<maxPa(sp)&&remain()>0&&!(has(sp,'mimic')&&nonMimicRoom());
 const canPrey=()=>alive().some(canTake);
 const preyValid=()=>!(nonMimicRoom()&&alive().some(s=>has(s,'mimic')&&s.pa>0));
+// 防御が残っていて捕食を割り当てられる種がいるのに、ほかの種が個体数を減らすとき（擬態の種は、選べる状態のときだけ）
+function unusedDef(){
+ const a=alive();if(!a.some(sp=>sp.pa>sp.shield))return false;
+ const nmr=a.some(s=>!has(s,'mimic')&&s.pa<maxPa(s));
+ return a.some(sp=>sp.shield>sp.pa&&sp.pa<maxPa(sp)&&(!has(sp,'mimic')||!nmr)&&a.some(o=>o!==sp&&o.pa>o.shield));
+}
 function prey(id,d){
  const sp=byId(id);if(!sp||!sp.alive)return;
  if(d>0){if(!canTake(sp))return;sp.pa++;}else{if(sp.pa<=0)return;sp.pa--;}
@@ -810,7 +816,9 @@ function endPrey(){
  const pzs=S.sp.filter(sp=>has(sp,'poison')),pEat=sum(pzs.map(sp=>(sp.paLog||0)-(sp.blkLog||0))),pBlk=sum(pzs.map(sp=>sp.blkLog||0)),pt=pEat*2+pBlk;{if(pt){S.poisonPend=(S.poisonPend||0)+pt;G(`毒の種への捕食：食べられた ${pEat} 回・防いだ ${pBlk} 回。捕食者が学習し、次回の捕食者フェイズの捕食数が ${pt} 減る。`);}}
  if(alive().some(s=>s.def))S.defAnim=S.era;
  if(S.predNow)G(`この時代に捕食された個体数 ${S.predNow}（腐食性の種がいれば、次の時代のサイコロの餌に加わる）。`);
- if(pt){render();poisonPop(pEat,pBlk,()=>{kill();endEra();});}else{kill();endEra();}
+ const fin=()=>{const bef=alive(),zero=bef.filter(sp=>sp.pop<=0);kill();const orphan=bef.filter(sp=>!sp.alive&&!zero.includes(sp));
+  if(zero.length||orphan.length){render();extinctPop([['捕食のため',zero],['宿主を失ったため',orphan]],endEra);}else endEra();};
+ if(pt){render();poisonPop(pEat,pBlk,fin);}else fin();
 }
 const SURV=[6,9,12,15];
 const WARN='<svg viewBox="0 0 64 64" width="110" height="110" aria-hidden="true"><path d="M32 6 60 56H4z" fill="#b42318" stroke="#b42318" stroke-width="4" stroke-linejoin="round"/><path d="M32 24v14" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="47" r="3.6" fill="#fff"/></svg>';
@@ -844,10 +852,16 @@ function poisonStartPop(){
  $('#modal').classList.add('show');se('bonus.mp3',.7);$('#okpz2').onclick=()=>$('#modal').classList.remove('show');
 }
 function starvePop(zero,orphan,after){
- const line=sp=>/餌不足/.test(sp.res||'')?`${esc(sp.name)} は餌が足りず、絶滅した。`:`${esc(sp.name)} は寄生されて個体数が減り、絶滅した。`;
+ const st=zero.filter(sp=>/餌不足/.test(sp.res||'')),pa=zero.filter(sp=>!st.includes(sp));
+ extinctPop([['餌不足のため',st],['寄生のため',pa],['宿主を失ったため',orphan]],after);
+}
+// 絶滅のポップアップ（大量絶滅の結果と同じ「種○ が絶滅した。」の書き方）
+function extinctPop(groups,after){
+ const nm=a=>a.map(x=>esc(x.name)).join('・'),g=groups.filter(([,a])=>a.length);
+ if(!g.length){if(after)after();return;}
  massResultSE(1,0);
- $('#mbox').innerHTML=`<div style="text-align:center"><div style="display:inline-grid;place-items:center;width:110px;height:110px;border-radius:22px;background:#b4231818"><svg viewBox="0 0 64 64" width="80" height="80" fill="none" stroke="#b42318" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 30h48c0 14-10 22-24 22S8 44 8 30z" fill="#b42318" fill-opacity=".15"/><path d="M22 52h20"/></svg></div><h2 style="margin-top:8px">${zero.some(sp=>/餌不足/.test(sp.res||''))?'餌不足で絶滅…':'絶滅…'}</h2>
- ${zero.map(sp=>`<p class="mres ng">${line(sp)}</p>`).join('')}${orphan.map(sp=>`<p class="mres ng">${esc(sp.name)} は宿主を失い、絶滅した。</p>`).join('')}
+ $('#mbox').innerHTML=`<div style="text-align:center"><h2>絶滅…</h2>
+ ${g.map(([why,a])=>`<p class="mres ng">${nm(a)} が絶滅した。<span class="mute" style="font-size:14px">（${why}）</span></p>`).join('')}
  ${alive().length?'':'<p>すべての種が絶滅した……</p>'}<button class="pri" id="okst">つづける</button></div>`;
  $('#modal').classList.add('show');$('#okst').onclick=()=>{$('#modal').classList.remove('show');if(after)after();};
 }
@@ -909,7 +923,7 @@ function step(){
   const g2=()=>{if(wetLeft())confirmPop('水生昆虫の餌が配分されていませんがよろしいですか？','配らなかった水生の餌はなくなります。','このまま進む',g3);else g3();};
   if(hungry())confirmPop('空腹な種がまだいますがよろしいですか？','餌が足りない種は、足りない分だけ個体数が減ります。','このまま進む',g2);else g2();}
  else if(p==='pred')rollPred();
- else if(p==='prey')endPrey();
+ else if(p==='prey'){if(unusedDef())confirmPop('捕食を防御できる種がいますがよろしいですか？','防御が残っている種に捕食を割り当てると、その分は個体数が減りません。','このまま進む',endPrey);else endPrey();}
  else if(p==='mass')rollMass();
  else if(p==='massdone'){massBgmOff(false);kill();endEra();setTimeout(playBgm,2200);}
  else if(p==='end')next();
@@ -972,14 +986,14 @@ const dots=(n,eat=0,gone=0,born=0)=>`<span class="dots">${Array.from({length:Mat
    const canC=!lk&&p==='feed'&&(!has(sp,'big')||sp.bigMan)&&got<n&&S.food>0&&!mimicBlocked(sp),canW=!lk&&p==='feed'&&wetOK(sp)&&got<n&&S.wet>0,canP=!lk&&p==='pollfeed'&&!has(sp,'poll')&&got<n&&S.pfood>0;
    if(canC||canW||canP)cls=' ok';
    body=`<span class="row" style="gap:6px"><span class="mute">必要 ${n}</span><span class="dots food">${Array.from({length:n},(_,k)=>`<i class="${k<got?{c:'',w:'w',p:'p'}[sp.eaten[k]]:'o'}"></i>`).join('')}</span></span>${p==='pollfeed'?'':(()=>{const pn=parasOf(sp).length;return pn?`<span class="row" style="gap:8px">${short?`<span class="loss">餌不足 −${loss}</span>`:'<span class="gain">餌OK</span>'}<span class="loss" style="color:#8b2252">寄生で −${pn}</span></span>`:short?`<span class="loss">このままだと −${loss}</span>`:'<span class="gain">OK</span>'})()}`;
-   if(has(sp,'glut'))body+=`<span class="row" style="gap:6px"><span class="mute">たくわえ</span><span class="dots food">${[0,1,2].map(k=>`<i class="${k<sp.store.length?'st':'o'}"></i>`).join('')}</span></span>`;
+   if(has(sp,'glut'))body+=`<span class="row" style="gap:6px"><span class="mute">たくわえ</span><span class="dots food">${[0,1,2].map(k=>`<i class="${k<sp.store.length?(sp.store[k]==='w'?'st w':'st'):'o'}"></i>`).join('')}</span></span>`;
    if(p==='feed'&&mimicBlocked(sp))body+='<span class="why">擬態：最後に</span>';
    if(p==='pollfeed'&&has(sp,'poll'))body+='<span class="why">自分には配れない</span>';
    if(lk)body+='<span class="why">大型化の種が先に食べる</span>';
    if(has(sp,'big')&&bigPending().includes(sp))body+=`<span class="bigfirst">大型化：この種から先に配る${p==='feed'?'（普通の餌か水生の餌を選ぶ）':''}</span>`;
    const bigF=has(sp,'big')&&p==='feed'&&!sp.bigMan;
    if(bigF)body+='<span class="mute">大型化：餌は自動で食べた</span>';
-   if(!bigF||has(sp,'glut')||wetOK(sp))body+=`<span class="mini"><button data-f="${sp.id}" data-m="undo" ${sp.acts.length?'':'disabled'} aria-label="取り消す">−</button>${p==='pollfeed'?`<button class="p" data-f="${sp.id}" data-k="p" ${canP?'':'disabled'}>＋送粉</button>`:`${bigF?'':`<button data-f="${sp.id}" data-k="c" ${canC?'':'disabled'}>＋餌</button>`}${wetOK(sp)?`<button class="w" data-f="${sp.id}" data-k="w" ${canW?'':'disabled'}>＋水生</button>`:''}${has(sp,'glut')?`<button data-f="${sp.id}" data-k="c" data-m="store" ${sp.store.length<3&&S.food>0&&!mimicBlocked(sp)?'':'disabled'}>たくわえ</button>`:''}`}</span>`;
+   if(!bigF||has(sp,'glut')||wetOK(sp))body+=`<span class="mini"><button data-f="${sp.id}" data-m="undo" ${sp.acts.length?'':'disabled'} aria-label="取り消す">−</button>${p==='pollfeed'?`<button class="p" data-f="${sp.id}" data-k="p" ${canP?'':'disabled'}>＋送粉</button>`:`${bigF?'':`<button data-f="${sp.id}" data-k="c" ${canC?'':'disabled'}>＋餌</button>`}${wetOK(sp)?`<button class="w" data-f="${sp.id}" data-k="w" ${canW?'':'disabled'}>＋水生</button>`:''}${has(sp,'glut')?`<button data-f="${sp.id}" data-k="c" data-m="store" ${!lk&&sp.store.length<3&&S.food>0&&!mimicBlocked(sp)?'':'disabled'}>たくわえ</button>${wetOK(sp)?`<button class="w" data-f="${sp.id}" data-k="w" data-m="store" ${!lk&&sp.store.length<3&&S.wet>0?'':'disabled'}>水生をたくわえ</button>`:''}`:''}`}</span>`;
   }
   if(isPara(sp)&&sp.alive){const h=byId(sp.host);body+=`<span class="ptag">寄生 → 宿主は${esc(h.name)}<br>餌は不要。給餌の後に${esc(h.name)}の個体数 −1</span>`;}
   if(sp.alive&&parasOf(sp).length){const ps=parasOf(sp);body+=`<span class="ptag h">${ps.map(x=>esc(x.name)).join('・')}に寄生されている<br>給餌の後に個体数 −${ps.length}</span>`;}
