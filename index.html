@@ -702,6 +702,21 @@ function bigPending(){
  if(S.phase==='pollfeed')return S.bigDoneP?[]:alive().filter(sp=>has(sp,'big')&&!has(sp,'poll')&&!isPara(sp)&&sp.eaten.length<need(sp)&&S.pfood>0);
  return [];
 }
+// 「配分を終える」：大型化の種の足りない分を自動で配る（給餌は水生の餌から先に、送粉は送粉の餌）
+function bigAuto(){
+ let n=0;
+ for(const sp of bigPending()){
+  while(sp.eaten.length<need(sp)){
+   if(S.phase==='pollfeed'){if(S.pfood<=0)break;S.pfood--;sp.eaten.push('p');sp.acts.push(['eat','p']);}
+   else if(S.wet>0&&wetOK(sp)){S.wet--;sp.eaten.push('w');sp.acts.push(['eat','w']);}
+   else if(S.food>0){S.food--;sp.eaten.push('c');sp.acts.push(['eat','c']);}
+   else break;
+   n++;
+  }
+ }
+ if(S.phase==='feed')S.bigDone=true;else S.bigDoneP=true;
+ G(n?`大型化の種に、残りの餌を ${n} 自動で配った。`:'大型化の種への配分を終えた。');
+}
 function startFeed(){
  S.bigDone=false;
  for(const sp of alive().filter(s=>has(s,'big')&&!isPara(s))){
@@ -917,8 +932,9 @@ function next(){if(!alive().length||S.era===ERAS.length-1){if(!S.over){S.over=tr
 function step(){
  const p=S.phase;
  if(p==='cards'){if(nOf('poll')&&alive().some(s=>!has(s,'poll')))startPoll();else rollFood();}
- else if(p==='pollfeed'){if(pollLeft())confirmPop('送粉の餌が配分されていませんがよろしいですか？','配らなかった送粉の餌はなくなります。','このまま進む',endPoll);else endPoll();}
+ else if(p==='pollfeed'){if(bigPending().length){bigAuto();render();}if(pollLeft())confirmPop('送粉の餌が配分されていませんがよろしいですか？','配らなかった送粉の餌はなくなります。','このまま進む',endPoll);else endPoll();}
  else if(p==='feed'){
+  if(bigPending().length){bigAuto();render();}
   const g3=()=>{if(storable())confirmPop('餌を蓄えられる種がいますがよろしいですか？','貯食の種は、余った餌を3つまで次の時代に持ち越せます。','このまま進む',endFeed);else endFeed();};
   const g2=()=>{if(wetLeft())confirmPop('水生昆虫の餌が配分されていませんがよろしいですか？','配らなかった水生の餌はなくなります。','このまま進む',g3);else g3();};
   if(hungry())confirmPop('空腹な種がまだいますがよろしいですか？','餌が足りない種は、足りない分だけ個体数が減ります。','このまま進む',g2);else g2();}
@@ -1040,9 +1056,9 @@ function render(){
  if(p==='feed')st=`<p class="short">残り：<span style="color:var(--food)">餌 ${S.food}</span>${nOf('aqua')?`　<span style="color:var(--wet)">水生の餌 ${S.wet}</span>`:''}</p><button id="autof" class="autof" ${!bigPending().length&&S.food>0&&alive().some(sp=>!isPara(sp)&&!has(sp,'big')&&sp.eaten.length<need(sp))?'':'disabled'}>おまかせで餌を配る</button>`;
  if(['pred','prey'].includes(p)||(p==='rolling'&&S.rollKind==='pred')){const cp=S.cParts;st=`<div class="dgrp"><h3>捕食者サイコロ <span class="mute">目 ${PRED().join(' ')}</span></h3>${p==='pred'&&S.poisonPend?`<p class="bigcut" style="color:${COL.poison}">${icon('poison',18)}<b>毒の効果：捕食数 −${S.poisonPend}</b></p>`:''}${S.ndCut?`<p class="bigcut">合計個体数÷3 → ${S.ndBase}個　${icon('big',18)}<b>大型化で −${S.ndCut}個</b> → ${S.nd}個</p>`:''}<div class="pd" id="pd">${(S.pd.length?S.pd:Array(S.nd).fill('?')).map(v=>die('pred',v,44)).join('')}${Array(S.ndCut||0).fill(0).map(()=>`<span class="cutd">${die('pred','',44)}<span class="cx">${icon('big',26)}</span></span>`).join('')}</div></div>${p==='prey'&&cp?`<div class="predbig"><div class="pl">捕食数</div><div class="pn">${S.count}</div><div class="pf">出目 ${cp.raw}${cp.c?` ＋ 肉食 ${cp.c}`:''}${cp.so?` − 擬態 ${cp.so}`:''}${cp.pz?` − 毒 ${cp.pz}`:''}</div><div class="pr">${remain()?`あと <b>${remain()}</b> 匹を種に割り当てる`:'割り当て完了'}</div></div>`:''}`;}
  if(['mass','massdone'].includes(p)||(p==='rolling'&&S.rollKind==='mass'))st=`<p class="short">生存率　形質0：30%　1：45%　2：60%　3以上：75%</p><p class="mute">休眠の種は必ず生存</p>`;
- if((p==='feed'||p==='pollfeed')&&bigPending().length)st+=`<button id="bigdone" class="autof" style="background:#5b5f66">大型化の種への配分を終える</button>`;
+ if((p==='feed'||p==='pollfeed')&&bigPending().length)st+=`<button id="bigdone" class="autof" style="background:#5b5f66">大型化の種に残りを自動で配る</button>`;
  $('#status').innerHTML=st;
- {const bd=$('#bigdone');if(bd)bd.onclick=()=>{se();if(S.phase==='feed')S.bigDone=true;else S.bigDoneP=true;G('大型化の種への配分を終えた。');render();};}
+ {const bd=$('#bigdone');if(bd)bd.onclick=()=>{se();bigAuto();render();};}
  {const af=$('#autof');if(af)af.onclick=()=>{se();autoFeed();};}
  const b=$('#step');b.textContent=stepLabel();
  b.disabled=p==='rolling'||(p==='cards'&&(S.dealing||S.hand.length>0||!!S.rd||!!S.hostFor||!!S.lossFor))||(p==='prey'&&(canPrey()||!preyValid()));
