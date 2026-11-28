@@ -117,6 +117,18 @@ table.rank .you{font-size:11px;background:var(--acc);color:#fff;border-radius:6p
 .pracb{background:#fff;color:#3d2e1e;border-radius:8px;padding:1px 8px;font-size:13px;font-weight:700}
 .credit{font-size:13px;opacity:.7;margin-top:2px}
 .lecnote{margin:8px 0 0;font-size:14px;font-weight:700;color:var(--acc)}
+.lvbox{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:light-dark(#fffdf7,#2b2822)}.lvbox summary{font-weight:700;cursor:pointer}
+.lvrow{padding:6px 0;border-top:1px dashed var(--line)}.lvrow:first-of-type{border-top:none}.lvsp{font-weight:700;font-size:14px}.lvm{margin:3px 0 0 10px;font-size:14px}.lvd{font-size:13px;opacity:.85}
+.zkhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.zkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:8px}
+.zk{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:light-dark(#fffdf7,#2b2822)}.zk.lock{background:light-dark(#f1efe9,#24221e);opacity:.9}.zk .zn{font-weight:700}.zk.lock .zn{letter-spacing:2px;color:light-dark(#888,#999)}
+.zk .zt{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0;font-size:12px}.zk .zt span{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:8px;padding:1px 5px}.zk .zd{font-size:13px;opacity:.85}.zk .zh{font-size:12px;color:light-dark(#666,#aaa)}
+.zkcomp{text-align:center}.zkcomp .zc{font-size:34px;font-weight:800;color:#e0533d;margin:8px 0;animation:zkpop .6s ease-out}@keyframes zkpop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+.zkmus{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:light-dark(#eef6ee,#23302a);font-weight:700;font-size:14px}
+.zkrare{display:inline-block;margin-left:6px;padding:0 7px;border-radius:8px;background:linear-gradient(90deg,#3f7fd9,#7a5fd6);color:#fff;font-size:11px;font-weight:700;letter-spacing:0;vertical-align:2px}
+.zkrare.sr{background:linear-gradient(90deg,#d4a017,#e0533d,#b5389e);box-shadow:0 0 6px rgba(224,83,61,.6)}
+.zk .zt .zonly{align-self:center;font-size:13px}
+.zknew{display:inline-block;margin-left:6px;padding:0 6px;border-radius:8px;background:#e0533d;color:#fff;font-size:11px;font-weight:700;vertical-align:2px}
+.lvu{margin:4px 0 0 10px;font-size:13px;font-weight:700;color:var(--acc)}
 .bornb{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:700;color:#fff;background:#b8457a;border-radius:10px;padding:3px 8px;width:fit-content}
 .food i{border-radius:3px;background:var(--food);width:14px;height:14px;display:block}.food i.o{background:transparent;border:2px dashed var(--food)}.food i.w{background:var(--wet)}.food i.p{background:var(--poll)}.food i.st{background:#8a5a1a}
 .chips{display:flex;flex-wrap:wrap;gap:4px}.chip{font-size:13px;border:1px solid var(--line);border-radius:6px;padding:0 6px 0 2px;display:inline-flex;align-items:center;gap:2px;background:var(--card);color:var(--ink)}
@@ -202,7 +214,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:6px 4px;b
 <div class="wrap">
   <header class="hd">
     <div><h1>ドキドキ進化ゲーム</h1><div class="credit">製作者：らいき</div></div>
-    <div class="row"><button id="snd" aria-pressed="true">音：オン</button><button id="rules">遊び方</button><button id="clist">カードリスト</button><button id="reset">最初から</button></div>
+    <div class="row"><button id="snd" aria-pressed="true">音：オン</button><button id="rules">遊び方</button><button id="clist">カードリスト</button><button id="zk">図鑑</button><button id="reset">最初から</button></div>
   </header>
   <div class="score" id="score"></div>
   <div class="strata" id="strata"></div>
@@ -400,6 +412,71 @@ function mvpOf(){
  if(o.food)parts.push(['餌+'+o.food,o.food]);if(o.blk)parts.push(['防御'+o.blk+'回',o.blk]);if(o.born)parts.push(['個体+'+o.born,o.born]);if(o.save)parts.push(['大量絶滅を'+o.save+'回回避',o.save*5]);if(o.pts)parts.push([o.pts+'点',o.pts]);
  parts.sort((a,b)=>b[1]-a[1]);
  return {k:best,note:parts.slice(0,2).map(x=>x[0]).join('・')};
+}
+/* ===== 似ている現生昆虫（形質の対応は要確認のたたき台） ===== */
+const LIVING=[
+ ['ゲンゴロウ',['wing','shell','meta','aqua','carn'],'池や田んぼにすむ甲虫。成虫も幼虫も小さな動物を食べる。'],
+ ['タガメ',['wing','aqua','carn'],'水中で魚やカエルをとらえて体液を吸う、大きなカメムシのなかま。'],
+ ['オニヤンマ',['wing','eye','aqua','carn'],'大きな複眼で獲物を見つけるトンボ。幼虫（ヤゴ）は水中で育つ。'],
+ ['カブトムシ',['wing','shell','meta','weapon','det','big'],'オスが角で争う大型の甲虫。幼虫は腐葉土を食べて育つ。'],
+ ['コクワガタ',['wing','shell','meta','weapon','det','dorm'],'オスが大あごで争う甲虫。幼虫は朽ち木を食べて育つ。成虫は冬を越して何年も生きる。'],
+ ['ナナホシテントウ',['wing','shell','meta','warn','poison','carn','dorm'],'目立つ色でまずさを知らせる甲虫。アブラムシを食べる。成虫で冬を越し、夏の暑い時期も休眠する。'],
+ ['アサギマダラ',['wing','meta','warn','poison','poll'],'体に毒をもつチョウ。花の蜜を吸い、長い距離を旅する。'],
+ ['ミツバチ',['wing','meta','social','poll','glut','poison'],'集団で暮らし、花粉を運び、蜜をたくわえる。針には毒がある。'],
+ ['スズメバチ',['wing','meta','social','carn','poison','warn'],'集団で暮らし、幼虫のためにほかの昆虫を狩る。'],
+ ['ヤマトシロアリ',['wing','social','det'],'集団で暮らし、朽ち木を食べる。羽アリになって飛び立つ。'],
+ ['ナナフシ',['mimic'],'木の枝そっくりの姿で身を隠す。翅をもたないものが多い。',1],
+ ['コノハチョウ',['wing','meta','mimic'],'翅を閉じると枯れ葉そっくりになり、身を隠すチョウ。'],
+ ['ヒメバチ',['wing','meta','para'],'ほかの昆虫の幼虫やさなぎに卵を産みつけ、その体を食べて育つ寄生バチ。'],
+ ['オオカマキリ',['wing','carn'],'鎌のような前あしで、待ちぶせて獲物をとらえる。'],
+ ['イラガ',['wing','meta','poison'],'幼虫は毒のとげをもち、さわるとはげしく痛む。'],
+ ['アブラムシ',['wing','fert'],'春から夏は、メスだけで次々に子を産んで数を増やす。'],
+ ['トビムシ',['det'],'翅をもたない小さな六脚類。土の中で落ち葉などを食べる。',1]
+];
+function livingMatch(tr){
+ const sc=LIVING.filter(([n,t,d,only])=>!only||(tr.length===t.length&&t.every(x=>tr.includes(x)))).map(([n,t,d])=>{const ov=tr.filter(x=>t.includes(x));const uni=new Set([...tr,...t]).size;return {n,t,d,ov,j:uni?ov.length/uni:0};}).filter(x=>x.ov.length>0);
+ if(!sc.length)return {list:[],unique:tr.length>0};
+ const best=Math.max(...sc.map(x=>x.ov.length));
+ const ties=sc.filter(x=>x.ov.length===best).sort((a,b)=>b.j-a.j);const list=ties.slice(0,1);
+ if(ties.length>1){const f=ties[0].ov;const diff=ties.slice(1).find(x=>x.ov.some(t=>!f.includes(t)));if(diff)list.push(diff);}
+ const unique=tr.length>=2&&(best*2<tr.length||best<=1);
+ return {list,unique};
+}
+// 出現率（自動プレイでクリアした回のうち、その昆虫が1度でも出た割合）が10%以下はレア、5%以下は超レア
+const RARE={'ゲンゴロウ':1,'ヒメバチ':1,'イラガ':1,'ナナフシ':2,'トビムシ':2};
+const rareTag=n=>RARE[n]===2?'<span class="zkrare sr">超レア！</span>':RARE[n]?'<span class="zkrare">レア！</span>':'';
+const ZKEY='dokidoki-evo-zukan-v1';
+const zkOwner=()=>practice?'（練習モード）':player;
+function zkAll(){try{return JSON.parse(localStorage.getItem(ZKEY)||'{}')||{}}catch(e){return {}}}
+function zkGet(){const o=zkOwner();if(!o)return {};const a=zkAll()[o];return a&&typeof a==='object'?a:{};}
+function zkAdd(names){const o=zkOwner();if(!o)return [];const all=zkAll(),m=all[o]&&typeof all[o]==='object'?all[o]:{};const nw=[];
+ for(const n of names)if(!m[n]){m[n]=Date.now();nw.push(n);}all[o]=m;try{localStorage.setItem(ZKEY,JSON.stringify(all))}catch(e){}return nw;}
+function zukanHTML(){
+ const own=zkOwner(),got=zkGet(),n=LIVING.filter(([x])=>got[x]).length;
+ const chip=t=>`<span>${icon(t,16)}${esc(TR[t].n)}</span>`;
+ const cards=LIVING.map(([nm,t,d,only])=>got[nm]
+  ?`<div class="zk"><div class="zn">${esc(nm)}${rareTag(nm)}${S.zkNew&&S.zkNew.includes(nm)?'<span class="zknew">NEW</span>':''}</div><div class="zt">${t.map(chip).join('')}</div><div class="zd">${esc(d)}</div></div>`
+  :`<div class="zk lock"><div class="zn">？？？${rareTag(nm)}</div><div class="zh">ヒント：この昆虫がもつ形質</div><div class="zt">${t.map(chip).join('')}${only?'<b class="zonly">のみ</b>':''}</div></div>`).join('');
+ return `<div class="zkhead"><b>現生昆虫図鑑　${n} / ${LIVING.length}</b><span class="mute" style="font-size:12px">${own?`${esc(own)} の記録（この端末に保存）`:'なまえを入れてはじめると記録されます'}</span></div>
+ <p class="mute" style="font-size:12px;margin:4px 0 0">最後まで生き残った種と似ている昆虫が、図鑑に登録される。ヒントの形質を多くそろえた種が生き残るほど、見つかりやすい（1つの種がもてる形質は${MAXT}つまでなので、全部そろわなくてもよい）。</p><div class="zkgrid">${cards}</div>
+ <p class="zkmus">ゲームで見つけた昆虫や形質を、博物館の展示でも実際にさがしてみよう！ 本物の昆虫を自分の目で見ると、ゲームではわからない形や大きさにも気づけるはず。</p>`;
+}
+function compSE(){if(!soundOn)return;try{[[523,0],[659,.13],[784,.26],[1047,.39]].forEach(([f,d])=>tone(f,f,d,.35,'triangle',.22));[523,659,784,1047].forEach(f=>tone(f,f,.6,1.3,'triangle',.14));tone(2093,2093,.6,.8,'sine',.06);}catch(e){}}
+function zkCompPopup(next){
+ $('#mbox').innerHTML=`<div class="zkcomp"><div class="mute">現生昆虫図鑑</div><div class="zc">図鑑コンプリート！</div><p>紹介リストの${LIVING.length}種の昆虫を、すべて見つけた！</p><p class="mute" style="font-size:13px">ちがう系統でも、似た環境では似た形質が何度も進化してきた（収れん進化）。</p><div class="row" style="justify-content:center;margin-top:12px"><button class="pri" id="okzc">結果を見る</button></div></div>`;
+ $('#modal').classList.add('show');compSE();$('#okzc').onclick=next;
+}
+function zukanView(){
+ $('#mbox').innerHTML=`<h2>図鑑</h2>${zukanHTML()}<div class="row" style="margin-top:12px"><button class="pri" id="zkback">もどる</button></div>`;
+ $('#modal').classList.add('show');$('#zkback').onclick=backOrClose;
+}
+function livingSection(){
+ const a=alive();if(!a.length)return '';
+ const rows=a.map(sp=>{const m=livingMatch(sp.traits);
+  const tl=sp.traits.length?sp.traits.map(t=>esc(TR[t].n)).join('・'):'形質なし';
+  const ms=m.list.length?m.list.map(x=>`<div class="lvm"><b>${esc(x.n)}</b>${S.zkNew&&S.zkNew.includes(x.n)?rareTag(x.n)+'<span class="zknew">NEW 図鑑に登録</span>':''}　<span class="mute">共通点：${x.ov.map(t=>esc(TR[t].n)).join('・')}</span><div class="lvd">${esc(x.d)}</div></div>`).join(''):'<div class="lvm mute">紹介リストの中に、共通点のある昆虫がいませんでした。</div>';
+  return `<div class="lvrow"><div class="lvsp">${esc(sp.name)}<span class="mute">（${tl}）</span></div>${ms}</div>`;}).join('');
+ return `<details class="lvbox" open><summary>あなたの種に似ている現生昆虫</summary>${rows}<p class="mute" style="font-size:12px;margin:6px 0 0">ゲームの種の子孫という意味ではありません。似た形質は、別々の系統で何度も進化してきました（収れん進化）。</p><details style="margin-top:6px"><summary>図鑑を見る</summary>${zukanHTML()}</details></details>`;
 }
 function cardStats(list,onlyClear){
  const recs=list.filter(x=>x.cards&&x.cards.length&&(!onlyClear||x.clear)),st={};
@@ -998,10 +1075,13 @@ function render(){
 }
 function end(){
  const a=alive(),f=finalBon(),c=cum(),tot=finalScore();
+ if(!S.zkDone){S.zkDone=true;S.zkNew=zkAdd([...new Set(a.flatMap(sp=>livingMatch(sp.traits).list.map(x=>x.n)))]);
+  const got=zkGet();if(S.zkNew.length&&LIVING.every(([n])=>got[n])){zkCompPopup(end);return;}}
  const rows=S.hist.map(h=>`<tr><td>${esc(h.era)}<br><span class="mute">個体数 ${h.pop}・形質 ${h.tr}・種 ${h.sp||0}${h.carn?`・肉食 ${h.carn}`:''}${h.para?`・寄生 ${h.para}`:''}</span></td><td class="n">+${h.sub}</td></tr>`).join('');
  $('#mbox').innerHTML=`<div class="mute">結果</div><h2>${a.length?`${a.length}種が現在まで生き抜いた`:'あなたの系統は途絶えた'}</h2>
  <p class="big">${a.length?`${tot}<span style="font-size:22px"> 点　ゲームクリア！</span>`:`0<span style="font-size:20px"> 点（累計 ${c}点）すべて絶滅…</span>`}</p>
  <div class="spsum"><span>誕生した種 <b>${S.sp.length}</b></span><span>生き残った種 <b>${a.length}</b></span><span class="ex">絶滅した種 <b>${S.sp.length-a.length}</b></span></div>
+ ${livingSection()}
  <div id="rankbox"><p class="mute" style="margin-top:14px">ランキングを読み込んでいます…</p></div>
  <details style="margin-top:10px"><summary>得点の内訳</summary><table>${rows}${a.length?`<tr><td>完全変態ボーナス（生き残った完全変態の種 1種につき${METAPT}点）</td><td class="n">+${f.meta}</td></tr><tr><td>武器形質ボーナス（個体数4以上の武器形質の種 1種につき${WEAPPT}点）</td><td class="n">+${f.weap}</td></tr><tr><td>警告色ボーナス（警告色の種が2種で10点・3種で20点。いま ${nOf('warn')}種）</td><td class="n">+${f.warn}</td></tr>`:''}<tr><td><b>${a.length?'合計':'累計'}</b></td><td class="n"><b>${a.length?tot:c}</b></td></tr></table></details>
  ${a.length?'':'<p>地球の歴史でも、これまでに現れた種の大半は絶滅したと考えられている。</p>'}
@@ -1036,16 +1116,16 @@ function rules(){
  </ol>
  <p><b>得点</b>：時代の終わりごとに「個体数＋形質の数＋種の数＋ボーナス」を足していく。すべての種が絶滅すると0点。</p>
  ${S.waitStart&&player===null?`<p class="lecnote">※このゲームは講義用の課題です。</p><div class="namebox"><label for="pname"><b>なまえ</b>（10文字まで・ランキングに表示。入力するとはじめられます）</label><input id="pname" maxlength="10" placeholder="なまえを入れてね" autocomplete="off"></div>`:''}
- <div class="row"><button class="pri" id="start">はじめる</button>${S.waitStart&&player===null?'<button id="prac">練習モード（なまえ不要・記録なし）</button>':''}<button id="cl2">カードリスト</button><button id="rk2">ランキング</button></div>`;
+ <div class="row"><button class="pri" id="start">はじめる</button>${S.waitStart&&player===null?'<button id="prac">練習モード（なまえ不要・記録なし）</button>':''}<button id="cl2">カードリスト</button><button id="rk2">ランキング</button><button id="zk2">図鑑</button></div>`;
  $('#modal').classList.add('show');
  const pn=$('#pname');if(pn){pn.value=draftName;const upd=()=>{draftName=pn.value;$('#start').disabled=!pn.value.trim();};upd();pn.oninput=upd;pn.focus();pn.onkeydown=ev=>{if(ev.key==='Enter'&&pn.value.trim())$('#start').click();};}
  const go=()=>{$('#modal').classList.remove('show');playBgm();render();if(S.waitStart){S.waitStart=false;const f=S.onStart;S.onStart=null;if(f)f();}};
  $('#start').onclick=()=>{if(pn){const v=pn.value.trim();if(!v){pn.focus();return;}player=[...v].slice(0,10).join('');}practice=false;go();};
- {const pr=$('#prac');if(pr)pr.onclick=()=>{practice=true;go();};}$('#cl2').onclick=cardList;$('#rk2').onclick=rankView;
+ {const pr=$('#prac');if(pr)pr.onclick=()=>{practice=true;go();};}$('#cl2').onclick=cardList;$('#rk2').onclick=rankView;$('#zk2').onclick=zukanView;
 }
 $('#step').onclick=step;
 $('#reset').onclick=()=>{$('#modal').classList.remove('show');newGame();rules();};
-$('#rules').onclick=rules;$('#clist').onclick=cardList;
+$('#rules').onclick=rules;$('#clist').onclick=cardList;$('#zk').onclick=zukanView;
 $('#snd').onclick=()=>{soundOn=!soundOn;const b=$('#snd');b.textContent=soundOn?'音：オン':'音：オフ';b.setAttribute('aria-pressed',soundOn);if(soundOn){if(['mass','massdone'].includes(S.phase)||(S.phase==='rolling'&&S.rollKind==='mass'))massBgmOn();else playBgm();}else{bgm.pause();massBgmOff(false);}};
 document.addEventListener('pointerdown',()=>{if(soundOn&&bgm.paused)playBgm();},{once:true});
 document.addEventListener('click',hideTip);
