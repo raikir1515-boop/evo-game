@@ -86,6 +86,7 @@ header.hd{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-conten
 .mres{font-size:20px;font-weight:700;margin:8px 0}.mres.ok{color:var(--evo)}.mres.ng{color:var(--pred)}
 .dots i.pz,.dots i.pzg{background:#8b2252;-webkit-mask:radial-gradient(circle at 8% 8%,#0000 5.5px,#000 6px);mask:radial-gradient(circle at 8% 8%,#0000 5.5px,#000 6px)}
 .dots i.pzg{background:light-dark(#dcb0c6,#5a2540)}
+.dots i.nsg{background:light-dark(#d9c9ad,#4a3d28);-webkit-mask:radial-gradient(circle at 8% 8%,#0000 5.5px,#000 6px);mask:radial-gradient(circle at 8% 8%,#0000 5.5px,#000 6px)}
 @media(prefers-reduced-motion:no-preference){.dots i.pz{animation:eatp .9s ease-in-out infinite alternate}}
 .parb{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:700;color:#fff;background:#8b2252;border-radius:10px;padding:3px 8px;width:fit-content}
 .predbig{margin-top:10px;border-radius:16px;background:var(--pred);color:#fff;padding:10px 12px;text-align:center;box-shadow:0 6px 14px #b4231844}
@@ -709,7 +710,7 @@ function startEra(){
  const nc=drawN(DRAW);S.lumEra=-1;S.lumUsed=false;S.hand=[...S.kept,...(S.mic||[])];S.mic=[];S.kept=[];S.dealing=true;S.dealAnim=null;S.nestFood=0;S.eraEx=0;S.nestDone=false;
  S.phase='cards';S.mode=null;S.ksel=null;S.undo=null;S.pick=null;S.hostFor=null;S.lossFor=null;S.rd=null;S.redraw=false;S.rolls=null;S.srolls=[];S.detUsed=0;S.poll=null;S.pd=[];S.count=0;S.carryUsed=0;S.food=0;S.wet=0;S.pfood=0;
  S.lastPred=S.predNow;S.predNow=0;
- for(const sp of S.sp){sp.fx='';sp.res='';sp.hit=-1;sp.pa=0;sp.def=0;sp.defBy='';sp.lost=0;sp.born=0;sp.parLost=0;sp.nestSh=0;sp.nestKids=0;sp.phSt='';}
+ for(const sp of S.sp){sp.fx='';sp.res='';sp.hit=-1;sp.pa=0;sp.def=0;sp.defBy='';sp.lost=0;sp.born=0;sp.bornBy=[];sp.nestLost=0;sp.parLost=0;sp.nestSh=0;sp.nestKids=0;sp.phSt='';}
  L('env',`${esc(e.n)}：${esc(e.env)}`);L('tp',esc(e.topic));
  G(`<b>${esc(e.n)}</b>が始まった。出来事「${esc(e.ev)}」。`);
  render();
@@ -901,7 +902,7 @@ function nestFlow(list,done){
   $('#nmini').onclick=e=>{e.stopPropagation();$('#modal').classList.toggle('mini');$('#nmini').textContent=$('#modal').classList.contains('mini')?'営巣の選択にもどる ▲':'盤面を見る ▼';};
   document.querySelectorAll('[data-ne]').forEach(b=>b.onclick=()=>{ef=b.dataset.ne;draw();});
   $('#nno').onclick=()=>{$('#modal').classList.remove('show','sheet','mini');G(`${esc(sp.name)}（営巣）：使わなかった。`);nestFlow(list.slice(1),done);};
-  $('#nok').onclick=()=>{sp.pop--;sp.fx='−1';
+  $('#nok').onclick=()=>{sp.pop--;sp.fx='−1';sp.nestLost=1;
    if(ef==='food'){S.nestFood=(S.nestFood||0)+3;st('nest','food',3);sp.res='営巣：巣にたくわえた';}
    else if(ef==='def'){sp.nestSh=3;}
    else{sp.nestKids=2;}
@@ -1020,7 +1021,7 @@ function endFeed(){
   const short=Math.max(0,n-got);
   if(short>0){const loss=has(sp,'big')?Math.ceil(short/2):short;sp.pop-=loss;sp.res=`餌不足 −${loss}`;G(`${esc(sp.name)}：餌が ${short} 足りず、個体数 −${loss}（${Math.max(0,sp.pop)}）。`);}
   else{sp.res='餌は足りた';
-   if(has(sp,'fert')&&sp.pop<6&&S.food>0){S.food--;const g=Math.min(2,6-sp.pop);sp.pop+=g;sp.born=g;st('fert','born',g);sp.fx='+'+g;G(`<b>${esc(sp.name)}（多産）：余った餌で子を増やし、個体数 +${g}</b>（${sp.pop}）。`);}
+   if(has(sp,'fert')&&sp.pop<6&&S.food>0){S.food--;const g=Math.min(2,6-sp.pop);sp.pop+=g;addBorn(sp,'fert',g);st('fert','born',g);sp.fx='+'+g;G(`<b>${esc(sp.name)}（多産）：余った餌で子を増やし、個体数 +${g}</b>（${sp.pop}）。`);}
   }
  }
  for(const sp of alive()){sp.eaten=[];sp.store=[];sp.acts=[];}
@@ -1110,7 +1111,7 @@ function rollMass(){
   for(const sp of alive()){
    if(has(sp,'dorm')){st('dorm','save',1);sp.res='休眠でやり過ごした';G(`${esc(sp.name)}：休眠して大量絶滅をやり過ごした。`);continue;}
    const f=faces(sp),k=Math.floor(Math.random()*20);sp.hit=k;
-   if(f[k]){sp.res='○ 生き残った';G(`${esc(sp.name)}：生存率 ${survPct(sp)}% → ○ 生き残った。`);if(testMode&&has(sp,'det')&&sp.pop<6){const g=6-sp.pop;sp.pop+=g;sp.fx='+'+g;sp.res=`○ 生き残った（腐食性で +${g}）`;G(`${esc(sp.name)}（腐食性）：絶滅のあとの死がいを食べて、個体数 +${g}（${sp.pop}）。`);}}
+   if(f[k]){sp.res='○ 生き残った';G(`${esc(sp.name)}：生存率 ${survPct(sp)}% → ○ 生き残った。`);if(testMode&&has(sp,'det')&&sp.pop<6){const g=6-sp.pop;sp.pop+=g;sp.fx='+'+g;addBorn(sp,'det',g);sp.res=`○ 生き残った（腐食性で +${g}）`;G(`${esc(sp.name)}（腐食性）：絶滅のあとの死がいを食べて、個体数 +${g}（${sp.pop}）。`);}}
    else{sp.res='× 絶滅';sp.pop=0;G(`${esc(sp.name)}：生存率 ${survPct(sp)}% → × 絶滅した。`);}
   }
   L('evo','大量絶滅で生き残るかどうかには、もっている性質の違いと偶然の両方が関わる。');
@@ -1165,6 +1166,8 @@ function micLost(sp,only,why){
   if(n)G(`${esc(sp.name)}${why||'の絶滅'}で、${c}の共生器官がなくなり、手札の${c}の共生菌 ${n}枚もなくなった。`);
  }
 }
+// 形質の効果で個体数が増えたことを記録（種の欄に「○○で +n」と、増えた分の印を出す）
+function addBorn(sp,t,g){if(g<=0)return;sp.born=(sp.born||0)+g;(sp.bornBy=sp.bornBy||[]).push([t,g]);}
 function kill(){
  let ch=true;
  while(ch){ch=false;
@@ -1179,8 +1182,8 @@ function endEra(){
  kill();
  for(const sp of alive())sp.fx='';
  if(testMode){
-  for(const sp of alive())if(sp.nestKids&&sp.pop<6){const g=Math.min(sp.nestKids,6-sp.pop);sp.pop+=g;sp.fx='+'+g;st('nest','born',g);G(`${esc(sp.name)}（営巣）：巣で子が育ち、個体数 +${g}（${sp.pop}）。`);}
-  {const ch=nOf('song')>=2;for(const sp of alive())if(has(sp,'song')&&sp.pop>=2&&sp.pop<6){const g=Math.min(ch?2:1,6-sp.pop);sp.pop+=g;sp.fx='+'+g;st('song','born',g);G(`${esc(sp.name)}（発音）：${ch?'ほかの種と合唱して':'鳴いて'}相手を呼び、個体数 +${g}（${sp.pop}）。`);}}
+  for(const sp of alive())if(sp.nestKids&&sp.pop<6){const g=Math.min(sp.nestKids,6-sp.pop);sp.pop+=g;sp.fx='+'+g;addBorn(sp,'nest',g);st('nest','born',g);sp.nestKids=0;G(`${esc(sp.name)}（営巣）：巣で子が育ち、個体数 +${g}（${sp.pop}）。`);}
+  {const ch=nOf('song')>=2;for(const sp of alive())if(has(sp,'song')&&sp.pop>=2&&sp.pop<6){const g=Math.min(ch?2:1,6-sp.pop);sp.pop+=g;sp.fx='+'+g;addBorn(sp,'song',g);st('song','born',g);G(`${esc(sp.name)}（発音）：${ch?'ほかの種と合唱して':'鳴いて'}相手を呼び、個体数 +${g}（${sp.pop}）。`);}}
   for(const sp of alive())if(!has(sp,'dorm'))for(const [o,m] of [['symA','micA'],['symB','micB']])if(has(sp,o)){S.mic.push(m);S.micGot.push([sp.name,m]);G(`${esc(sp.name)}（${m==='micA'?'赤':'青'}の共生器官）：${m==='micA'?'赤':'青'}の「共生菌」のカードを得た。`);}
  }
  for(const sp of alive()){for(const t of sp.traits)st(t,'pts',1);if(has(sp,'carn'))st('carn','pts',CARNPT);if(has(sp,'para'))st('para','pts',PARAPT);}
@@ -1269,11 +1272,12 @@ function renderBoard(){
  const n=Math.max(0,sp.pop),early=['cards','poll','pollfeed','food','feed'].includes(p)||(p==='rolling'&&['food','poll'].includes(S.rollKind));
  const eat=p==='prey'&&sp.alive?Math.min(n,Math.max(0,sp.pa-Math.min(sp.pa,sp.shield))):0;
  const pz=p==='feed'&&sp.alive?Math.min(n-eat,parasOf(sp).length):0;
- const born=(['pred','mass'].includes(p)||(p==='rolling'&&!early))?Math.min(sp.born||0,n):0;
+ const born=(['pred','mass','massdone','end'].includes(p)||(p==='rolling'&&!early))?Math.min(sp.born||0,n):0;
  const lost=['end','mass','massdone','rolling'].includes(p)&&!early?sp.lost||0:0,pg=early?0:sp.parLost||0;
- const c=[],k=n-eat-pz;for(let i=0;i<k;i++)c.push(i>=k-born?'born':'');
- for(let i=0;i<eat;i++)c.push('eat');for(let i=0;i<pz;i++)c.push('pz');for(let i=0;i<lost;i++)c.push('gone');for(let i=0;i<pg;i++)c.push('pzg');
- while(c.length<6)c.push('o');return `<span class="dots">${c.map(x=>`<i class="${x}"></i>`).join('')}</span>`;
+ const bc=(sp.bornBy&&sp.bornBy.length?sp.bornBy:[['fert',sp.born||0]]).flatMap(([t,g])=>Array(g).fill(COL[t])).slice(-born);
+ const c=[],k=n-eat-pz;for(let i=0;i<k;i++)c.push(i>=k-born?['born',bc[i-(k-born)]]:'');
+ for(let i=0;i<eat;i++)c.push('eat');for(let i=0;i<pz;i++)c.push('pz');for(let i=0;i<lost;i++)c.push('gone');for(let i=0;i<pg;i++)c.push('pzg');for(let i=0;i<(sp.nestLost||0);i++)c.push('nsg');
+ while(c.length<6)c.push('o');return `<span class="dots">${c.map(x=>Array.isArray(x)?`<i class="born" style="background:${x[1]||COL.fert};box-shadow:0 0 0 2px light-dark(#fff,#28241f),0 0 0 4px ${(x[1]||COL.fert)}66"></i>`:`<i class="${x}"></i>`).join('')}</span>`;
 }
 const dots=(n,eat=0,gone=0,born=0)=>`<span class="dots">${Array.from({length:Math.max(6,n+gone)},(_,i)=>i+1).map(k=>`<i class="${k<=n-eat?(k>n-born?'born':''):k<=n?'eat':k<=n+gone?'gone':'o'}"></i>`).join('')}</span>`;
  $('#board').innerHTML=S.sp.filter(s=>s.alive||s.res).map(sp=>{
@@ -1305,7 +1309,8 @@ const dots=(n,eat=0,gone=0,born=0)=>`<span class="dots">${Array.from({length:Mat
    body+=`<span class="row" style="gap:6px">${sp.shield?shields(sp,blk):''}${has(sp,'mimic')&&nonMimicRoom()?'<span class="why">擬態：最後に選ぶ</span>':''}${!has(sp,'lum')&&lumRoom()?'<span class="why">発光の種が先</span>':''}</span><span class="mini"><button data-p="${sp.id}" data-d="-1" ${sp.pa?'':'disabled'} aria-label="取り消す">−</button><button data-p="${sp.id}" data-d="1" ${canTake(sp)?'':'disabled'}>＋捕食</button></span>`;
   }
   if(['mass','massdone'].includes(p)||(p==='rolling'&&S.rollKind==='mass'))body+=has(sp,'dorm')?'<span class="gain">休眠：必ず生存</span>':`<span class="mute">生存率 ${survPct(sp)}%</span><span class="faces">${faces(sp).map((o,k)=>`<i class="${o?'ok':'ng'}${sp.hit===k?' hit':''}"></i>`).join('')}</span>`;
-  if(sp.born&&sp.alive&&!['cards','food','feed','pollfeed','poll'].includes(p)&&!(p==='rolling'&&['food','poll'].includes(S.rollKind)))body+=`<span class="bornb">${icon('fert',18).replace(/style="color:[^"]*"/,'style="color:#fff"')}多産で +${sp.born}</span>`;
+  if(sp.born&&sp.alive&&!['cards','food','feed','pollfeed','poll'].includes(p)&&!(p==='rolling'&&['food','poll'].includes(S.rollKind)))body+=(sp.bornBy&&sp.bornBy.length?sp.bornBy:[['fert',sp.born]]).map(([t,g])=>`<span class="bornb" style="background:${COL[t]}">${icon(t,18).replace(/style="color:[^"]*"/,'style="color:#fff"')}${esc(TR[t].n)}で +${g}</span>`).join('');
+  if(sp.nestLost&&sp.alive)body+=`<span class="parb" style="background:${COL.nest}">${icon('nest',18).replace(/style="color:[^"]*"/,'style="color:#fff"')}営巣で −${sp.nestLost}</span>`;
   if(sp.parLost&&!['cards','food','feed','pollfeed','poll'].includes(p)&&!(p==='rolling'&&['food','poll'].includes(S.rollKind)))body+=`<span class="parb">${icon('para',18).replace(/style="color:[^"]*"/,'style="color:#fff"')}寄生で −${sp.parLost}</span>`;
   if(sp.def&&['end','mass','massdone','rolling'].includes(p))body+=`<span class="defb">${SHD}${esc(sp.defBy)}防いだ！</span>`;
   if(has(sp,'dorm')&&sp.alive)body+=`<span class="lockb">${LOCK}休眠中：新しい形質を付けられない</span>`;
