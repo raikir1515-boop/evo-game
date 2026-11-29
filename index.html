@@ -138,6 +138,11 @@ table.rank .you{font-size:11px;background:var(--acc);color:#fff;border-radius:6p
 .advdeck{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0;text-align:left}.advc{display:grid;justify-items:center;text-align:center;gap:2px;border:2px solid var(--cc);border-radius:12px;padding:8px;color:var(--cc)}.advc b{color:var(--ink,inherit)}.advc small{color:light-dark(#555,#bbb);font-size:11px}
 .zkna{font-size:11px;font-weight:700;color:#fff;background:#8a8a8a;border-radius:6px;padding:1px 6px;display:inline-block;margin-bottom:2px}.zk.lock.na{opacity:.6}
 .rmode{display:flex;gap:6px;margin:0 0 6px}.rmode button{border-radius:10px}.rmode button.on{background:#3b2f6b;color:#fff;border-color:#3b2f6b}
+.zk.myst{background:repeating-linear-gradient(135deg,light-dark(#ebe7df,#26231f) 0 8px,light-dark(#e3ded4,#2b2824) 8px 16px);opacity:.75}.zk.myst .zn{letter-spacing:4px}
+.myst-note{font-style:italic;text-align:center;margin:10px 0 0;letter-spacing:1px}
+#ttl:not(:has(.advb)){background:linear-gradient(100deg,currentColor 40%,#c9a227 50%,currentColor 60%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:ttlglint 7s ease-in-out infinite}
+@keyframes ttlglint{0%,80%{background-position:100% 0}100%{background-position:-50% 0}}
+.zkcomp.adv .zc{background:linear-gradient(90deg,#3b2f6b,#8a5cf6,#d4a017);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .advb{display:inline-block;margin-left:6px;padding:0 7px;border-radius:8px;background:#3b2f6b;color:#fff;font-size:11px;font-weight:700;vertical-align:2px}
 .zknew{display:inline-block;margin-left:6px;padding:0 6px;border-radius:8px;background:#e0533d;color:#fff;font-size:11px;font-weight:700;vertical-align:2px}
 .lvu{margin:4px 0 0 10px;font-size:13px;font-weight:700;color:var(--acc)}
@@ -553,17 +558,31 @@ function zukanHTML(){
   ?`<div class="zk${sm[nm]?' star':''}">${zkNA(nm)?'<div class="zkna">今回の山札では見つからない</div>':''}<div class="zn">${sm[nm]?'<span class="zkstar">★</span>':''}${esc(nm)}${rareTag(nm)}${S.zkNew&&S.zkNew.includes(nm)?'<span class="zknew">NEW</span>':''}</div><div class="zt">${t.map(chip).join('')}</div><div class="zd">${esc(d)}</div></div>`
   :`<div class="zk lock${zkNA(nm)?' na':''}">${zkNA(nm)?'<div class="zkna">今回の山札では見つからない</div>':''}<div class="zn">？？？${rareTag(nm)}</div><div class="zh">ヒント（赤枠は必ず必要な形質）</div><div class="zt">${[...(LREQ[nm]||[]),...t.filter(x=>!(LREQ[nm]||[]).includes(x))].map(x=>(LREQ[nm]||[]).includes(x)?chip(x).replace('<span>','<span class="rq">'):chip(x)).join('')}${only?'<b class="zonly">のみ</b>':''}</div></div>`).join('');
  return `<div class="zkhead"><b>現生昆虫図鑑　${n} / ${LIV().length}${ns?`　<span class="zkstar">★</span>${ns}`:''}</b><span class="mute" style="font-size:12px">この端末の記録</span></div>
- <p class="mute" style="font-size:12px;margin:4px 0 0">最後まで生き残った種と似ている昆虫が、図鑑に登録される。「必ず必要な形質」をすべてもつ種が生き残ると、見つかることがある。ほかの形質も多くそろえるほど、見つかりやすい。</p><div class="zkgrid">${cards}</div>
+ <p class="mute" style="font-size:12px;margin:4px 0 0">最後まで生き残った種と似ている昆虫が、図鑑に登録される。「必ず必要な形質」をすべてもつ種が生き残ると、見つかることがある。ほかの形質も多くそろえるほど、見つかりやすい。</p><div class="zkgrid">${cards}${testMode?'':Array(TRIAL_LIV.size).fill('<div class="zk lock myst"><div class="zn">？？？</div></div>').join('')}</div>${testMode?'':'<p class="mute myst-note">……図鑑には、まだ載っていない昆虫がいるらしい。</p>'}
  <p class="zkmus">ゲームで見つけた昆虫や形質を、博物館の展示でも実際にさがしてみよう！</p>`;
 }
 function compSE(){if(!soundOn)return;try{[[523,0],[659,.13],[784,.26],[1047,.39]].forEach(([f,d])=>tone(f,f,d,.35,'triangle',.22));[523,659,784,1047].forEach(f=>tone(f,f,.6,1.3,'triangle',.14));tone(2093,2093,.6,.8,'sine',.06);}catch(e){}}
 function zkCompPopup(next,star){
- $('#mbox').innerHTML=`<div class="zkcomp"><div class="mute">現生昆虫図鑑</div><div class="zc">${star?'<span class="zkstar">★</span>':''}図鑑コンプリート！</div><p>${star?`${LIV().length}種の昆虫をすべて見つけた！`:`紹介リストの${LIV().length}種の昆虫を、すべて見つけた！`}</p><p class="mute" style="font-size:13px">ちがう系統でも、似た環境では似た形質が何度も進化してきた（収れん進化）。</p><div class="row" style="justify-content:center;margin-top:12px"><button class="pri" id="okzc">結果を見る</button></div></div>`;
- $('#modal').classList.add('show');compSE();$('#okzc').onclick=next;
+ const adv=advMode&&!testPlay;
+ $('#mbox').innerHTML=`<div class="zkcomp${adv?' adv':''}"><div class="mute">現生昆虫図鑑${adv?'（上級）':''}</div>${adv?'<div class="advb big" style="margin:4px 0 0">上級モード</div>':''}<div class="zc">${star?'<span class="zkstar">★</span>':''}${adv?'上級図鑑':'図鑑'}コンプリート！</div><p>${star?`${LIV().length}種の昆虫をすべて見つけた！`:`紹介リストの${LIV().length}種の昆虫を、すべて見つけた！`}</p><p class="mute" style="font-size:13px">ちがう系統でも、似た環境では似た形質が何度も進化してきた（収れん進化）。</p><div class="row" style="justify-content:center;margin-top:12px"><button class="pri" id="okzc">結果を見る</button></div></div>`;
+ $('#modal').classList.add('show');compSE();if(adv&&soundOn)try{[1319,1568,2093].forEach((f,i)=>tone(f,f,1.1+i*.12,.6,'sine',.08));}catch(e){}$('#okzc').onclick=next;
 }
 function zkMilePopup(m,next,n=m){
  $('#mbox').innerHTML=`<div class="zkcomp"><div class="mute">現生昆虫図鑑</div><div class="zc"><span class="zkstar">★</span>${m}種 達成！</div><p>★の付いた昆虫が${n}種になった！ のこり${LIV().length-n}種。</p><div class="row" style="justify-content:center;margin-top:12px"><button class="pri" id="okzc">結果を見る</button></div></div>`;
  $('#modal').classList.add('show');compSE();$('#okzc').onclick=next;
+}
+// 上級モードにはじめて切りかえたときだけ出すポップアップ（端末ごと）
+function advFirstPopup(next){
+ $('#mbox').innerHTML=`<div class="zkcomp adv"><div class="mute">ひみつの入り口を見つけた！</div><div class="zc">上級モード</div>
+ <p>進化の道すじが、もっと複雑になる。</p>
+ <ul style="text-align:left;display:inline-block;margin:6px 0">
+ <li>「発光」「相変異」「発音」「営巣」「なりすまし」「フェロモン」「共生器官」の<b>上級カード</b>が加わる</li>
+ <li>ゲームごとに、14種類のカードがランダムに選ばれて山札になる</li>
+ <li>図鑑に<b>新しい昆虫が7種</b>加わる（これまでの記録は引きつぐ）</li>
+ <li>ランキングは上級モード用</li></ul>
+ <p class="mute" style="font-size:13px">タイトルをもう一度押すと、ふつうのモードにもどる。</p>
+ <div class="row" style="justify-content:center;margin-top:10px"><button class="pri" id="advok">挑戦する</button></div></div>`;
+ $('#modal').classList.add('show');compSE();$('#advok').onclick=next;
 }
 function advDeckPopup(next){
  const ts=S.advTypes||[];
@@ -1363,7 +1382,9 @@ function rules(){
  const pn=$('#pname');if(pn){pn.value=draftName;const upd=()=>{draftName=pn.value;$('#start').disabled=!pn.value.trim();};upd();pn.oninput=upd;pn.focus();pn.onkeydown=ev=>{if(ev.key==='Enter'&&pn.value.trim())$('#start').click();};}
  const go0=()=>{$('#modal').classList.remove('show');playBgm();render();if(S.waitStart){S.waitStart=false;const f=S.onStart;S.onStart=null;if(f)f();}};
  const go=()=>{if(advMode&&!testPlay&&S.advTypes)advDeckPopup(go0);else go0();};
- {const tt=$('#ttl');if(tt&&S.waitStart)tt.onclick=()=>{advMode=!advMode;testMode=advMode;applyTestRules(advMode);S.advTypes=advMode?advPick():null;S.deck=shuffle(deckSrc());se('bonus.mp3',.7);if(pn)draftName=pn.value;rules();};}
+ {const tt=$('#ttl');if(tt&&S.waitStart)tt.onclick=()=>{advMode=!advMode;testMode=advMode;applyTestRules(advMode);S.advTypes=advMode?advPick():null;S.deck=shuffle(deckSrc());se('bonus.mp3',.7);if(pn)draftName=pn.value;
+  let first=false;if(advMode){try{first=!localStorage.getItem('dokidoki-evo-adv-seen');localStorage.setItem('dokidoki-evo-adv-seen','1');}catch(e){}}
+  if(first)advFirstPopup(rules);else rules();};}
  $('#start').onclick=()=>{testPlay=false;testMode=advMode;if(pn){const v=pn.value.trim();if(!v){pn.focus();return;}if(v===TESTPASS){testPlay=true;testMode=true;advMode=false;S.advTypes=null;practice=true;player=null;applyTestRules(true);S.deck=shuffle(deckSrc());go();return;}player=[...v].slice(0,10).join('');}practice=false;go();};
  {const pr=$('#prac');if(pr)pr.onclick=()=>{testPlay=false;testMode=advMode;practice=true;go();};}$('#cl2').onclick=cardList;$('#rk2').onclick=rankView;$('#zk2').onclick=zukanView;
 }
