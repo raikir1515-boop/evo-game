@@ -227,6 +227,7 @@ button.chip{min-height:32px;cursor:pointer;border-color:var(--acc)}
 .modal.sheet{background:rgba(20,16,10,.15);align-items:flex-end}.modal.sheet .box{max-height:52vh;box-shadow:0 -6px 24px rgba(0,0,0,.25)}
 .modal.sheet.mini{pointer-events:none}.modal.sheet.mini .box{pointer-events:auto;max-height:58px;overflow:hidden}
 .nestopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:8px}.nestopts button{display:grid;gap:3px;padding:10px;border-radius:14px;text-align:center}.nestopts button span{font-size:13px}.nestopts button small{font-size:11px;opacity:.8}
+.lumpick{display:flex;gap:12px;justify-content:center;margin-top:10px}.lumc{display:grid;justify-items:center;gap:4px;width:170px;padding:12px;border:3px solid var(--cc);border-radius:16px;background:var(--card)}.lumc small{font-size:12px;opacity:.85}.lumc:hover{transform:translateY(-3px)}
 .nmini{float:right;font-size:13px;padding:4px 10px}
 .box{background:var(--card);border-radius:24px;max-width:780px;width:100%;max-height:88vh;overflow:auto;padding:22px}
 .box p,.box li{margin:6px 0}
@@ -370,12 +371,12 @@ const TR={
  big:{n:'大型化',s:'餌2倍・捕食者サイコロ−1',k:0,g:'インスリン経路',req:null,e:'この種の必要な餌が2倍になる（個体数1につき2つ）。ほかの種より先に餌を食べる。餌が足りないときは、足りない餌2つにつき個体数が1減る（1つだけ足りないときも1減る）。この種がいると、捕食者サイコロが1つ減る。「擬態」「寄生」をもつ種には付けられない。',learn:'体が大きくなると捕食されにくくなる一方、多くの餌を必要とする。',extra:'石炭紀に1枚'},
  poll:{n:'送粉',s:'送粉の餌を他の種に配る',k:0,g:'',req:null,e:'給餌の前に、送粉サイコロ（目：1 2 3 3 4 5）を振る。出た目の数だけ「送粉の餌」を得て、この種以外の種に配れる。',learn:'花粉を運ぶ昆虫は植物の繁殖を助け、植物は蜜や花粉という資源を提供する。',extra:'白亜紀に1枚'},
  // ↓ 試作カード（テストプレイのときだけ山札に入る）
- lum:{n:'発光',s:'1枚追加で引ける・鞘翅以外の防御を失い先に捕食される',k:0,trial:1,extra:'2枚',g:'',req:null,e:'1時代に1回、山札から1枚追加で引ける（付けた時代から使える。引いた時代は「喪失」できない）。捕食は、発光の種から先に割り当てる。この種は鞘翅以外の防御を失う。警告色をもっていても、この種は警告色で防御できない。ただし、「警告色の種が2種以上」の数と、クリア時の警告色のボーナスでは、警告色の種として数える。「擬態」をもつ種には付けられない。',learn:'ホタルなどは光で異性に合図を送る。光は、捕食者にも目立つ。'},
+ lum:{n:'発光',s:'2枚引いて1枚選べる・鞘翅以外の防御を失い先に捕食される',k:0,trial:1,extra:'2枚',g:'',req:null,e:'1時代に1回、山札から2枚引いて、1枚を選んで手札に加えられる（もう1枚は山札の下へ。付けた時代から使える。使った時代は「喪失」できない）。捕食は、発光の種から先に割り当てる。この種は鞘翅以外の防御を失う。警告色をもっていても、この種は警告色で防御できない。ただし、「警告色の種が2種以上」の数と、クリア時の警告色のボーナスでは、警告色の種として数える。「擬態」をもつ種には付けられない。',learn:'ホタルなどは光で異性に合図を送る。光は、捕食者にも目立つ。'},
  phase:{n:'相変異',s:'最多ならサイコロ+1・最少なら捕食数−2',k:0,trial:1,extra:'2枚',g:'',req:null,e:'給餌の前に、この種の個体数がほかのどの種よりも多い（または6の）とき、餌のサイコロが1個増える。ほかのどの種よりも少ない（または1の）とき、この時代の捕食数が2減る。どちらでもないときと、種がこの1種だけのときは、効果がない。「多産」をもつ種には付けられない。',learn:'トノサマバッタなどは、混み合うと体の色や行動が変わる（相変異）。同じ遺伝子をもっていても、環境によって姿や性質が変わることがある。'},
- song:{n:'発音',s:'捕食数+1・個体数2以上なら+1',k:0,trial:1,extra:'2枚',g:'',req:null,e:'この種がいると、捕食数が1増える（何種いても1）。時代の終わりに、この種の個体数が2以上なら、個体数が1増える（上限は6）。「寄生」をもつ種には付けられない。',learn:'コオロギなどのオスは、鳴いて異性を呼ぶ。その音は、捕食者にも聞かれてしまう。'},
- nest:{n:'営巣',s:'自分を1減らして、巣の効果を選択',k:0,trial:1,extra:'2枚',g:'',req:null,e:'給餌の前に、この種の個体数を1減らすと（個体数が2以上のとき）、次の中から1つを選べる：サイコロの餌+3／この時代、この種への捕食を3回防ぐ／時代の終わりに、この種の個体数+2（上限は6）。',learn:'巣をつくると、餌をたくわえたり、子を敵から守ったりしやすくなる。'},
+ song:{n:'発音',s:'捕食数+1・個体数+1（2種で+2）',k:0,trial:1,extra:'2枚',g:'',req:null,e:'この種がいると、捕食数が1増える（何種いても1）。時代の終わりに、この種の個体数が2以上なら、個体数が1増える。発音の種が2種いると合唱し、それぞれ2増える（上限は6）。「寄生」をもつ種には付けられない。',learn:'コオロギなどのオスは、鳴いて異性を呼ぶ。その音は、捕食者にも聞かれてしまう。'},
+ nest:{n:'営巣',s:'自分を1減らして、巣の効果を選択',k:0,trial:1,extra:'2枚',g:'',req:null,e:'給餌の前に、この種の個体数を1減らすと、次の中から1つを選べる（個体数が1のときは使えない）：サイコロの餌+3／この時代、この種への捕食を3回防ぐ／時代の終わりに、この種の個体数+2（上限は6）。',learn:'巣をつくると、餌をたくわえたり、子を敵から守ったりしやすくなる。'},
  bates:{n:'なりすまし',s:'モデルより少なければ捕食を2回防ぐ',k:0,trial:1,extra:'2枚',g:'',req:null,e:'「毒」か「警告色」をもつほかの種のうち、個体数がいちばん多い種を「モデル」とする。この種の個体数がモデルより少ないとき、捕食者フェイズで、この種への捕食を2回防ぐ。「毒」「警告色」「擬態」をもつ種には付けられない。',learn:'毒のあるハチなどに似た姿の昆虫は、毒がなくても襲われにくい（ベイツ型擬態）。まねる側が多くなりすぎると、だましが効きにくくなると考えられている。'},
- phero:{n:'フェロモン',s:'1回だけ絶滅を防ぎ+5点',k:0,trial:1,extra:'2枚',g:'',req:null,e:'餌不足・捕食・寄生でこの種の個体数が0になるとき、1回だけ個体数1で生き残り、5点もらえる（大量絶滅には効かない）。',learn:'においで遠くの異性を見つけられると、数が少なくても子を残せる。'},
+ phero:{n:'フェロモン',s:'1回だけ絶滅を防ぎ+5点',k:0,trial:1,extra:'2枚',g:'',req:null,e:'餌不足・捕食・寄生でこの種の個体数が0になるとき、1回だけ個体数1で生き残り、5点もらえる（大量絶滅には効かない）。',learn:'においで遠くの異性を見つけられると、子を残せる可能性が高まる。'},
  symA:{n:'共生器官',s:'時代ごとに赤の共生菌カードを得る',k:0,trial:1,extra:'1枚',g:'',req:null,e:'赤の共生器官。この形質をもったまま時代を終えるたび、赤の「共生菌」のカードを1枚得る（休眠をもつ種は得られない）。クリアしたとき、赤の共生器官をもつ種が生き残っていれば、手札の赤の共生菌1枚につき2点。この種が絶滅したり、「喪失」で共生器官を捨てたりすると、手札の赤の共生菌もすべてなくなる。',learn:'多くの昆虫は、共生微生物をすまわせる器官をもち、微生物から栄養などを得ている。'},
  symB:{n:'共生器官',s:'時代ごとに青の共生菌カードを得る',k:0,trial:1,extra:'1枚',g:'',req:null,e:'青の共生器官。この形質をもったまま時代を終えるたび、青の「共生菌」のカードを1枚得る（休眠をもつ種は得られない）。クリアしたとき、青の共生器官をもつ種が生き残っていれば、手札の青の共生菌1枚につき2点。この種が絶滅したり、「喪失」で共生器官を捨てたりすると、手札の青の共生菌もすべてなくなる。',learn:'多くの昆虫は、共生微生物をすまわせる器官をもち、微生物から栄養などを得ている。'},
  micA:{n:'共生菌',s:'形質以外に使える・クリア時2点',k:0,trial:1,extra:'赤の共生器官から',g:'',req:null,e:'赤の共生菌。形質としては付けられない。分岐・個体数+1・喪失には使える。使わなくても手札に残る（キープ枠は使わない）。クリアしたとき、赤の共生器官をもつ種が生き残っていれば、1枚につき2点。赤の共生器官の種が絶滅したり、共生器官を失ったりすると、なくなる。',learn:''},
@@ -446,6 +447,14 @@ function advPick(){
 }
 function deckSrc(){if(testPlay)return [...DECK,...TRIAL_DECK];if(advMode&&S&&S.advTypes)return S.advTypes.flatMap(cardsOf);return [...DECK];}
 // 山札が足りなくなったら、カードをまぜ直して補う
+// 発光：2枚引いて1枚を選び、もう1枚は山札の下へ
+function lumPick(two){
+ const c=t=>`<button class="lumc" data-lp="${t}" style="--cc:${COL[t]}">${icon(t,64)}<b>${esc(TR[t].n)}</b><small>${esc(TR[t].s)}</small></button>`;
+ $('#mbox').innerHTML=`<div style="text-align:center"><div style="display:inline-grid;place-items:center;width:80px;height:80px;border-radius:18px;background:${COL.lum}22">${icon('lum',64)}</div><h2 style="margin-top:4px">発光：どちらを手札に加える？</h2><p class="mute">選ばなかったカードは、山札のいちばん下にもどる。</p><div class="lumpick">${two.map(c).join('')}</div></div>`;
+ $('#modal').classList.add('show');dealSE(2);
+ document.querySelectorAll('[data-lp]').forEach((b,i)=>b.onclick=()=>{const t=two[i],o=two[1-i];S.hand.push(t);if(o)S.deck.push(o);S.dealAnim={from:S.hand.length-1};$('#modal').classList.remove('show');
+  G(`発光：山札から2枚引き、「${esc(TR[t].n)}」を手札に加えた（「${esc(TR[o].n)}」は山札の下へ）。この時代は発光を喪失できない。`);render();dealSE(1);});
+}
 function refillPopup(n,after){
  $('#mbox').innerHTML=`<div style="text-align:center"><h2>山札をまぜ直した</h2><p>山札が少なくなったので、使い終わったカード <b>${n}枚</b> をまぜ直して山札にもどした。</p><p class="mute" style="font-size:13px">使い終わったカード：分岐・個体数+1・喪失に使ったカードや、絶滅した種の形質のカード</p><button class="pri" id="okrf">つづける</button></div>`;
  $('#modal').classList.add('show');dealSE(3);$('#okrf').onclick=()=>{$('#modal').classList.remove('show');if(after)after();};
@@ -1162,7 +1171,7 @@ function endEra(){
  for(const sp of alive())sp.fx='';
  if(testMode){
   for(const sp of alive())if(sp.nestKids&&sp.pop<6){const g=Math.min(sp.nestKids,6-sp.pop);sp.pop+=g;sp.fx='+'+g;st('nest','born',g);G(`${esc(sp.name)}（営巣）：巣で子が育ち、個体数 +${g}（${sp.pop}）。`);}
-  for(const sp of alive())if(has(sp,'song')&&sp.pop>=2&&sp.pop<6){sp.pop++;sp.fx='+1';st('song','born',1);G(`${esc(sp.name)}（発音）：鳴いて相手を呼び、個体数 +1（${sp.pop}）。`);}
+  {const ch=nOf('song')>=2;for(const sp of alive())if(has(sp,'song')&&sp.pop>=2&&sp.pop<6){const g=Math.min(ch?2:1,6-sp.pop);sp.pop+=g;sp.fx='+'+g;st('song','born',g);G(`${esc(sp.name)}（発音）：${ch?'ほかの種と合唱して':'鳴いて'}相手を呼び、個体数 +${g}（${sp.pop}）。`);}}
   for(const sp of alive())if(!has(sp,'dorm'))for(const [o,m] of [['symA','micA'],['symB','micB']])if(has(sp,o)){S.mic.push(m);S.micGot.push([sp.name,m]);G(`${esc(sp.name)}（${m==='micA'?'赤':'青'}の共生器官）：${m==='micA'?'赤':'青'}の「共生菌」のカードを得た。`);}
  }
  for(const sp of alive()){for(const t of sp.traits)st(t,'pts',1);if(has(sp,'carn'))st('carn','pts',CARNPT);if(has(sp,'para'))st('para','pts',PARAPT);}
@@ -1347,7 +1356,7 @@ function render(){
  else{
   const sel=P?P.i:null,t0=sel!==null?S.hand[sel]:null,act=P?P.act:null,M=S.mode;
   const MT={split:'分岐する',pop:'個体数+1にする',loss:'喪失に使う',keep:'キープする',redraw:'引き直す'};
-  const acts=`<div class="cacts"><span class="mute">カードを1枚使って：</span><button data-mode="split" class="${M==='split'?'on':''}" ${busy||alive().length>=6?'disabled':''}>分岐</button><button data-mode="pop" class="${M==='pop'?'on':''}" ${busy?'disabled':''}>個体数+1</button><button data-mode="loss" class="${M==='loss'?'on':''}" ${busy||!alive().some(sp=>sp.traits.length)?'disabled':''}>喪失</button><span class="sep"></span><button data-mode="keep" class="${M==='keep'?'on':''}" ${busy||S.kept.length>=KEEPMAX?'disabled':''}>キープ（あと${KEEPMAX-S.kept.length}）</button><button data-mode="redraw" class="${M==='redraw'?'on':''}" ${busy||S.redraw?'disabled':''}>引き直し（${S.redraw?'済':'あと1回'}）</button>${testMode&&nOf('lum')?`<button id="lumdraw" ${busy||M||S.lumUsed?'disabled':''}>発光（追加で1枚引く${S.lumUsed?'・済':''}）</button>`:''}</div>`;
+  const acts=`<div class="cacts"><span class="mute">カードを1枚使って：</span><button data-mode="split" class="${M==='split'?'on':''}" ${busy||alive().length>=6?'disabled':''}>分岐</button><button data-mode="pop" class="${M==='pop'?'on':''}" ${busy?'disabled':''}>個体数+1</button><button data-mode="loss" class="${M==='loss'?'on':''}" ${busy||!alive().some(sp=>sp.traits.length)?'disabled':''}>喪失</button><span class="sep"></span><button data-mode="keep" class="${M==='keep'?'on':''}" ${busy||S.kept.length>=KEEPMAX?'disabled':''}>キープ（あと${KEEPMAX-S.kept.length}）</button><button data-mode="redraw" class="${M==='redraw'?'on':''}" ${busy||S.redraw?'disabled':''}>引き直し（${S.redraw?'済':'あと1回'}）</button>${testMode&&nOf('lum')?`<button id="lumdraw" ${busy||M||S.lumUsed?'disabled':''}>発光（2枚引いて1枚選ぶ${S.lumUsed?'・済':''}）</button>`:''}</div>`;
   let bar='';
   if(S.hostFor||S.lossFor)bar=`<div class="actbar"><b>${S.hostFor?'寄生の宿主にする種をえらぶ':'捨てる形質をえらぶ（種の形質の ✕ を押す）'}</b><button id="undoP">やめる（カードを手札に戻す）</button></div>`;
   else if(M==='keep'){const room=KEEPMAX-S.kept.length,k=S.ksel?S.ksel.size:0;bar=`<div class="actbar"><b>キープするカードを選択（${room}枚まで）</b><button class="pri" id="kgo" ${k?'':'disabled'}>${k}枚キープする</button><button data-cancel>やめる</button></div>`;}
@@ -1363,7 +1372,7 @@ function render(){
   if(pi!==null){S.mode=m;pickCard(pi);return;}
   S.mode=m;S.ksel=null;render();});
  const kg=$('#kgo');if(kg)kg.onclick=()=>{se();keepMany();};
- {const ld=$('#lumdraw');if(ld)ld.onclick=()=>{if(S.lumUsed)return;se();const t=drawN(1)[0];const rf=S.refilled||0;S.refilled=0;S.hand.push(t);S.lumUsed=true;S.lumEra=S.era;S.pick=null;S.dealAnim={from:S.hand.length-1};G(`発光：山札から「${esc(TR[t].n)}」を追加で引いた。この時代は発光を喪失できない。`);render();dealSE(1);if(rf)refillPopup(rf);};}
+ {const ld=$('#lumdraw');if(ld)ld.onclick=()=>{if(S.lumUsed)return;se();const two=drawN(2);const rf=S.refilled||0;S.refilled=0;S.lumUsed=true;S.lumEra=S.era;S.pick=null;const go=()=>lumPick(two);if(rf)refillPopup(rf,go);else go();};}
  {const up=$('#undoP');if(up)up.onclick=()=>{se();undoPending();};}
  if(S.mode)document.querySelectorAll('.tc.pick[data-h]').forEach(x=>x.onclick=()=>{se();pickCard(+x.dataset.h);});
  document.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>{se();const i=S.pick.i,a=x.dataset.a;if(a==='split'){split(i);return;}S.pick={i,act:a};if(a==='trait'){const v=alive().filter(sp=>!why('trait',S.hand[i],sp));if(v.length===1){useCard(v[0].id);return;}}render();});
