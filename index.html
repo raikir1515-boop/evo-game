@@ -449,10 +449,10 @@ function deckSrc(){if(testPlay)return [...DECK,...TRIAL_DECK];if(advMode&&S&&S.a
 // 山札が足りなくなったら、カードをまぜ直して補う
 // 発光：2枚引いて1枚を選び、もう1枚は山札の下へ
 function lumPick(two){
- const c=t=>`<button class="lumc" data-lp="${t}" style="--cc:${COL[t]}">${icon(t,64)}<b>${esc(TR[t].n)}</b><small>${esc(TR[t].s)}</small></button>`;
+ const c=t=>`<button class="lumc" data-lp="${t}" data-ct="${t}" style="--cc:${COL[t]}">${icon(t,64)}<b>${esc(TR[t].n)}</b><small>${esc(TR[t].s)}</small></button>`;
  $('#mbox').innerHTML=`<div style="text-align:center"><div style="display:inline-grid;place-items:center;width:80px;height:80px;border-radius:18px;background:${COL.lum}22">${icon('lum',64)}</div><h2 style="margin-top:4px">発光：どちらを手札に加える？</h2><p class="mute">選ばなかったカードは、山札のいちばん下にもどる。</p><div class="lumpick">${two.map(c).join('')}</div></div>`;
- $('#modal').classList.add('show');dealSE(2);
- document.querySelectorAll('[data-lp]').forEach((b,i)=>b.onclick=()=>{const t=two[i],o=two[1-i];S.hand.push(t);if(o)S.deck.push(o);S.dealAnim={from:S.hand.length-1};$('#modal').classList.remove('show');
+ $('#modal').classList.add('show');dealSE(2);document.querySelectorAll('.lumc[data-ct]').forEach(bindCardTip);
+ document.querySelectorAll('[data-lp]').forEach((b,i)=>b.onclick=()=>{hideTip();const t=two[i],o=two[1-i];S.hand.push(t);if(o)S.deck.push(o);S.dealAnim={from:S.hand.length-1};$('#modal').classList.remove('show');
   G(`発光：山札から2枚引き、「${esc(TR[t].n)}」を手札に加えた（「${esc(TR[o].n)}」は山札の下へ）。この時代は発光を喪失できない。`);render();dealSE(1);});
 }
 function refillPopup(n,after){
@@ -636,9 +636,9 @@ function advFirstPopup(next){
 function advDeckPopup(next,label){
  const ts=S.advTypes||[];
  $('#mbox').innerHTML=`<div style="text-align:center"><h2>今回の山札（${ts.length}種類・${deckSrc().length}枚）</h2><p class="mute">上級モードでは、ゲームごとに山札のカードが変わる。</p>
- <div class="advdeck">${ts.map(t=>{const k=t==='sym'?'symA':t;return `<div class="advc" style="--cc:${COL[k]}">${t==='sym'?`<span style="display:inline-flex">${icon('symA',34)}${icon('symB',34)}</span>`:icon(k,40)}<b>${esc(TR[k].n)}${TR[k].trial?'<span class="advb">上級</span>':''}</b><small>${esc(t==='sym'?'時代ごとに同じ色の共生菌カードを得る':TR[k].s)}</small><span class="mute">${cardsOf(t).length}枚</span></div>`;}).join('')}</div>
+ <div class="advdeck">${ts.map(t=>{const k=t==='sym'?'symA':t;return `<div class="advc" data-ct="${k}" style="--cc:${COL[k]}">${t==='sym'?`<span style="display:inline-flex">${icon('symA',34)}${icon('symB',34)}</span>`:icon(k,40)}<b>${esc(TR[k].n)}${TR[k].trial?'<span class="advb">上級</span>':''}</b><small>${esc(t==='sym'?'時代ごとに同じ色の共生菌カードを得る':TR[k].s)}</small><span class="mute">${cardsOf(t).length}枚</span></div>`;}).join('')}</div>
  <p class="mute" style="font-size:12px">「大型化」と「送粉」は、いつもどおり石炭紀・白亜紀にもらえる。</p><button class="pri" id="advgo">${label||'はじめる'}</button></div>`;
- $('#modal').classList.add('show');$('#advgo').onclick=next;
+ $('#modal').classList.add('show');document.querySelectorAll('.advc[data-ct]').forEach(bindCardTip);$('#advgo').onclick=()=>{hideTip();next();};
 }
 // 上級モード：今回の山札では「必ず必要な形質」がそろわない昆虫
 function zkNA(nm){if(!advMode||testPlay||!S||!S.advTypes||S.waitStart)return false; // ゲームを始める前（山札を見せる前）は出さない
@@ -867,13 +867,22 @@ const need=sp=>isPara(sp)?0:Math.max(1,(has(sp,'big')?2:1)*sp.pop-(has(sp,'meta'
 const wetOK=sp=>has(sp,'aqua');
 const mimicBlocked=sp=>has(sp,'mimic')&&alive().some(o=>!has(o,'mimic')&&!isPara(o)&&o.eaten.length<need(o));
 // 相変異：給餌の前に、個体数がいちばん多いか少ないかを決める
+// 相変異の判定：'gre'（いちばん多い）／'sol'（いちばん少ない）／'none'（効果なし）と、その理由
+function phaseJudge(sp){
+ const o=alive().filter(x=>x!==sp);
+ if(!o.length)return ['none','種がこの1種だけ'];
+ if(sp.pop>=6||o.every(x=>sp.pop>x.pop))return ['gre',''];
+ if(sp.pop<=1||o.every(x=>sp.pop<x.pop))return ['sol',''];
+ return ['none','いちばん多くも少なくもない'];
+}
+// 相変異：給餌の前に、個体数がいちばん多いか少ないかを決める
 function phaseCalc(){
  if(!testMode)return;
  for(const sp of alive()){if(!has(sp,'phase')){sp.phSt='';continue;}
-  const o=alive().filter(x=>x!==sp);if(!o.length){sp.phSt='';continue;} // 種が1つだけのときは効果なし
-  const most=sp.pop>=6||o.every(x=>sp.pop>x.pop),few=!most&&(sp.pop<=1||o.every(x=>sp.pop<x.pop));
-  sp.phSt=most?'gre':few?'sol':'';
-  if(most)G(`${esc(sp.name)}（相変異）：いちばん数が多い → 餌のサイコロ +1個。`);else if(few)G(`${esc(sp.name)}（相変異）：いちばん数が少ない → この時代の捕食数 −2。`);
+  const [k,why]=phaseJudge(sp);sp.phSt=k;sp.phWhy=why;
+  if(k==='gre')G(`${esc(sp.name)}（相変異）：いちばん数が多い → 餌のサイコロ +1個。`);
+  else if(k==='sol')G(`${esc(sp.name)}（相変異）：いちばん数が少ない → この時代の捕食数 −2。`);
+  else G(`${esc(sp.name)}（相変異）：${why==='種がこの1種だけ'?'種がこの1種だけなので':why+'ので'}、効果なし。`);
  }
 }
 // 営巣：給餌の前に、ほかの種の個体数を1減らして効果を1つ選ぶ
@@ -1301,7 +1310,8 @@ const dots=(n,eat=0,gone=0,born=0)=>`<span class="dots">${Array.from({length:Mat
   if(sp.def&&['end','mass','massdone','rolling'].includes(p))body+=`<span class="defb">${SHD}${esc(sp.defBy)}防いだ！</span>`;
   if(has(sp,'dorm')&&sp.alive)body+=`<span class="lockb">${LOCK}休眠中：新しい形質を付けられない</span>`;
   if(testMode&&sp.alive){
-   if(sp.phSt)body+=`<span class="gain">${sp.phSt==='gre'?'相変異：餌のサイコロ+1':'相変異：捕食数−2'}</span>`;
+   if(has(sp,'phase')){const [k,why]=sp.phSt?[sp.phSt,sp.phWhy]:phaseJudge(sp),pre=sp.phSt?'':'いまなら';
+    body+=k==='gre'?`<span class="gain">相変異：${pre}餌のサイコロ+1</span>`:k==='sol'?`<span class="gain">相変異：${pre}捕食数−2</span>`:`<span class="mute">相変異：${pre}効果なし（${why}）</span>`;}
    if(has(sp,'bates')){const m=batesModel(sp);body+=m?`<span class="mute">なりすまし：モデル ${esc(m.name)}（${m.pop}）</span>`:'<span class="why">なりすまし：モデルがいない（効果なし）</span>';}
    if(S.pick&&S.hand[S.pick.i]==='bates'&&!why('trait','bates',sp)&&!batesModel(sp))body+='<span class="why">モデル（毒か警告色の種）がいない：付けられるが、今は効果なし</span>';
    if(has(sp,'phero'))body+=`<span class="mute">フェロモン：${sp.pheroUsed?'使用済み':'1回だけ絶滅を防ぐ'}</span>`;
