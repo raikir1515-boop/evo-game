@@ -616,7 +616,8 @@ function advDeckPopup(next){
  $('#modal').classList.add('show');$('#advgo').onclick=next;
 }
 // 上級モード：今回の山札では「必ず必要な形質」がそろわない昆虫
-function zkNA(nm){if(!advMode||testPlay||!S||!S.advTypes)return false;const av=new Set([...S.advTypes,'big','poll']);return (LREQ[nm]||[]).some(x=>!av.has(x));}
+function zkNA(nm){if(!advMode||testPlay||!S||!S.advTypes||S.waitStart)return false; // ゲームを始める前（山札を見せる前）は出さない
+ const av=new Set([...S.advTypes,'big','poll']);return (LREQ[nm]||[]).some(x=>!av.has(x));}
 function zukanView(){
  $('#mbox').innerHTML=`<h2>図鑑</h2>${zukanHTML()}<div class="row" style="margin-top:12px"><button class="pri" id="zkback">もどる</button></div>`;
  $('#modal').classList.add('show');$('#zkback').onclick=backOrClose;
