@@ -126,7 +126,11 @@ table.rank .you{font-size:11px;background:var(--acc);color:#fff;border-radius:6p
 .zkmus{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:light-dark(#eef6ee,#23302a);font-weight:700;font-size:14px}
 .zkrare{display:inline-block;margin-left:6px;padding:0 7px;border-radius:8px;background:linear-gradient(90deg,#3f7fd9,#7a5fd6);color:#fff;font-size:11px;font-weight:700;letter-spacing:0;vertical-align:2px}
 .zkrare.sr{background:linear-gradient(90deg,#d4a017,#e0533d,#b5389e);box-shadow:0 0 6px rgba(224,83,61,.6)}
+.zk .zt span.rq{border-color:#e0533d;border-width:2px;font-weight:700}
 .zk .zt .zonly{align-self:center;font-size:13px}
+.zkstar{color:#d4a017;font-weight:800;margin-right:2px;text-shadow:0 0 4px rgba(212,160,23,.5)}
+.zk.star{border-color:#d4a017;box-shadow:inset 0 0 0 1px #d4a01766}
+.zknew.zks{background:#d4a017}
 .zknew{display:inline-block;margin-left:6px;padding:0 6px;border-radius:8px;background:#e0533d;color:#fff;font-size:11px;font-weight:700;vertical-align:2px}
 .lvu{margin:4px 0 0 10px;font-size:13px;font-weight:700;color:var(--acc)}
 .bornb{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:700;color:#fff;background:#b8457a;border-radius:10px;padding:3px 8px;width:fit-content}
@@ -419,7 +423,7 @@ const LIVING=[
  ['タガメ',['wing','aqua','carn'],'水中で魚やカエルをとらえて体液を吸う、大きなカメムシのなかま。'],
  ['オニヤンマ',['wing','eye','aqua','carn'],'大きな複眼で獲物を見つけるトンボ。幼虫（ヤゴ）は水中で育つ。'],
  ['カブトムシ',['wing','shell','meta','weapon','det','big'],'オスが角で争う大型の甲虫。幼虫は腐葉土を食べて育つ。'],
- ['コクワガタ',['wing','shell','meta','weapon','det','dorm'],'オスが大あごで争う甲虫。幼虫は朽ち木を食べて育つ。成虫は冬を越して何年も生きる。'],
+ ['コクワガタ',['wing','shell','meta','weapon','dorm'],'オスが大あごで争う甲虫。幼虫は朽ち木を食べて育つ。成虫は冬を越して何年も生きる。'],
  ['ナナホシテントウ',['wing','shell','meta','warn','poison','carn','dorm'],'目立つ色でまずさを知らせる甲虫。アブラムシを食べる。成虫で冬を越し、夏の暑い時期も休眠する。'],
  ['アサギマダラ',['wing','meta','warn','poison','poll'],'体に毒をもつチョウ。花の蜜を吸い、長い距離を旅する。'],
  ['ミツバチ',['wing','meta','social','poll','glut','poison'],'集団で暮らし、花粉を運び、蜜をたくわえる。針には毒がある。'],
@@ -433,37 +437,53 @@ const LIVING=[
  ['アブラムシ',['wing','fert'],'春から夏は、メスだけで次々に子を産んで数を増やす。'],
  ['トビムシ',['det'],'翅をもたない小さな六脚類。土の中で落ち葉などを食べる。',1]
 ];
-function livingMatch(tr){
- const sc=LIVING.filter(([n,t,d,only])=>!only||(tr.length===t.length&&t.every(x=>tr.includes(x)))).map(([n,t,d])=>{const ov=tr.filter(x=>t.includes(x));const uni=new Set([...tr,...t]).size;return {n,t,d,ov,j:uni?ov.length/uni:0};}).filter(x=>x.ov.length>0);
+// 図鑑の昆虫ごとの必須形質（すべてもつ種にだけ、その昆虫が選ばれる）
+const LREQ={'ゲンゴロウ':['shell','aqua','carn'],'タガメ':['aqua','carn'],'オニヤンマ':['wing','eye'],'カブトムシ':['shell','weapon'],'コクワガタ':['shell','weapon'],
+ 'ナナホシテントウ':['shell','warn'],'アサギマダラ':['meta','poll'],'ミツバチ':['social','poll'],'スズメバチ':['carn','poison','warn'],'ヤマトシロアリ':['det'],
+ 'ナナフシ':['mimic'],'コノハチョウ':['meta','mimic'],'ヒメバチ':['meta','para'],'オオカマキリ':['carn'],'イラガ':['meta','poison'],'アブラムシ':['fert'],'トビムシ':['det']};
+const lvR=sp=>sp.lvr??(sp.lvr=Math.random());
+function livingMatch(tr,r){
+ const sc=LIVING.filter(([n,t,d,only])=>(LREQ[n]||[]).every(x=>tr.includes(x))&&(!only||(tr.length===t.length&&t.every(x=>tr.includes(x))))).map(([n,t,d])=>{const ov=tr.filter(x=>t.includes(x));const uni=new Set([...tr,...t]).size;return {n,t,d,ov,j:uni?ov.length/uni:0};}).filter(x=>x.ov.length>0);
  if(!sc.length)return {list:[],unique:tr.length>0};
  const best=Math.max(...sc.map(x=>x.ov.length));
- const ties=sc.filter(x=>x.ov.length===best).sort((a,b)=>b.j-a.j);const list=ties.slice(0,1);
+ const ties=sc.filter(x=>x.ov.length===best).sort((a,b)=>b.j-a.j);
+ // カブトムシとコクワガタが同点のとき（鞘翅・武器形質だけなど）は半々で決める（rは種ごとに固定した乱数）
+ {const k=ties.findIndex(x=>x.n==='カブトムシ'),q=ties.findIndex(x=>x.n==='コクワガタ');
+  if(k>=0&&q>=0){const w=(r??Math.random())<.5?k:q,o=w===k?q:k;const x=ties[w];ties.splice(Math.max(k,q),1);ties.splice(Math.min(k,q),1);ties.unshift(x);}}const list=ties.slice(0,1);
  if(ties.length>1){const f=ties[0].ov;const diff=ties.slice(1).find(x=>x.ov.some(t=>!f.includes(t)));if(diff)list.push(diff);}
  const unique=tr.length>=2&&(best*2<tr.length||best<=1);
  return {list,unique};
 }
-// 出現率（自動プレイでクリアした回のうち、その昆虫が1度でも出た割合）が10%以下はレア、5%以下は超レア
-const RARE={'ゲンゴロウ':1,'ヒメバチ':1,'イラガ':1,'ナナフシ':2,'トビムシ':2};
+// レア・超レアの昆虫（作者が指定）
+const RARE={'コノハチョウ':1,'ヒメバチ':1,'イラガ':1,'ゲンゴロウ':1,'カブトムシ':1,'コクワガタ':1,'ナナフシ':2,'トビムシ':2};
 const rareTag=n=>RARE[n]===2?'<span class="zkrare sr">超レア！</span>':RARE[n]?'<span class="zkrare">レア！</span>':'';
 const ZKEY='dokidoki-evo-zukan-v1';
 // 図鑑は端末ごとに1つ（なまえ・練習モードに関係なく記録）。以前の、なまえごとの記録はまとめて引きつぐ
 function zkAll(){try{return JSON.parse(localStorage.getItem(ZKEY)||'{}')||{}}catch(e){return {}}}
 function zkGet(){const m={};for(const v of Object.values(zkAll()))if(v&&typeof v==='object')for(const [k,t] of Object.entries(v))if(!m[k]||t<m[k])m[k]=t;return m;}
-function zkAdd(names){const m=zkGet(),nw=[];
- for(const n of names)if(!m[n]){m[n]=Date.now();nw.push(n);}try{localStorage.setItem(ZKEY,JSON.stringify({'この端末':m}))}catch(e){}return nw;}
+// ★の記録：必須形質のある今のルールで見つけた昆虫（それより前の記録には付けない）
+const ZKEY2='dokidoki-evo-zukan-star-v1';
+function zkStar(){try{const v=JSON.parse(localStorage.getItem(ZKEY2)||'{}');return v&&typeof v==='object'?v:{}}catch(e){return {}}}
+function zkAdd(names){const m=zkGet(),sm=zkStar(),nw=[];S.zkStarNew=[];
+ for(const n of names){if(!m[n]){m[n]=Date.now();nw.push(n);}if(!sm[n]){sm[n]=Date.now();S.zkStarNew.push(n);}}
+ try{localStorage.setItem(ZKEY,JSON.stringify({'この端末':m}));localStorage.setItem(ZKEY2,JSON.stringify(sm));}catch(e){}return nw;}
 function zukanHTML(){
- const got=zkGet(),n=LIVING.filter(([x])=>got[x]).length;
+ const got=zkGet(),n=LIVING.filter(([x])=>got[x]).length,sm=zkStar(),ns=LIVING.filter(([x])=>sm[x]).length;
  const chip=t=>`<span>${icon(t,16)}${esc(TR[t].n)}</span>`;
  const cards=LIVING.map(([nm,t,d,only])=>got[nm]
-  ?`<div class="zk"><div class="zn">${esc(nm)}${rareTag(nm)}${S.zkNew&&S.zkNew.includes(nm)?'<span class="zknew">NEW</span>':''}</div><div class="zt">${t.map(chip).join('')}</div><div class="zd">${esc(d)}</div></div>`
-  :`<div class="zk lock"><div class="zn">？？？${rareTag(nm)}</div><div class="zh">ヒント：この昆虫がもつ形質</div><div class="zt">${t.map(chip).join('')}${only?'<b class="zonly">のみ</b>':''}</div></div>`).join('');
- return `<div class="zkhead"><b>現生昆虫図鑑　${n} / ${LIVING.length}</b><span class="mute" style="font-size:12px">この端末の記録</span></div>
- <p class="mute" style="font-size:12px;margin:4px 0 0">最後まで生き残った種と似ている昆虫が、図鑑に登録される。ヒントの形質を多くそろえた種が生き残るほど、見つかりやすい（1つの種がもてる形質は${MAXT}つまでなので、全部そろわなくてもよい）。</p><div class="zkgrid">${cards}</div>
+  ?`<div class="zk${sm[nm]?' star':''}"><div class="zn">${sm[nm]?'<span class="zkstar">★</span>':''}${esc(nm)}${rareTag(nm)}${S.zkNew&&S.zkNew.includes(nm)?'<span class="zknew">NEW</span>':''}</div><div class="zt">${t.map(chip).join('')}</div><div class="zd">${esc(d)}</div></div>`
+  :`<div class="zk lock"><div class="zn">？？？${rareTag(nm)}</div><div class="zh">ヒント（赤枠は必ず必要な形質）</div><div class="zt">${[...(LREQ[nm]||[]),...t.filter(x=>!(LREQ[nm]||[]).includes(x))].map(x=>(LREQ[nm]||[]).includes(x)?chip(x).replace('<span>','<span class="rq">'):chip(x)).join('')}${only?'<b class="zonly">のみ</b>':''}</div></div>`).join('');
+ return `<div class="zkhead"><b>現生昆虫図鑑　${n} / ${LIVING.length}${ns?`　<span class="zkstar">★</span>${ns}`:''}</b><span class="mute" style="font-size:12px">この端末の記録</span></div>
+ <p class="mute" style="font-size:12px;margin:4px 0 0">最後まで生き残った種と似ている昆虫が、図鑑に登録される。「必ず必要な形質」をすべてもつ種が生き残ると、見つかることがある。ほかの形質も多くそろえるほど、見つかりやすい。</p><div class="zkgrid">${cards}</div>
  <p class="zkmus">ゲームで見つけた昆虫や形質を、博物館の展示でも実際にさがしてみよう！</p>`;
 }
 function compSE(){if(!soundOn)return;try{[[523,0],[659,.13],[784,.26],[1047,.39]].forEach(([f,d])=>tone(f,f,d,.35,'triangle',.22));[523,659,784,1047].forEach(f=>tone(f,f,.6,1.3,'triangle',.14));tone(2093,2093,.6,.8,'sine',.06);}catch(e){}}
-function zkCompPopup(next){
- $('#mbox').innerHTML=`<div class="zkcomp"><div class="mute">現生昆虫図鑑</div><div class="zc">図鑑コンプリート！</div><p>紹介リストの${LIVING.length}種の昆虫を、すべて見つけた！</p><p class="mute" style="font-size:13px">ちがう系統でも、似た環境では似た形質が何度も進化してきた（収れん進化）。</p><div class="row" style="justify-content:center;margin-top:12px"><button class="pri" id="okzc">結果を見る</button></div></div>`;
+function zkCompPopup(next,star){
+ $('#mbox').innerHTML=`<div class="zkcomp"><div class="mute">現生昆虫図鑑</div><div class="zc">${star?'<span class="zkstar">★</span>':''}図鑑コンプリート！</div><p>${star?`${LIVING.length}種の昆虫をすべて見つけた！`:`紹介リストの${LIVING.length}種の昆虫を、すべて見つけた！`}</p><p class="mute" style="font-size:13px">ちがう系統でも、似た環境では似た形質が何度も進化してきた（収れん進化）。</p><div class="row" style="justify-content:center;margin-top:12px"><button class="pri" id="okzc">結果を見る</button></div></div>`;
+ $('#modal').classList.add('show');compSE();$('#okzc').onclick=next;
+}
+function zkMilePopup(m,next,n=m){
+ $('#mbox').innerHTML=`<div class="zkcomp"><div class="mute">現生昆虫図鑑</div><div class="zc"><span class="zkstar">★</span>${m}種 達成！</div><p>★の付いた昆虫が${n}種になった！ のこり${LIVING.length-n}種。</p><div class="row" style="justify-content:center;margin-top:12px"><button class="pri" id="okzc">結果を見る</button></div></div>`;
  $('#modal').classList.add('show');compSE();$('#okzc').onclick=next;
 }
 function zukanView(){
@@ -472,9 +492,9 @@ function zukanView(){
 }
 function livingSection(){
  const a=alive();if(!a.length)return '';
- const rows=a.map(sp=>{const m=livingMatch(sp.traits);
+ const rows=a.map(sp=>{const m=livingMatch(sp.traits,lvR(sp));
   const tl=sp.traits.length?sp.traits.map(t=>esc(TR[t].n)).join('・'):'形質なし';
-  const ms=m.list.length?m.list.map(x=>`<div class="lvm"><b>${esc(x.n)}</b>${S.zkNew&&S.zkNew.includes(x.n)?rareTag(x.n)+'<span class="zknew">NEW 図鑑に登録</span>':''}　<span class="mute">共通点：${x.ov.map(t=>esc(TR[t].n)).join('・')}</span><div class="lvd">${esc(x.d)}</div></div>`).join(''):'<div class="lvm mute">紹介リストの中に、共通点のある昆虫がいませんでした。</div>';
+  const ms=m.list.length?m.list.map(x=>`<div class="lvm"><b>${esc(x.n)}</b>${S.zkNew&&S.zkNew.includes(x.n)?rareTag(x.n)+'<span class="zknew">NEW 図鑑に登録</span>':''}　<span class="mute">共通点：${x.ov.map(t=>esc(TR[t].n)).join('・')}</span><div class="lvd">${esc(x.d)}</div></div>`).join(''):'<div class="lvm mute">あなたの種は、紹介リストのどの昆虫にも当てはまらない、ユニークな種でした！</div>';
   return `<div class="lvrow"><div class="lvsp">${esc(sp.name)}<span class="mute">（${tl}）</span></div>${ms}</div>`;}).join('');
  return `<details class="lvbox" open><summary>あなたの種に似ている現生昆虫</summary>${rows}<p class="mute" style="font-size:12px;margin:6px 0 0">ゲームの種の子孫という意味ではありません。似た形質は、別々の系統で何度も進化してきました（収れん進化）。</p><details style="margin-top:6px"><summary>図鑑を見る</summary>${zukanHTML()}</details></details>`;
 }
@@ -1105,8 +1125,12 @@ function render(){
 }
 function end(){
  const a=alive(),f=finalBon(),c=cum(),tot=finalScore();
- if(!S.zkDone){S.zkDone=true;S.zkNew=zkAdd([...new Set(a.flatMap(sp=>livingMatch(sp.traits).list.map(x=>x.n)))]);
-  const got=zkGet();if(S.zkNew.length&&LIVING.every(([n])=>got[n])){zkCompPopup(end);return;}}
+ if(!S.zkDone){S.zkDone=true;S.zkNew=zkAdd([...new Set(a.flatMap(sp=>livingMatch(sp.traits,lvR(sp)).list.map(x=>x.n)))]);
+  const got=zkGet(),sm=zkStar(),ns=LIVING.filter(([n])=>sm[n]).length,prev=ns-S.zkStarNew.length,q=[];
+  if(S.zkStarNew.length&&ns===LIVING.length)q.push(nx=>zkCompPopup(nx,true));
+  else{const m=[15,10,5].find(m=>prev<m&&ns>=m);if(m)q.push(nx=>zkMilePopup(m,nx,ns));}
+  if(S.zkNew.length&&LIVING.every(([n])=>got[n]))q.push(nx=>zkCompPopup(nx));
+  if(q.length){const run=i=>i<q.length?q[i](()=>run(i+1)):end();run(0);return;}}
  const rows=S.hist.map(h=>`<tr><td>${esc(h.era)}<br><span class="mute">個体数 ${h.pop}・形質 ${h.tr}・種 ${h.sp||0}${h.carn?`・肉食 ${h.carn}`:''}${h.para?`・寄生 ${h.para}`:''}</span></td><td class="n">+${h.sub}</td></tr>`).join('');
  $('#mbox').innerHTML=`<div class="mute">結果</div><h2>${a.length?`${a.length}種が現在まで生き抜いた`:'あなたの系統は途絶えた'}</h2>
  <p class="big">${a.length?`${tot}<span style="font-size:22px"> 点　ゲームクリア！</span>`:`0<span style="font-size:20px"> 点（累計 ${c}点）すべて絶滅…</span>`}</p>
@@ -1140,10 +1164,11 @@ function cardList(){
 function rules(){
  $('#mbox').innerHTML=`<h2>ドキドキ進化ゲーム</h2><p class="mute" style="margin:-4px 0 8px">製作者：らいき</p>
  <ol>
- <li><b>手札</b>：3枚のカードを使う（形質にする・分岐（新たな種を増やす）・個体数+1・喪失・キープ）</li>
+ <li><b>手札の選択</b>：基本、3枚のカードが配られる。すべてのカードを使う（形質にする・分岐（新たな種を増やす）・個体数＋1・喪失・キープ）。各時代1枚のみ、引き直しができる</li>
  <li><b>餌の量</b>：サイコロで決めて、種に配る</li>
  <li><b>捕食者</b>：食べられる数を種に割り当てる（大量絶滅の時代は生存判定）</li>
  </ol>
+ <p class="mute" style="margin-top:-4px">細かいルールはゲーム画面の「①手札」などをタップ</p>
  <p><b>得点</b>：時代の終わりごとに「個体数＋形質の数＋種の数＋ボーナス」を足していく。すべての種が絶滅すると0点。</p>
  ${S.waitStart&&player===null?`<p class="lecnote">※このゲームは講義用の課題です。</p><div class="namebox"><label for="pname"><b>なまえ</b>（10文字まで・ランキングに表示。入力するとはじめられます）</label><input id="pname" maxlength="10" placeholder="なまえを入れてね" autocomplete="off"></div>`:''}
  <div class="row"><button class="pri" id="start">はじめる</button>${S.waitStart&&player===null?'<button id="prac">練習モード（なまえ不要・記録なし）</button>':''}<button id="cl2">カードリスト</button><button id="rk2">ランキング</button><button id="zk2">図鑑</button></div>`;
