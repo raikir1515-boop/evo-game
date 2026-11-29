@@ -430,7 +430,16 @@ function advPick(){
 }
 function deckSrc(){if(testPlay)return [...DECK,...TRIAL_DECK];if(advMode&&S&&S.advTypes)return S.advTypes.flatMap(cardsOf);return [...DECK];}
 // 山札が足りなくなったら、カードをまぜ直して補う
-function drawN(n){if(S.deck.length<n){S.deck.push(...shuffle(deckSrc()));G('山札が少なくなったので、カードをまぜ直して山札に加えた。');}return S.deck.splice(0,n);}
+function drawN(n){
+ if(S.deck.length<n){
+  // 使い終わったカード（山札・手札・キープ・生きている種の形質のどれにもないカード）だけを、まぜ直して山札にもどす
+  const cnt={};for(const t of deckSrc())cnt[t]=(cnt[t]||0)+1;
+  for(const t of [...S.deck,...S.hand,...S.kept,...alive().flatMap(sp=>sp.traits)])if(cnt[t])cnt[t]--;
+  const back=Object.entries(cnt).flatMap(([t,k])=>Array(k).fill(t));
+  if(back.length){S.deck.push(...shuffle(back));G('山札が少なくなったので、使い終わったカードをまぜ直して山札にもどした。');}
+ }
+ return S.deck.splice(0,n);
+}
 // テストプレイ：なまえに合言葉を入れてはじめると入る。記録（ランキング・カード使用率・図鑑）は残さず、試作カードが山札に入る
 const TESTPASS='らいき開発';
 // 試作カード：TR に効果を書いてから、ここに山札に入れる枚数分のキーを並べる（例：['mimc2','mimc2']）
@@ -632,7 +641,7 @@ function rankPanel(el,list0,myId,note,mode){
  const ctab=(cs,clear)=>cs.plays?`<p class="mute" style="margin:4px 0">${clear?`クリアした${cs.plays}回のプレイから集計（使用率・その回の平均点・活躍した回数）`:`${cs.plays}回のプレイから集計（使用率・そのカードを使った回のクリア率・活躍した回数）`}${cs.adv?'<br>上級モードの使用率は、そのカードが山札に入った回のうち、使われた回の割合。':''}</p><div class="rkscroll"><table class="rank crank">${cs.rows.map(([c,o],i)=>`<tr><td class="rk">${i+1}</td><td class="rn"><span class="cname">${icon(c,26)}${esc(TR[c].n)}</span></td><td class="rs"><b>${Math.round(o.n/o.den*100)}%</b>（${o.n}${cs.adv?`/${o.den}`:''}回）<div class="rmvp">${clear?`平均 ${Math.round(o.sum/o.n)}点`:`クリア率 ${Math.round(o.clear/o.n*100)}%`}・活躍 ${o.mvp}回</div></td></tr>`).join('')}</table></div>`:`<p class="mute">${clear?'まだクリアした記録がありません。':'まだ集計できる記録がありません。'}</p>`;
  const sp=list0.filter(x=>x.born!=null),tb=sp.reduce((a,x)=>a+x.born,0),te=sp.reduce((a,x)=>a+(x.ext||0),0);
  const tot=sp.length?`<div class="sptot">みんなのプレイで、これまでに<span>誕生した種 <b>${tb.toLocaleString()}</b></span><span class="ex">絶滅した種 <b>${te.toLocaleString()}</b></span><small class="mute">（${sp.length}回分の合計）</small></div>`:'';
- el.innerHTML=`${tot}<div class="rmode"><button data-rm="norm" class="${mode==='norm'?'on':''}">ふつうのモード</button><button data-rm="adv" class="${mode==='adv'?'on':''}">上級モード</button></div><div class="rtabs"><button class="on" data-rtab="s">得点ランキング（${rk.length}件）</button><button data-rtab="a">カード使用率（全体）</button><button data-rtab="c">カード使用率（クリア時）</button></div>${note?`<p class="mute" style="margin:4px 0">${note}</p>`:''}<div class="rtab" data-p="s">${sc}</div><div class="rtab" data-p="a" hidden>${ctab(cardStats(list,false,mode==='adv'),false)}</div><div class="rtab" data-p="c" hidden>${ctab(cardStats(list,true,mode==='adv'),true)}</div>`;
+ el.innerHTML=`${tot}${advMode&&!testPlay?`<div class="rmode"><button data-rm="norm" class="${mode==='norm'?'on':''}">ふつうのモード</button><button data-rm="adv" class="${mode==='adv'?'on':''}">上級モード</button></div>`:''}<div class="rtabs"><button class="on" data-rtab="s">得点ランキング（${rk.length}件）</button><button data-rtab="a">カード使用率（全体）</button><button data-rtab="c">カード使用率（クリア時）</button></div>${note?`<p class="mute" style="margin:4px 0">${note}</p>`:''}<div class="rtab" data-p="s">${sc}</div><div class="rtab" data-p="a" hidden>${ctab(cardStats(list,false,mode==='adv'),false)}</div><div class="rtab" data-p="c" hidden>${ctab(cardStats(list,true,mode==='adv'),true)}</div>`;
  el.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>rankPanel(el,list0,myId,note,b.dataset.rm));
  el.querySelectorAll('[data-rtab]').forEach(b=>b.onclick=()=>{el.querySelectorAll('[data-rtab]').forEach(x=>x.classList.toggle('on',x===b));el.querySelectorAll('.rtab').forEach(p=>p.hidden=p.dataset.p!==b.dataset.rtab);});
  const me=el.querySelector('tr.me');if(me)setTimeout(()=>me.scrollIntoView({block:'nearest'}),50);
@@ -1393,10 +1402,10 @@ function rules(noFocus){
  const pn=$('#pname');if(pn){pn.value=draftName;const upd=()=>{draftName=pn.value;$('#start').disabled=!pn.value.trim();};upd();pn.oninput=upd;if(!noFocus&&!matchMedia('(pointer:coarse)').matches)pn.focus();pn.onkeydown=ev=>{if(ev.key==='Enter'&&pn.value.trim())$('#start').click();};}
  const go0=()=>{$('#modal').classList.remove('show');playBgm();render();if(S.waitStart){S.waitStart=false;const f=S.onStart;S.onStart=null;if(f)f();}};
  const go=()=>{if(advMode&&!testPlay&&S.advTypes)advDeckPopup(go0);else go0();};
- {const tt=$('#ttl');if(tt&&S.waitStart)tt.onclick=()=>{advMode=!advMode;testMode=advMode;applyTestRules(advMode);S.advTypes=advMode?advPick():null;S.deck=shuffle(deckSrc());se('bonus.mp3',.7);if(pn)draftName=pn.value;
+ {const tt=$('#ttl');if(tt&&S.waitStart)tt.onclick=()=>{advMode=!advMode;testMode=advMode;applyTestRules(advMode);newGame();se('bonus.mp3',.7);if(pn)draftName=pn.value;
   let first=false;if(advMode){try{first=!localStorage.getItem('dokidoki-evo-adv-seen');localStorage.setItem('dokidoki-evo-adv-seen','1');}catch(e){}}
   if(first)advFirstPopup(()=>rules(true));else rules(true);};}
- $('#start').onclick=()=>{testPlay=false;testMode=advMode;if(pn){const v=pn.value.trim();if(!v){pn.focus();return;}if(v===TESTPASS){testPlay=true;testMode=true;advMode=false;S.advTypes=null;practice=true;player=null;applyTestRules(true);S.deck=shuffle(deckSrc());go();return;}player=[...v].slice(0,10).join('');}practice=false;go();};
+ $('#start').onclick=()=>{testPlay=false;testMode=advMode;if(pn){const v=pn.value.trim();if(!v){pn.focus();return;}if(v===TESTPASS){testPlay=true;testMode=true;advMode=false;practice=true;player=null;applyTestRules(true);newGame();go();return;}player=[...v].slice(0,10).join('');}practice=false;go();};
  {const pr=$('#prac');if(pr)pr.onclick=()=>{testPlay=false;testMode=advMode;practice=true;go();};}$('#cl2').onclick=cardList;$('#rk2').onclick=rankView;$('#zk2').onclick=zukanView;
 }
 $('#step').onclick=step;
