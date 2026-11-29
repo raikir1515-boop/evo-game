@@ -376,7 +376,7 @@ const TR={
  phase:{n:'相変異',s:'最多ならサイコロ+1・最少なら捕食数−2',k:0,trial:1,extra:'2枚',g:'',req:null,e:'給餌の前に、この種の個体数がほかのどの種よりも多い（または6の）とき、餌のサイコロが1個増える。ほかのどの種よりも少ない（または1の）とき、この時代の捕食数が2減る。どちらでもないときと、種がこの1種だけのときは、効果がない。「多産」「発音」「寄生」をもつ種には付けられない。',learn:'トノサマバッタなどは、混み合うと体の色や行動が変わる（相変異）。同じ遺伝子をもっていても、環境によって姿や性質が変わることがある。'},
  song:{n:'発音',s:'捕食数+1・個体数+1（2種以上で+2）',k:0,trial:1,extra:'3枚',cnt:3,g:'',req:null,e:'この種がいると、捕食数が1増える（何種いても1）。時代の終わりに、この種の個体数が2以上なら、個体数が1増える。発音の種が2種以上いると合唱し、それぞれ2増える（上限は6）。「寄生」「相変異」をもつ種には付けられない。',learn:'コオロギなどのオスは、鳴いて異性を呼ぶ。その音は、捕食者にも聞かれてしまう。'},
  nest:{n:'営巣',s:'自分を1減らして巣の効果を選択（個体数1では使えない）',k:0,trial:1,extra:'2枚',g:'',req:null,e:'給餌の前に、この種の個体数を1減らすと、次の中から1つを選べる：サイコロの餌+3／この時代、この種への捕食を3回防ぐ／時代の終わりに、この種の個体数+2（上限は6）。個体数が1のときは使えない。「寄生」をもつ種には付けられない。',learn:'巣をつくると、餌をたくわえたり、子を敵から守ったりしやすくなる。'},
- bates:{n:'なりすまし',s:'モデルより少なければ捕食を2回防ぐ',k:0,trial:1,extra:'2枚',g:'',req:null,e:'「毒」か「警告色」をもつほかの種のうち、個体数がいちばん多い種を「モデル」とする。この種の個体数がモデルより少ないとき、捕食者フェイズで、この種への捕食を2回防ぐ。「発光」をもつ種では効果がない。「毒」「警告色」「擬態」をもつ種には付けられない。',learn:'毒のあるハチなどに似た姿の昆虫は、毒がなくても襲われにくい（ベイツ型擬態）。まねる側が多くなりすぎると、だましが効きにくくなると考えられている。'},
+ bates:{n:'なりすまし',s:'モデルより少なければ捕食を2回防ぐ',k:0,trial:1,extra:'2枚',g:'',req:null,e:'「毒」か「警告色」をもつほかの種のうち、個体数がいちばん多い種が「モデル」になる（同数ならランダム）。モデルは時代のはじめと、この形質を付けたときに決まり、その時代のあいだは変わらない。この種の個体数がモデルより少ないとき、捕食を2回防ぐ。「発光」をもつ種では効果がない。「毒」「警告色」「擬態」をもつ種には付けられない。',learn:'毒のあるハチなどに似た姿の昆虫は、毒がなくても襲われにくい（ベイツ型擬態）。まねる側が多くなりすぎると、だましが効きにくくなると考えられている。'},
  phero:{n:'フェロモン',s:'1回だけ絶滅を防ぎ+5点',k:0,trial:1,extra:'2枚',g:'',req:null,e:'餌不足・捕食・寄生でこの種の個体数が0になるとき、1回だけ個体数1で生き残り、5点もらえる（大量絶滅には効かない）。',learn:'においで遠くの異性を見つけられると、子を残せる可能性が高まる。'},
  symA:{n:'共生器官',s:'時代ごとに赤の共生菌カードを得る',k:0,trial:1,extra:'1枚',g:'',req:null,e:'赤の共生器官。この形質をもったまま時代を終えるたび、赤の「共生菌」のカードを1枚得る（休眠をもつ種は得られない）。クリアしたとき、赤の共生器官をもつ種が生き残っていれば、手札の赤の共生菌1枚につき2点。この種が絶滅したり、「喪失」で共生器官を捨てたりすると、手札の赤の共生菌もすべてなくなる。',learn:'多くの昆虫は、共生微生物をすまわせる器官をもち、微生物から栄養などを得ている。'},
  symB:{n:'共生器官',s:'時代ごとに青の共生菌カードを得る',k:0,trial:1,extra:'1枚',g:'',req:null,e:'青の共生器官。この形質をもったまま時代を終えるたび、青の「共生菌」のカードを1枚得る（休眠をもつ種は得られない）。クリアしたとき、青の共生器官をもつ種が生き残っていれば、手札の青の共生菌1枚につき2点。この種が絶滅したり、「喪失」で共生器官を捨てたりすると、手札の青の共生菌もすべてなくなる。',learn:'多くの昆虫は、共生微生物をすまわせる器官をもち、微生物から栄養などを得ている。'},
@@ -707,7 +707,7 @@ function newGame(auto){massBgmOff(false);
 }
 function startEra(){
  const e=ERAS[S.era];
- const nc=drawN(DRAW);S.lumEra=-1;S.lumUsed=false;S.hand=[...S.kept,...(S.mic||[])];S.mic=[];S.kept=[];S.dealing=true;S.dealAnim=null;S.nestFood=0;S.eraEx=0;S.nestDone=false;
+ const nc=drawN(DRAW);S.lumEra=-1;S.lumUsed=false;S.hand=[...S.kept,...(S.mic||[])];S.mic=[];S.kept=[];S.dealing=true;S.dealAnim=null;S.nestFood=0;S.eraEx=0;S.nestDone=false;fixModels();
  S.phase='cards';S.mode=null;S.ksel=null;S.undo=null;S.pick=null;S.hostFor=null;S.lossFor=null;S.rd=null;S.redraw=false;S.rolls=null;S.srolls=[];S.detUsed=0;S.poll=null;S.pd=[];S.count=0;S.carryUsed=0;S.food=0;S.wet=0;S.pfood=0;
  S.lastPred=S.predNow;S.predNow=0;
  for(const sp of S.sp){sp.fx='';sp.res='';sp.hit=-1;sp.pa=0;sp.def=0;sp.defBy='';sp.lost=0;sp.born=0;sp.bornBy=[];sp.nestLost=0;sp.parLost=0;sp.nestSh=0;sp.nestKids=0;sp.phSt='';}
@@ -799,7 +799,7 @@ function useCard(id){
  if(!sp||why(act,t,sp))return;
  S.hand.splice(i,1);S.pick=null;
  if(act==='trait'){
-  sp.traits.push(t);if(S.used)S.used.add(t);if(t==='wing')sp.wingEra=S.era;G(`カード「${esc(TR[t].n)}」を使い、${esc(sp.name)}に形質「${esc(TR[t].n)}」を付けた。`);learnTrait(t);
+  sp.traits.push(t);if(S.used)S.used.add(t);if(t==='wing')sp.wingEra=S.era;if(t==='bates')fixModel(sp);G(`カード「${esc(TR[t].n)}」を使い、${esc(sp.name)}に形質「${esc(TR[t].n)}」を付けた。`);learnTrait(t);
   if(t==='para'){S.hostFor=sp.id;S.undo={i,t,sp:sp.id};}
  }else if(act==='pop'){sp.pop++;G(`カード「${esc(TR[t].n)}」を1枚使い、${esc(sp.name)}の個体数 +1（${sp.pop}）。`);}
  else if(act==='loss'){S.lossFor=sp.id;S.undo={i,t,sp:sp.id};G(`カード「${esc(TR[t].n)}」を1枚使い、${esc(sp.name)}の形質を1つ捨てる。`);}
@@ -925,7 +925,11 @@ function pheroPop(list,after){
  $('#modal').classList.add('show');se('bonus.mp3',.8);$('#okph').onclick=()=>{$('#modal').classList.remove('show');if(after)after();};
 }
 // なりすまし：モデル（毒か警告色のほかの種で、個体数がいちばん多い種）より少なければ2回防ぐ
-function batesModel(sp){return alive().filter(o=>o!==sp&&(has(o,'poison')||has(o,'warn'))).sort((a,b)=>b.pop-a.pop)[0]||null;}
+const isModelCand=o=>o.alive&&(has(o,'poison')||has(o,'warn'));
+function fixModel(sp){sp.bModel=null;const c=alive().filter(o=>o!==sp&&isModelCand(o));if(!c.length)return;const mx=Math.max(...c.map(o=>o.pop)),t=c.filter(o=>o.pop===mx);if(t.length===1){sp.bModel=t[0].id;return;}
+ S.bTie=S.bTie||{};const k=sp.id+':'+t.map(o=>o.id).join(',');if(!t.some(o=>o.id===S.bTie[k]))S.bTie[k]=t[Math.floor(Math.random()*t.length)].id;sp.bModel=S.bTie[k];}
+function fixModels(){for(const sp of alive())if(has(sp,'bates'))fixModel(sp);}
+function batesModel(sp){const m=sp.bModel!=null?byId(sp.bModel):null;return m&&m!==sp&&isModelCand(m)?m:null;}
 function batesBlk(sp){if(!testMode||!has(sp,'bates'))return 0;const m=batesModel(sp);return m&&sp.pop<m.pop?2:0;}
 function startPoll(){
  S.phase='rolling';S.rollKind='poll';render();
@@ -1320,10 +1324,11 @@ const dots=(n,eat=0,gone=0,born=0)=>`<span class="dots">${Array.from({length:Mat
   if(testMode&&sp.alive){
    if(has(sp,'phase')){const [k,why]=sp.phSt?[sp.phSt,sp.phWhy]:phaseJudge(sp),pre=sp.phSt?'':'いまなら';
     body+=k==='gre'?`<span class="gain">相変異：${pre}餌のサイコロ+1</span>`:k==='sol'?`<span class="gain">相変異：${pre}捕食数−2</span>`:`<span class="mute">相変異：${pre}効果なし（${why}）</span>`;}
+   {const mm=alive().filter(o=>has(o,'bates')&&batesModel(o)===sp);if(mm.length)body+=`<span class="mute" style="display:inline-flex;align-items:center;gap:4px">${icon('bates',18)}モデル（${mm.map(o=>esc(o.name)).join('・')}のなりすまし）</span>`;}
    if(has(sp,'bates')&&has(sp,'lum'))body+='<span class="why">なりすまし：発光のため効果なし</span>';
-   else if(has(sp,'bates')){const m=batesModel(sp);body+=m?`<span class="mute">なりすまし：モデル ${esc(m.name)}（${m.pop}）</span>`:'<span class="why">なりすまし：モデルがいない（効果なし）</span>';}
+   else if(has(sp,'bates')){const m=batesModel(sp);body+=m?`<span class="mute">なりすまし：モデル ${esc(m.name)}（${m.pop}）</span>`:(alive().some(o=>o!==sp&&isModelCand(o))?'<span class="why">なりすまし：モデルがいない（効果なし・モデルは次の時代のはじめに決まる）</span>':'<span class="why">なりすまし：モデルがいない（効果なし）</span>');}
    if(S.pick&&S.hand[S.pick.i]==='bates'&&!why('trait','bates',sp)&&has(sp,'lum'))body+='<span class="why">発光のため、付けても効果がない</span>';
-   else if(S.pick&&S.hand[S.pick.i]==='bates'&&!why('trait','bates',sp)&&!batesModel(sp))body+='<span class="why">モデル（毒か警告色の種）がいない：付けられるが、今は効果なし</span>';
+   else if(S.pick&&S.hand[S.pick.i]==='bates'&&!why('trait','bates',sp)&&!alive().some(o=>o!==sp&&isModelCand(o)))body+='<span class="why">モデル（毒か警告色の種）がいない：付けられるが、今は効果なし</span>';
    if(has(sp,'phero'))body+=`<span class="mute">フェロモン：${sp.pheroUsed?'使用済み':'1回だけ絶滅を防ぐ'}</span>`;
    if(has(sp,'nest')&&sp.pop<2&&!sp.nestLost&&!S.nestDone)body+='<span class="why">営巣：個体数が1なので使えない</span>';
    if(sp.nestKids)body+='<span class="gain">営巣：時代の終わりに個体数+2</span>';
