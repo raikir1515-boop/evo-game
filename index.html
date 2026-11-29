@@ -685,7 +685,7 @@ function redraw(){if(S.redraw||!S.hand.length)return;S.rd=new Set();S.pick=null;
 function rdToggle(i){S.rd=new Set([i]);rdGo();}
 function rdGo(){
  const ids=[...S.rd].sort((a,b)=>b-a);if(!ids.length){S.rd=null;render();return;}
- const out=ids.map(i=>S.hand[i]);S.deck.push(...out);shuffle(S.deck);
+ const out=ids.map(i=>S.hand[i]);S.deck.push(...out.filter(t=>t!=='big'&&t!=='poll'));shuffle(S.deck); // 時代ボーナスのカード（大型化・送粉）は山札にもどさない
  for(const i of ids)S.hand[i]=S.deck.shift();
  S.redraw=true;S.rd=null;G(`手札の「${out.map(t=>esc(TR[t].n)).join('、')}」を引き直し、「${ids.map(i=>esc(TR[S.hand[i]].n)).join('、')}」が来た。`);render();
 }
