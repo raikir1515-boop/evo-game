@@ -378,13 +378,19 @@ const isMic=t=>t==='micA'||t==='micB';
 // テストプレイだけのルール変更（腐食性・擬態・寄生）
 const TBASE={};
 function applyTestRules(on){
- for(const k of ['det','mimic','para'])if(!TBASE[k])TBASE[k]={s:TR[k].s,e:TR[k].e};
+ for(const k of ['det','mimic','para','fert','poison','warn'])if(!TBASE[k])TBASE[k]={s:TR[k].s,e:TR[k].e};
  for(const k in TBASE){TR[k].s=TBASE[k].s;TR[k].e=TBASE[k].e;}
  PARAPT=on?3:2;
  if(!on)return;
  TR.det.s='餌+（前の捕食数+1）・大量絶滅に強い';TR.det.e+='大量絶滅フェイズで、生存率が10%上がる（最大85%）。大量絶滅で生き残ると、個体数が上限の6まで増える。';
  TR.mimic.s='捕食数−2・捕食されにくい';TR.mimic.e=TR.mimic.e.replace('捕食数が1減る','捕食数が2減る');
  TR.para.s='餌不要・毎時代+3点・宿主の個体数−1';TR.para.e=TR.para.e.replace('追加2点','追加3点');
+ // 上級カードとの、付けられない組み合わせ
+ TR.mimic.e=TR.mimic.e.replace('「大型化」「警告色」をもつ種には付けられない。','「大型化」「警告色」「発光」「なりすまし」をもつ種には付けられない。');
+ TR.fert.e=TR.fert.e.replace('「寄生」をもつ種には付けられない。','「寄生」「相変異」をもつ種には付けられない。');
+ TR.poison.e+='「なりすまし」をもつ種には付けられない。';
+ TR.warn.e=TR.warn.e.replace('「擬態」をもつ種には付けられない。','「擬態」「なりすまし」をもつ種には付けられない。');
+ TR.para.e=TR.para.e.replace('「大型化」「多産」「貯食」をもつ種には付けられない。','「大型化」「多産」「貯食」「発音」をもつ種には付けられない。');
 }
 const GENE={'vestigial・Hox遺伝子群':'vestigial は翅の形成に必要な遺伝子。Hox遺伝子群は体節ごとに「どこに何をつくるか」を決める。','Pax6':'Pax6 は眼の形成を指令する遺伝子で、ハエと哺乳類で相同な遺伝子が使われている。','クチクラを硬くする遺伝子':'外骨格（クチクラ）の硬さは、クチクラをつくるタンパク質や、それを架橋して硬くする遺伝子のはたらきで決まる。','変態ホルモン経路':'幼若ホルモンとエクジソンが、脱皮と変態の時期を制御する。','インスリン経路':'インスリン経路は、栄養状態に応じて体の大きさを調節する。'};
 const DECK=Object.entries(TR).flatMap(([t,v])=>Array(v.k).fill(t));
