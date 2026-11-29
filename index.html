@@ -147,6 +147,9 @@ table.rank .you{font-size:11px;background:var(--acc);color:#fff;border-radius:6p
 @keyframes ttlbounce{from{transform:translateY(0)}to{transform:translateY(-4px) rotate(-1deg)}}
 .zkcomp.adv .zc{background:linear-gradient(90deg,#3b2f6b,#8a5cf6,#d4a017);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .advb{display:inline-block;margin-left:6px;padding:0 7px;border-radius:8px;background:#3b2f6b;color:#fff;font-size:11px;font-weight:700;vertical-align:2px}
+.tc.nopick{opacity:.45;filter:grayscale(.4)}.tag.off{background:#888}
+.stackn{position:absolute;right:6px;top:6px;background:#222;color:#fff;border-radius:10px;padding:1px 8px;font-weight:800;font-size:14px;z-index:2}
+.tc.stack{position:relative;box-shadow:5px 5px 0 -1px var(--card),5px 5px 0 1px var(--cc),10px 10px 0 -1px var(--card),10px 10px 0 1px var(--cc)}
 .zknew{display:inline-block;margin-left:6px;padding:0 6px;border-radius:8px;background:#e0533d;color:#fff;font-size:11px;font-weight:700;vertical-align:2px}
 .lvu{margin:4px 0 0 10px;font-size:13px;font-weight:700;color:var(--acc)}
 .bornb{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:700;color:#fff;background:#b8457a;border-radius:10px;padding:3px 8px;width:fit-content}
@@ -221,6 +224,9 @@ button.chip{min-height:32px;cursor:pointer;border-color:var(--acc)}
 .log{max-height:240px;overflow:auto;font-size:14px}.log p{margin:5px 0}
 .modal{position:fixed;inset:0;background:rgba(20,16,10,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
 .modal.show{display:flex}
+.modal.sheet{background:rgba(20,16,10,.15);align-items:flex-end}.modal.sheet .box{max-height:52vh;box-shadow:0 -6px 24px rgba(0,0,0,.25)}
+.modal.sheet.mini{pointer-events:none}.modal.sheet.mini .box{pointer-events:auto;max-height:58px;overflow:hidden}
+.nmini{float:right;font-size:13px;padding:4px 10px}
 .box{background:var(--card);border-radius:24px;max-width:780px;width:100%;max-height:88vh;overflow:auto;padding:22px}
 .box p,.box li{margin:6px 0}
 table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}td.n,th.n{text-align:right;white-space:nowrap}
@@ -245,7 +251,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:6px 4px;b
 <div class="wrap">
   <header class="hd">
     <div><h1>ドキドキ進化ゲーム</h1><div class="credit">製作者：らいき</div></div>
-    <div class="row"><button id="snd" aria-pressed="true">音：オン</button><button id="rules">遊び方</button><button id="clist">カードリスト</button><button id="zk">図鑑</button><button id="reset">最初から</button></div>
+    <div class="row"><button id="snd" aria-pressed="true">音：オン</button><button id="rules">遊び方</button><button id="clist">カードリスト</button><button id="deckv" style="display:none">今回の山札</button><button id="zk">図鑑</button><button id="reset">最初から</button></div>
   </header>
   <div class="score" id="score"></div>
   <div class="strata" id="strata"></div>
@@ -363,8 +369,8 @@ const TR={
  big:{n:'大型化',s:'餌2倍・捕食者サイコロ−1',k:0,g:'インスリン経路',req:null,e:'この種の必要な餌が2倍になる（個体数1につき2つ）。ほかの種より先に餌を食べる。餌が足りないときは、足りない餌2つにつき個体数が1減る（1つだけ足りないときも1減る）。この種がいると、捕食者サイコロが1つ減る。「擬態」「寄生」をもつ種には付けられない。',learn:'体が大きくなると捕食されにくくなる一方、多くの餌を必要とする。',extra:'石炭紀に1枚'},
  poll:{n:'送粉',s:'送粉の餌を他の種に配る',k:0,g:'',req:null,e:'給餌の前に、送粉サイコロ（目：1 2 3 3 4 5）を振る。出た目の数だけ「送粉の餌」を得て、この種以外の種に配れる。',learn:'花粉を運ぶ昆虫は植物の繁殖を助け、植物は蜜や花粉という資源を提供する。',extra:'白亜紀に1枚'},
  // ↓ 試作カード（テストプレイのときだけ山札に入る）
- lum:{n:'発光',s:'1枚追加で引ける・鞘翅以外の防御を失い先に捕食される',k:0,trial:1,extra:'2枚',g:'',req:null,e:'この形質をもつ種がいるあいだ、手札の操作で「発光（追加で1枚引く）」を選び、山札から1枚引ける（1時代に1回。何種いても1回）。発光を付けた時代でも使える。引いた時代には、発光を「喪失」で捨てられない。捕食者フェイズでは、この種に先に捕食を割り当てる（発光の種にこれ以上割り当てられないときだけ、ほかの種を選べる）。この種は、鞘翅以外の防御（大きな複眼・警告色・なりすまし・営巣）を失う。警告色をもっていても、「警告色の種が2種以上」の数には入らない。「擬態」をもつ種には付けられない。',learn:'ホタルなどは光で異性に合図を送る。光は、捕食者にも目立つ。'},
- phase:{n:'相変異',s:'最多ならサイコロ+1・最少なら捕食数−2',k:0,trial:1,extra:'2枚',g:'',req:null,e:'給餌の前に、この種の個体数がほかのどの種よりも多い（または6の）とき、餌のサイコロが1個増える。ほかのどの種よりも少ない（または1の）とき、この時代の捕食数が2減る。どちらでもないときは効果がない。「多産」をもつ種には付けられない。',learn:'トノサマバッタなどは、混み合うと体の色や行動が変わる（相変異）。同じ遺伝子をもっていても、環境によって姿や性質が変わることがある。'},
+ lum:{n:'発光',s:'1枚追加で引ける・鞘翅以外の防御を失い先に捕食される',k:0,trial:1,extra:'2枚',g:'',req:null,e:'1時代に1回、山札から1枚追加で引ける（付けた時代から使える。引いた時代は「喪失」できない）。捕食は、発光の種から先に割り当てる。この種は鞘翅以外の防御を失い、「警告色の種が2種以上」の数にも入らない。「擬態」をもつ種には付けられない。',learn:'ホタルなどは光で異性に合図を送る。光は、捕食者にも目立つ。'},
+ phase:{n:'相変異',s:'最多ならサイコロ+1・最少なら捕食数−2',k:0,trial:1,extra:'2枚',g:'',req:null,e:'給餌の前に、この種の個体数がほかのどの種よりも多い（または6の）とき、餌のサイコロが1個増える。ほかのどの種よりも少ない（または1の）とき、この時代の捕食数が2減る。どちらでもないときと、種がこの1種だけのときは、効果がない。「多産」をもつ種には付けられない。',learn:'トノサマバッタなどは、混み合うと体の色や行動が変わる（相変異）。同じ遺伝子をもっていても、環境によって姿や性質が変わることがある。'},
  song:{n:'発音',s:'捕食数+1・個体数2以上なら+1',k:0,trial:1,extra:'2枚',g:'',req:null,e:'この種がいると、捕食数が1増える（何種いても1）。時代の終わりに、この種の個体数が2以上なら、個体数が1増える（上限は6）。「寄生」をもつ種には付けられない。',learn:'コオロギなどのオスは、鳴いて異性を呼ぶ。その音は、捕食者にも聞かれてしまう。'},
  nest:{n:'営巣',s:'ほかの種を1減らして、効果を選択',k:0,trial:1,extra:'2枚',g:'',req:null,e:'給餌の前に、この種以外の種を1つ選んで個体数を1減らすと、次の中から1つを選べる：サイコロの餌+3／この時代、この種への捕食を2回防ぐ／この時代の終わりに2点。',learn:'巣をつくると、餌をたくわえたり、子を敵から守ったりしやすくなる。'},
  bates:{n:'なりすまし',s:'モデルより少なければ捕食を2回防ぐ',k:0,trial:1,extra:'2枚',g:'',req:null,e:'「毒」か「警告色」をもつほかの種のうち、個体数がいちばん多い種を「モデル」とする。この種の個体数がモデルより少ないとき、捕食者フェイズで、この種への捕食を2回防ぐ。「毒」「警告色」「擬態」をもつ種には付けられない。',learn:'毒のあるハチなどに似た姿の昆虫は、毒がなくても襲われにくい（ベイツ型擬態）。まねる側が多くなりすぎると、だましが効きにくくなると考えられている。'},
@@ -617,11 +623,11 @@ function advFirstPopup(next){
  <div class="row" style="justify-content:center;margin-top:10px"><button class="pri" id="advok">挑戦する</button></div></div>`;
  $('#modal').classList.add('show');compSE();$('#advok').onclick=next;
 }
-function advDeckPopup(next){
+function advDeckPopup(next,label){
  const ts=S.advTypes||[];
  $('#mbox').innerHTML=`<div style="text-align:center"><h2>今回の山札（${ts.length}種類・${deckSrc().length}枚）</h2><p class="mute">上級モードでは、ゲームごとに山札のカードが変わる。</p>
  <div class="advdeck">${ts.map(t=>{const k=t==='sym'?'symA':t;return `<div class="advc" style="--cc:${COL[k]}">${t==='sym'?`<span style="display:inline-flex">${icon('symA',34)}${icon('symB',34)}</span>`:icon(k,40)}<b>${esc(TR[k].n)}${TR[k].trial?'<span class="advb">上級</span>':''}</b><small>${esc(t==='sym'?'時代ごとに同じ色の共生菌カードを得る':TR[k].s)}</small><span class="mute">${cardsOf(t).length}枚</span></div>`;}).join('')}</div>
- <p class="mute" style="font-size:12px">「大型化」と「送粉」は、いつもどおり石炭紀・白亜紀にもらえる。</p><button class="pri" id="advgo">はじめる</button></div>`;
+ <p class="mute" style="font-size:12px">「大型化」と「送粉」は、いつもどおり石炭紀・白亜紀にもらえる。</p><button class="pri" id="advgo">${label||'はじめる'}</button></div>`;
  $('#modal').classList.add('show');$('#advgo').onclick=next;
 }
 // 上級モード：今回の山札では「必ず必要な形質」がそろわない昆虫
@@ -867,30 +873,32 @@ function nestFlow(list,done){
   extinctPop([['営巣のため',zero],['宿主を失ったため',orphan]],done);return;}
  const sp=list[0],others=alive().filter(o=>o!==sp&&o.pop>0);
  if(!sp.alive||!others.length){nestFlow(list.slice(1),done);return;}
- let v=null,ef=null;
+ let v=null,ef=null;const wasMini=()=>$('#modal').classList.contains('mini');
  const E=[['food','サイコロの餌 +3'],['def','この時代、この種への捕食を2回防ぐ'],['pts','この時代の終わりに 2点']];
  const draw=()=>{$('#mbox').innerHTML=`<div style="text-align:center"><div style="display:inline-grid;place-items:center;width:96px;height:96px;border-radius:20px;background:${COL.nest}22">${icon('nest',76)}</div><h2 style="margin-top:6px">${esc(sp.name)}（営巣）</h2><p>この種以外の種を1つ選んで個体数を1減らすと、効果を1つ選べる。</p>
   <p class="mute" style="margin:6px 0 2px">個体数を1減らす種</p><div class="row" style="justify-content:center;gap:6px">${others.map(o=>`<button data-nv="${o.id}" class="${v===o.id?'pri':''}">${esc(o.name)}（${o.pop}→${o.pop-1}）</button>`).join('')}</div>
   <p class="mute" style="margin:10px 0 2px">効果</p><div class="row" style="justify-content:center;gap:6px">${E.map(([k,l])=>k==='def'&&has(sp,'lum')?`<button disabled title="発光の種は鞘翅以外の防御を失う">${l}（発光のため使えない）</button>`:`<button data-ne="${k}" class="${ef===k?'pri':''}">${l}</button>`).join('')}</div>
   <div class="row" style="justify-content:center;margin-top:14px"><button class="pri" id="nok" ${v&&ef?'':'disabled'}>これにする</button><button id="nno">使わない</button></div></div>`;
-  $('#modal').classList.add('show');
+  $('#mbox').insertAdjacentHTML('afterbegin',`<button id="nmini" class="nmini">${wasMini()?'営巣の選択にもどる ▲':'盤面を見る ▼'}</button>`);
+  $('#modal').classList.add('show','sheet');
+  $('#nmini').onclick=e=>{e.stopPropagation();$('#modal').classList.toggle('mini');$('#nmini').textContent=$('#modal').classList.contains('mini')?'営巣の選択にもどる ▲':'盤面を見る ▼';};
   document.querySelectorAll('[data-nv]').forEach(b=>b.onclick=()=>{v=+b.dataset.nv;draw();});
   document.querySelectorAll('[data-ne]').forEach(b=>b.onclick=()=>{ef=b.dataset.ne;draw();});
-  $('#nno').onclick=()=>{$('#modal').classList.remove('show');G(`${esc(sp.name)}（営巣）：使わなかった。`);nestFlow(list.slice(1),done);};
+  $('#nno').onclick=()=>{$('#modal').classList.remove('show','sheet','mini');G(`${esc(sp.name)}（営巣）：使わなかった。`);nestFlow(list.slice(1),done);};
   $('#nok').onclick=()=>{const o=byId(v);o.pop--;o.fx='−1';o.res='営巣 −1';
    if(ef==='food')S.nestFood=(S.nestFood||0)+3;else if(ef==='def')sp.nestSh=2;else sp.nestPts=2;
    G(`${esc(sp.name)}（営巣）：${esc(o.name)}の個体数 −1（${Math.max(0,o.pop)}）→ ${E.find(x=>x[0]===ef)[1]}。`);
-   $('#modal').classList.remove('show');render();nestFlow(list.slice(1),done);};
+   $('#modal').classList.remove('show','sheet','mini');render();nestFlow(list.slice(1),done);};
  };draw();
 }
 // フェロモン：個体数が0になるとき、1回だけ1で残る
 function pheroSave(){
  if(!testMode)return [];const r=[];
- for(const sp of alive())if(sp.pop<=0&&has(sp,'phero')&&!sp.pheroUsed){sp.pop=1;sp.pheroUsed=true;S.eraEx=(S.eraEx||0)+5;sp.res='フェロモンで生き残った';sp.fx='+1';st('phero','save',1);G(`<b>${esc(sp.name)}（フェロモン）：最後に相手を見つけ、個体数1で生き残った。5点。</b>`);r.push(sp);}
+ for(const sp of alive())if(sp.pop<=0&&has(sp,'phero')&&!sp.pheroUsed){sp.pop=1;sp.pheroUsed=true;S.eraEx=(S.eraEx||0)+5;sp.res='フェロモンによりつがいを見つけた';sp.fx='+1';st('phero','save',1);G(`<b>${esc(sp.name)}（フェロモン）：フェロモンによりつがいを見つけ、個体数1で生き残った。5点。</b>`);r.push(sp);}
  return r;
 }
 function pheroPop(list,after){
- $('#mbox').innerHTML=`<div style="text-align:center"><div style="display:inline-grid;place-items:center;width:110px;height:110px;border-radius:22px;background:${COL.phero}22">${icon('phero',88)}</div><h2 style="margin-top:8px">フェロモンで生き残った！</h2><p class="mres ok">${list.map(x=>esc(x.name)).join('・')} は、においで最後の相手を見つけ、個体数1で生き残った。</p><p class="bigpt">+${5*list.length}点</p><button class="pri" id="okph">つづける</button></div>`;
+ $('#mbox').innerHTML=`<div style="text-align:center"><div style="display:inline-grid;place-items:center;width:110px;height:110px;border-radius:22px;background:${COL.phero}22">${icon('phero',88)}</div><h2 style="margin-top:8px">フェロモンによりつがいを見つけた！</h2><p class="mres ok">${list.map(x=>esc(x.name)).join('・')} は、フェロモンによりつがいを見つけ、個体数1で生き残った。</p><p class="bigpt">+${5*list.length}点</p><button class="pri" id="okph">つづける</button></div>`;
  $('#modal').classList.add('show');se('bonus.mp3',.8);$('#okph').onclick=()=>{$('#modal').classList.remove('show');if(after)after();};
 }
 // なりすまし：モデル（毒か警告色のほかの種で、個体数がいちばん多い種）より少なければ2回防ぐ
@@ -1149,25 +1157,31 @@ function kill(){
  }
 }
 function endEra(){
+ S.micGot=[];
  kill();
  for(const sp of alive())sp.fx='';
  if(testMode){
   for(const sp of alive())if(has(sp,'song')&&sp.pop>=2&&sp.pop<6){sp.pop++;sp.fx='+1';st('song','born',1);G(`${esc(sp.name)}（発音）：鳴いて相手を呼び、個体数 +1（${sp.pop}）。`);}
-  for(const sp of alive())if(!has(sp,'dorm'))for(const [o,m] of [['symA','micA'],['symB','micB']])if(has(sp,o)){S.mic.push(m);G(`${esc(sp.name)}（${m==='micA'?'赤':'青'}の共生器官）：${m==='micA'?'赤':'青'}の「共生菌」のカードを得た。`);}
+  for(const sp of alive())if(!has(sp,'dorm'))for(const [o,m] of [['symA','micA'],['symB','micB']])if(has(sp,o)){S.mic.push(m);S.micGot.push([sp.name,m]);G(`${esc(sp.name)}（${m==='micA'?'赤':'青'}の共生器官）：${m==='micA'?'赤':'青'}の「共生菌」のカードを得た。`);}
  }
  for(const sp of alive()){for(const t of sp.traits)st(t,'pts',1);if(has(sp,'carn'))st('carn','pts',CARNPT);if(has(sp,'para'))st('para','pts',PARAPT);}
  const h={era:ERAS[S.era].n,...eraScore(),det:alive().map(sp=>({n:sp.name,sp:1,pop:sp.pop,tr:sp.traits.length,carn:has(sp,'carn')?CARNPT:0,para:has(sp,'para')?PARAPT:0}))};S.hist.push(h);
  G(`<b>${esc(h.era)}の得点 +${h.sub}</b>（個体数 ${h.pop}・形質 ${h.tr}・種 ${h.sp}${h.carn?`・肉食 ${h.carn}`:''}${h.para?`・寄生 ${h.para}`:''}${h.ex?`・営巣とフェロモン ${h.ex}`:''}）。累計 ${cum()}点。`);
  S.phase='end';render();se('era.mp3',.9);
- if(h.carn||h.para||h.nest)setTimeout(()=>eraBonusPopup(h),700);
+ {const mg=S.micGot||[];if(h.carn||h.para||h.nest)setTimeout(()=>eraBonusPopup(h,mg.length?()=>micPopup(mg):null),700);else if(mg.length)setTimeout(()=>micPopup(mg),700);}
 }
-function eraBonusPopup(h){
+function eraBonusPopup(h,after){
  const items=[];
  if(h.carn)items.push(['carn',`${h.carn/CARNPT}種 × ${CARNPT}点`,h.carn]);
  if(h.para)items.push(['para',`${h.para/PARAPT}種 × ${PARAPT}点`,h.para]);
  if(h.nest)items.push(['nest',`${h.nest/2}種 × 2点`,h.nest]);
  $('#mbox').innerHTML=`<div style="text-align:center"><h2>${esc(h.era)}の時代ボーナス！</h2><div class="row" style="justify-content:center;gap:18px;margin:10px 0">${items.map(([t,l,v])=>`<div style="display:grid;justify-items:center;gap:6px;width:150px"><div style="display:inline-grid;place-items:center;width:110px;height:110px;border-radius:22px;background:${COL[t]}22">${icon(t,88)}</div><b>${esc(TR[t].n)}</b><span class="mute">${esc(l)}</span><span class="bigpt">+${v}点</span></div>`).join('')}</div><p class="mute">この時代の得点（+${h.sub}点）に含まれています。</p><button class="pri" id="okeb">つづける</button></div>`;
- $('#modal').classList.add('show');se('bonus.mp3',.9);$('#okeb').onclick=()=>$('#modal').classList.remove('show');
+ $('#modal').classList.add('show');se('bonus.mp3',.9);$('#okeb').onclick=()=>{$('#modal').classList.remove('show');if(after)after();};
+}
+function micPopup(list){
+ const cnt=m=>(S.mic||[]).filter(x=>x===m).length;
+ $('#mbox').innerHTML=`<div style="text-align:center"><h2>共生菌カードを得た！</h2><div class="row" style="justify-content:center;gap:18px;margin:10px 0">${list.map(([n,m])=>`<div style="display:grid;justify-items:center;gap:6px;width:170px"><div style="display:inline-grid;place-items:center;width:100px;height:100px;border-radius:22px;background:${COL[m]}22">${icon(m,80)}</div><b>${m==='micA'?'赤':'青'}の共生菌</b><span class="mute">${esc(n)}の共生器官から</span><span class="mute">手持ち ${cnt(m)}枚</span></div>`).join('')}</div><p class="mute" style="font-size:13px">共生菌は、分岐・個体数+1・喪失に使える。使わずに残すと、クリア時に1枚2点。</p><button class="pri" id="okmic">つづける</button></div>`;
+ $('#modal').classList.add('show');dealSE(1);$('#okmic').onclick=()=>$('#modal').classList.remove('show');
 }
 function finalPopup(){
  const f=finalBon(),items=[];
@@ -1279,7 +1293,8 @@ const dots=(n,eat=0,gone=0,born=0)=>`<span class="dots">${Array.from({length:Mat
   if(has(sp,'dorm')&&sp.alive)body+=`<span class="lockb">${LOCK}休眠中：新しい形質を付けられない</span>`;
   if(testMode&&sp.alive){
    if(sp.phSt)body+=`<span class="gain">${sp.phSt==='gre'?'相変異：餌のサイコロ+1':'相変異：捕食数−2'}</span>`;
-   if(has(sp,'bates')&&['pred','prey'].includes(p)){const m=batesModel(sp);body+=`<span class="mute">なりすまし：モデル ${m?`${esc(m.name)}（${m.pop}）`:'なし'}</span>`;}
+   if(has(sp,'bates')){const m=batesModel(sp);body+=m?`<span class="mute">なりすまし：モデル ${esc(m.name)}（${m.pop}）</span>`:'<span class="why">なりすまし：モデルがいない（効果なし）</span>';}
+   if(S.pick&&S.hand[S.pick.i]==='bates'&&!why('trait','bates',sp)&&!batesModel(sp))body+='<span class="why">モデル（毒か警告色の種）がいない：付けられるが、今は効果なし</span>';
    if(has(sp,'phero'))body+=`<span class="mute">フェロモン：${sp.pheroUsed?'使用済み':'1回だけ絶滅を防ぐ'}</span>`;
    if(sp.nestPts)body+='<span class="gain">営巣：時代の終わりに+2点</span>';
    if(has(sp,'lum')&&S.lumEra===S.era&&p==='cards')body+='<span class="mute">発光：この時代は喪失できない</span>';
@@ -1301,6 +1316,7 @@ const dots=(n,eat=0,gone=0,born=0)=>`<span class="dots">${Array.from({length:Mat
  document.querySelectorAll('[data-drop]').forEach(x=>x.onclick=()=>dropTrait(x.dataset.drop));
 }
 function render(){
+ {const dv=$('#deckv');if(dv)dv.style.display=advMode&&!testPlay&&S.advTypes&&!S.waitStart?'':'none';}
  hideTip();
  const e=ERAS[S.era],p=S.phase,P=S.pick,now=eraScore();
  $('#score').innerHTML=`<div class="l1">${testPlay?'<span class="pracb test">テストプレイ</span>':advMode?`<span class="pracb adv">上級モード${practice?'（練習）':''}</span>`:practice?'<span class="pracb">練習モード</span>':''}<span>累計 <b class="t">${cum()}</b>点</span><span>いまの個体数 ${now.pop}・形質 ${now.tr}</span><span class="mute2">時代の終わりに（個体数＋形質＋種の数＋ボーナス）が加算</span></div>${S.hist.length?`<div class="l2">${S.hist.map((h,i)=>`<span class="eh" tabindex="0" data-tip="era:${i}">${esc(h.era)} +${h.sub}</span>`).join('　')}</div>`:''}`;
@@ -1337,7 +1353,7 @@ function render(){
   else if(M)bar=`<div class="actbar"><b>${M==='keep'?'キープするカードを選択':M==='redraw'?'引き直すカードを選択':`捨てるカードを選択（${MT[M]}）`}</b><button data-cancel>やめる</button></div>`;
   else if(sel!==null){const v=alive().filter(sp=>!why(act,t0,sp));bar=`<div class="actbar"><span class="short">${act==='trait'?`「${esc(TR[t0].n)}」を付ける種：`:act==='pop'?`「${esc(TR[t0].n)}」を捨てて個体数+1にする種：`:`「${esc(TR[t0].n)}」を捨てて形質を1つ失う種：`}</span>${v.length?v.map(sp=>`<button class="pri" data-to="${sp.id}" ${busy?'disabled':''}>${esc(sp.name)}</button>`).join(''):'<span class="why">えらべる種がいない</span>'}<button data-cancel>やめる</button></div>`;}
   else bar=`<p class="mute" style="margin:8px 0 0">カードを<b>種にドラッグ</b>（またはタップ）すると形質になる。</p>`;
-  $('#handwrap').innerHTML=`<div class="row" style="justify-content:space-between;margin-top:6px"><h2>手札</h2></div>${acts}<div class="hand${M?' pickmode':''}">${S.hand.map((t,i)=>card(t,M?`<div class="tag">${M==='keep'?'キープ':M==='redraw'?'引き直す':'捨てる'}</div>`:'',(sel===i||(M==='keep'&&S.ksel&&S.ksel.has(i))?' sel':'')+(S.dealAnim&&i>=S.dealAnim.from?` deal d${i-S.dealAnim.from}`:'')+(M?' pick':S.dealing?'':' drag')+'" data-h="'+i)).join('')}${S.kept.map((t,i)=>card(t,`<div class="kp">キープ中</div><button data-u="${i}" class="kpb">戻す</button>`,' kept')).join('')}</div>${bar}`;
+  $('#handwrap').innerHTML=`<div class="row" style="justify-content:space-between;margin-top:6px"><h2>手札</h2></div>${acts}<div class="hand${M?' pickmode':''}">${S.hand.map((t,i)=>{if(isMic(t)&&S.hand.indexOf(t)!==i)return '';const nm=isMic(t)?S.hand.filter(x=>x===t).length:1,no=isMic(t)&&(M==='keep'||M==='redraw');return card(t,(no?'<div class="tag off">選べない</div>':M?`<div class="tag">${M==='keep'?'キープ':M==='redraw'?'引き直す':'捨てる'}</div>`:'')+(nm>1?`<div class="stackn">×${nm}</div>`:''),(nm>1?' stack':'')+(sel===i||(M==='keep'&&S.ksel&&S.ksel.has(i))?' sel':'')+(S.dealAnim&&i>=S.dealAnim.from?` deal d${i-S.dealAnim.from}`:'')+(no?' nopick':M?' pick':S.dealing?'':' drag')+'" data-h="'+i);}).join('')}${S.kept.map((t,i)=>card(t,`<div class="kp">キープ中</div><button data-u="${i}" class="kpb">戻す</button>`,' kept')).join('')}</div>${bar}`;
  }
  document.querySelectorAll('[data-mode]').forEach(x=>x.onclick=()=>{se();const m=x.dataset.mode;
   if(S.mode===m){S.mode=null;S.ksel=null;render();return;}
@@ -1426,7 +1442,7 @@ function rules(noFocus){
 }
 $('#step').onclick=step;
 $('#reset').onclick=()=>{$('#modal').classList.remove('show');newGame();rules();};
-$('#rules').onclick=rules;$('#clist').onclick=cardList;$('#zk').onclick=zukanView;
+$('#rules').onclick=rules;$('#clist').onclick=cardList;$('#deckv').onclick=()=>{se();advDeckPopup(()=>$('#modal').classList.remove('show'),'閉じる');};$('#zk').onclick=zukanView;
 $('#snd').onclick=()=>{soundOn=!soundOn;const b=$('#snd');b.textContent=soundOn?'音：オン':'音：オフ';b.setAttribute('aria-pressed',soundOn);if(soundOn){if(['mass','massdone'].includes(S.phase)||(S.phase==='rolling'&&S.rollKind==='mass'))massBgmOn();else playBgm();}else{bgm.pause();massBgmOff(false);}};
 document.addEventListener('pointerdown',()=>{if(soundOn&&bgm.paused)playBgm();},{once:true});
 document.addEventListener('click',hideTip);
