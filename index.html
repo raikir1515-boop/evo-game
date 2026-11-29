@@ -430,13 +430,17 @@ function advPick(){
 }
 function deckSrc(){if(testPlay)return [...DECK,...TRIAL_DECK];if(advMode&&S&&S.advTypes)return S.advTypes.flatMap(cardsOf);return [...DECK];}
 // 山札が足りなくなったら、カードをまぜ直して補う
+function refillPopup(n,after){
+ $('#mbox').innerHTML=`<div style="text-align:center"><h2>山札をまぜ直した</h2><p>山札が少なくなったので、使い終わったカード <b>${n}枚</b> をまぜ直して山札にもどした。</p><p class="mute" style="font-size:13px">使い終わったカード：分岐・個体数+1・喪失に使ったカードや、絶滅した種の形質のカード</p><button class="pri" id="okrf">つづける</button></div>`;
+ $('#modal').classList.add('show');dealSE(3);$('#okrf').onclick=()=>{$('#modal').classList.remove('show');if(after)after();};
+}
 function drawN(n){
  if(S.deck.length<n){
   // 使い終わったカード（山札・手札・キープ・生きている種の形質のどれにもないカード）だけを、まぜ直して山札にもどす
   const cnt={};for(const t of deckSrc())cnt[t]=(cnt[t]||0)+1;
   for(const t of [...S.deck,...S.hand,...S.kept,...alive().flatMap(sp=>sp.traits)])if(cnt[t])cnt[t]--;
   const back=Object.entries(cnt).flatMap(([t,k])=>Array(k).fill(t));
-  if(back.length){S.deck.push(...shuffle(back));G('山札が少なくなったので、使い終わったカードをまぜ直して山札にもどした。');}
+  if(back.length){S.deck.push(...shuffle(back));S.refilled=back.length;G('山札が少なくなったので、使い終わったカードをまぜ直して山札にもどした。');}
  }
  return S.deck.splice(0,n);
 }
@@ -687,7 +691,8 @@ function startEra(){
   const t1=nc.length*200+500;
   if(e.bonus)setTimeout(()=>bonusPopup(e.bonus,()=>{S.hand.push(e.bonus);G(`「${esc(TR[e.bonus].n)}」のカードが配られた。`);S.dealAnim={from:S.hand.length-1};render();dealSE(1);setTimeout(()=>{S.dealing=false;render();},700);}),t1+1000);
   else setTimeout(()=>{S.dealing=false;render();},t1);};
- const go=()=>{if(e.mass)massPopup(deal);else deal();};
+ const rf=S.refilled||0;S.refilled=0;
+ const go0=()=>{if(e.mass)massPopup(deal);else deal();},go=()=>rf?refillPopup(rf,go0):go0();
  if(S.waitStart)S.onStart=go;else go();
 }
 function dealSE(n){if(!soundOn)return;try{const ac=AC(),sr=ac.sampleRate;for(let k=0;k<n;k++){const buf=ac.createBuffer(1,sr*.12,sr),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
@@ -1330,7 +1335,7 @@ function render(){
   if(pi!==null){S.mode=m;pickCard(pi);return;}
   S.mode=m;S.ksel=null;render();});
  const kg=$('#kgo');if(kg)kg.onclick=()=>{se();keepMany();};
- {const ld=$('#lumdraw');if(ld)ld.onclick=()=>{if(S.lumUsed)return;se();const t=drawN(1)[0];S.hand.push(t);S.lumUsed=true;S.lumEra=S.era;S.pick=null;S.dealAnim={from:S.hand.length-1};G(`発光：山札から「${esc(TR[t].n)}」を追加で引いた。この時代は発光を喪失できない。`);render();dealSE(1);};}
+ {const ld=$('#lumdraw');if(ld)ld.onclick=()=>{if(S.lumUsed)return;se();const t=drawN(1)[0];const rf=S.refilled||0;S.refilled=0;S.hand.push(t);S.lumUsed=true;S.lumEra=S.era;S.pick=null;S.dealAnim={from:S.hand.length-1};G(`発光：山札から「${esc(TR[t].n)}」を追加で引いた。この時代は発光を喪失できない。`);render();dealSE(1);if(rf)refillPopup(rf);};}
  {const up=$('#undoP');if(up)up.onclick=()=>{se();undoPending();};}
  if(S.mode)document.querySelectorAll('.tc.pick[data-h]').forEach(x=>x.onclick=()=>{se();pickCard(+x.dataset.h);});
  document.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>{se();const i=S.pick.i,a=x.dataset.a;if(a==='split'){split(i);return;}S.pick={i,act:a};if(a==='trait'){const v=alive().filter(sp=>!why('trait',S.hand[i],sp));if(v.length===1){useCard(v[0].id);return;}}render();});
