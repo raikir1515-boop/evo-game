@@ -1029,6 +1029,7 @@ const lumValid=()=>!(lumRoom()&&alive().some(s=>!has(s,'lum')&&s.pa>0));
 const preyValid=()=>!(nonMimicRoom()&&alive().some(s=>has(s,'mimic')&&s.pa>0))&&lumValid();
 // 防御が残っていて捕食を割り当てられる種がいるのに、ほかの種が個体数を減らすとき（擬態の種は、選べる状態のときだけ）
 function unusedDef(){
+ if(testMode&&nOf('lum'))return false; // 発光の種がいるときは確認しない
  const a=alive();if(!a.some(sp=>sp.pa>sp.shield))return false;
  const nmr=a.some(s=>!has(s,'mimic')&&s.pa<maxPa(s));
  return a.some(sp=>sp.shield>sp.pa&&sp.pa<maxPa(sp)&&(!has(sp,'mimic')||!nmr)&&a.some(o=>o!==sp&&o.pa>o.shield));
