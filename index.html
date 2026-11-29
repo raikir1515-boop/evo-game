@@ -114,7 +114,7 @@ table.rank .you{font-size:11px;background:var(--acc);color:#fff;border-radius:6p
 .rkscroll{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:12px}
 .rtabs{display:flex;gap:6px;margin:6px 0}.rtabs button{padding:5px 12px;font-size:14px}.rtabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .crank .cname{display:inline-flex;align-items:center;gap:6px;font-weight:700}
-.pracb{background:#fff;color:#3d2e1e;border-radius:8px;padding:1px 8px;font-size:13px;font-weight:700}
+.pracb{background:#fff;color:#3d2e1e;border-radius:8px;padding:1px 8px;font-size:13px;font-weight:700}.pracb.test{background:#3d6fd9;color:#fff}
 .credit{font-size:13px;opacity:.7;margin-top:2px}
 .lecnote{margin:8px 0 0;font-size:14px;font-weight:700;color:var(--acc)}
 .lvbox{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:light-dark(#fffdf7,#2b2822)}.lvbox summary{font-weight:700;cursor:pointer}
@@ -132,6 +132,13 @@ table.rank .you{font-size:11px;background:var(--acc);color:#fff;border-radius:6p
 .zk.star{border-color:#d4a017;box-shadow:inset 0 0 0 1px #d4a01766}
 .zknew.zks{background:#d4a017}
 .sptot{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin:2px 0 8px;font-size:14px}.sptot span{background:light-dark(#f3eee4,#2e2a24);border-radius:8px;padding:2px 10px}.sptot b{font-size:18px}.sptot .ex b{color:#c0392b}
+.advb.big{font-size:14px;padding:2px 10px;vertical-align:4px}.advnote{background:light-dark(#efeaf9,#2b2740);border-radius:10px;padding:8px 12px;font-size:13px}
+#ttl{cursor:default;-webkit-user-select:none;user-select:none}
+.pracb.adv{background:#3b2f6b;color:#fff}
+.advdeck{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0;text-align:left}.advc{display:grid;justify-items:center;text-align:center;gap:2px;border:2px solid var(--cc);border-radius:12px;padding:8px;color:var(--cc)}.advc b{color:var(--ink,inherit)}.advc small{color:light-dark(#555,#bbb);font-size:11px}
+.zkna{font-size:11px;font-weight:700;color:#fff;background:#8a8a8a;border-radius:6px;padding:1px 6px;display:inline-block;margin-bottom:2px}.zk.lock.na{opacity:.6}
+.rmode{display:flex;gap:6px;margin:0 0 6px}.rmode button{border-radius:10px}.rmode button.on{background:#3b2f6b;color:#fff;border-color:#3b2f6b}
+.advb{display:inline-block;margin-left:6px;padding:0 7px;border-radius:8px;background:#3b2f6b;color:#fff;font-size:11px;font-weight:700;vertical-align:2px}
 .zknew{display:inline-block;margin-left:6px;padding:0 6px;border-radius:8px;background:#e0533d;color:#fff;font-size:11px;font-weight:700;vertical-align:2px}
 .lvu{margin:4px 0 0 10px;font-size:13px;font-weight:700;color:var(--acc)}
 .bornb{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:700;color:#fff;background:#b8457a;border-radius:10px;padding:3px 8px;width:fit-content}
@@ -292,7 +299,19 @@ const IC={
  poison:`<path d="M7.6 39.1L3.0 32.5" stroke-width="2"/><circle cx="3.0" cy="32.5" r="1.6" fill="currentColor"/><path d="M11.0 38.0L11.0 30.0" stroke-width="2"/><circle cx="11.0" cy="30.0" r="1.6" fill="currentColor"/><path d="M14.4 39.1L19.0 32.5" stroke-width="2"/><circle cx="19.0" cy="32.5" r="1.6" fill="currentColor"/><path d="M18.6 37.1L14.0 30.5" stroke-width="2"/><circle cx="14.0" cy="30.5" r="1.6" fill="currentColor"/><path d="M22.0 36.0L22.0 28.0" stroke-width="2"/><circle cx="22.0" cy="28.0" r="1.6" fill="currentColor"/><path d="M25.4 37.1L30.0 30.5" stroke-width="2"/><circle cx="30.0" cy="30.5" r="1.6" fill="currentColor"/><path d="M29.6 37.1L25.0 30.5" stroke-width="2"/><circle cx="25.0" cy="30.5" r="1.6" fill="currentColor"/><path d="M33.0 36.0L33.0 28.0" stroke-width="2"/><circle cx="33.0" cy="28.0" r="1.6" fill="currentColor"/><path d="M36.4 37.1L41.0 30.5" stroke-width="2"/><circle cx="41.0" cy="30.5" r="1.6" fill="currentColor"/><path d="M40.6 39.1L36.0 32.5" stroke-width="2"/><circle cx="36.0" cy="32.5" r="1.6" fill="currentColor"/><path d="M44.0 38.0L44.0 30.0" stroke-width="2"/><circle cx="44.0" cy="30.0" r="1.6" fill="currentColor"/><path d="M47.4 39.1L52.0 32.5" stroke-width="2"/><circle cx="52.0" cy="32.5" r="1.6" fill="currentColor"/><circle cx="11" cy="44" r="6.5" fill="currentColor" fill-opacity=".25"/><circle cx="22" cy="42" r="6.5" fill="currentColor" fill-opacity=".25"/><circle cx="33" cy="42" r="6.5" fill="currentColor" fill-opacity=".25"/><circle cx="44" cy="44" r="6.5" fill="currentColor" fill-opacity=".25"/><circle cx="54" cy="46" r="6" fill="currentColor"/><path d="M8 51l-2 5M14 51l1 5M30 49v5M36 49v5" stroke-width="2"/><path d="M53 10c-3 5-5 8-5 11a5 5 0 0 0 10 0c0-3-2-6-5-11z" fill="currentColor"/>`,
  dorm:`<path d="M10 8h36"/><path d="M28 8v6"/><path d="M28 14c-9 0-12 10-12 20s5 20 12 20 12-10 12-20-3-20-12-20z" ${F}/><path d="M18 26q10 4 20 0M17 36q11 4 22 0M19 46q9 4 18 0"/><path d="M46 22h8l-8 9h8M50 36h5l-5 6h5"/>`
 };
-const COL={wing:'#3a7ca5',eye:'#6b4fb8',shell:'#8a5a2b',meta:'#c26b12',glut:'#a77b12',big:'#5b5f66',fert:'#b8457a',carn:'#b42318',social:'#7a5a2a',aqua:'#2563a8',mimic:'#3f7d3a',weapon:'#6d3b1f',poll:'#d9468b',det:'#6e6556',para:'#8b2252',dorm:'#4b5d8a',warn:'#b07800',poison:'#6a4c93'};
+Object.assign(IC,{
+ lum:`<ellipse cx="26" cy="26" rx="9" ry="13" transform="rotate(-30 26 26)" ${F}/><circle cx="40" cy="44" r="9" fill="currentColor" fill-opacity=".85"/><path d="M40 28v-6M54 44h6M50 34l5-4M50 54l5 4M30 52l-5 4" stroke-width="2"/><path d="M20 12l-6-6M28 10l2-7"/>`,
+ phase:`<g ${F}><ellipse cx="18" cy="22" rx="12" ry="6"/></g><ellipse cx="44" cy="44" rx="14" ry="7" ${F2}/><path d="M24 30l12 8M36 38l-1-6M36 38l-6 1" stroke-width="2.2"/><path d="M10 28l-4 6M26 28l4 6M34 50l-4 8M52 50l4 8"/>`,
+ song:`<path d="M10 44C14 30 26 22 40 24c-4 12-16 20-30 20z" ${F}/><path d="M14 40l22-14M18 44l18-12" stroke-width="1.6"/><path d="M44 20q6 6 0 12M50 15q10 11 0 22M56 10q14 16 0 32" stroke-width="2.2"/>`,
+ nest:`<path d="M2 14h22M40 14h22" stroke-width="2.4"/><path d="M24 14q8-8 16 0" ${F}/><path d="M29 14v16M35 14v16M29 30c0 4-6 6-10 10M35 30c0 4 6 6 10 10" stroke-width="2"/><ellipse cx="16" cy="46" rx="11" ry="8" ${F}/><ellipse cx="48" cy="46" rx="11" ry="8" ${F}/><path d="M12 46a4 4 0 1 1 6 3" stroke-width="3.2"/><path d="M44 46a4 4 0 1 1 6 3" stroke-width="3.2"/><g fill="currentColor"><circle cx="20" cy="44" r="1.2"/><circle cx="52" cy="44" r="1.2"/></g>`,
+ bates:`<ellipse cx="32" cy="38" rx="10" ry="16" ${F}/><path d="M23 32h18M22 40h20M24 48h16" stroke-width="3"/><circle cx="32" cy="18" r="6" ${F2}/><path d="M24 26C12 18 6 22 6 28c6 2 12 0 18-2M40 26c12-8 18-4 18 2-6 2-12 0-18-2"/><path d="M28 13l-4-7M36 13l4-7"/>`,
+ phero:`<ellipse cx="32" cy="40" rx="6" ry="14" ${F2}/><path d="M27 34C14 26 6 32 8 42c8 2 14-2 19-4M37 34c13-8 21-2 19 8-8 2-14-2-19-4" ${F}/><path d="M29 26C24 16 18 10 12 8M35 26c5-10 11-16 17-18M16 12l-4 2M20 16l-5 1M48 12l4 2M44 16l5 1"/><path d="M6 56q4-3 8 0t8 0M42 56q4-3 8 0t8 0" stroke-width="1.6" stroke-dasharray="2 2"/>`,
+ symA:`<path d="M10 32c0-12 10-20 22-20s22 8 22 20-10 20-22 20-22-8-22-20z" ${F}/><g fill="currentColor"><rect x="20" y="24" width="10" height="4" rx="2"/><rect x="34" y="20" width="10" height="4" rx="2"/><rect x="30" y="34" width="10" height="4" rx="2"/><rect x="18" y="36" width="9" height="4" rx="2"/></g>`,
+ symB:`<path d="M10 32c0-12 10-20 22-20s22 8 22 20-10 20-22 20-22-8-22-20z" ${F}/><g fill="currentColor"><circle cx="24" cy="26" r="3"/><circle cx="38" cy="22" r="3"/><circle cx="34" cy="36" r="3"/><circle cx="22" cy="38" r="3"/><circle cx="44" cy="32" r="3"/></g>`,
+ micA:`<g fill="currentColor"><rect x="10" y="14" width="20" height="8" rx="4"/><rect x="34" y="22" width="20" height="8" rx="4"/><rect x="16" y="32" width="20" height="8" rx="4"/><rect x="30" y="44" width="20" height="8" rx="4"/></g>`,
+ micB:`<g fill="currentColor"><circle cx="18" cy="20" r="6"/><circle cx="40" cy="18" r="6"/><circle cx="28" cy="36" r="6"/><circle cx="46" cy="38" r="6"/><circle cx="18" cy="50" r="6"/></g>`
+});
+const COL={lum:'#b38f00',phase:'#5f8f2f',song:'#9a5b2e',nest:'#8a6d3b',bates:'#c27c00',phero:'#a8458f',symA:'#c0392b',symB:'#2e6fbf',micA:'#c0392b',micB:'#2e6fbf',wing:'#3a7ca5',eye:'#6b4fb8',shell:'#8a5a2b',meta:'#c26b12',glut:'#a77b12',big:'#5b5f66',fert:'#b8457a',carn:'#b42318',social:'#7a5a2a',aqua:'#2563a8',mimic:'#3f7d3a',weapon:'#6d3b1f',poll:'#d9468b',det:'#6e6556',para:'#8b2252',dorm:'#4b5d8a',warn:'#b07800',poison:'#6a4c93'};
 const PHOTO={};
 const icon=(t,s=68)=>PHOTO[t]&&s>=40?`<img src="${PHOTO[t]}" alt="" width="${s}" height="${s}" style="border-radius:${Math.round(s/6)}px;object-fit:cover;display:block">`:`<svg viewBox="0 0 64 64" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:${COL[t]}" aria-hidden="true">${IC[t]}</svg>`;
 
@@ -323,8 +342,31 @@ const TR={
  weapon:{n:'武器形質',s:'個体数4以上でクリア時+10',k:2,g:'',req:null,e:'新生代まで生き残ってクリアしたとき、個体数4以上の武器形質の種1種につき、追加10点。',learn:'クワガタムシの大あごやカブトムシの角のような武器形質は、同じ種のオスどうしがメスをめぐって争う中で発達したと考えられている（性選択）。'},
  dorm:{n:'休眠',s:'大量絶滅で必ず生存・休眠中は形質を付けられない',k:2,g:'',req:null,e:'大量絶滅フェイズで、生存判定をせずに必ず生き残る。休眠をもっているあいだは、この種に新しい形質を付けられない（「喪失」で休眠を捨てれば、また付けられる）。',learn:'休眠によって、厳しい環境の時期をやり過ごす生物は多い。'},
  big:{n:'大型化',s:'餌2倍・捕食者サイコロ−1',k:0,g:'インスリン経路',req:null,e:'この種の必要な餌が2倍になる（個体数1につき2つ）。ほかの種より先に餌を食べる。餌が足りないときは、足りない餌2つにつき個体数が1減る（1つだけ足りないときも1減る）。この種がいると、捕食者サイコロが1つ減る。「擬態」「寄生」をもつ種には付けられない。',learn:'体が大きくなると捕食されにくくなる一方、多くの餌を必要とする。',extra:'石炭紀に1枚'},
- poll:{n:'送粉',s:'送粉の餌を他の種に配る',k:0,g:'',req:null,e:'給餌の前に、送粉サイコロ（目：1 2 3 3 4 5）を振る。出た目の数だけ「送粉の餌」を得て、この種以外の種に配れる。',learn:'花粉を運ぶ昆虫は植物の繁殖を助け、植物は蜜や花粉という資源を提供する。',extra:'白亜紀に1枚'}
+ poll:{n:'送粉',s:'送粉の餌を他の種に配る',k:0,g:'',req:null,e:'給餌の前に、送粉サイコロ（目：1 2 3 3 4 5）を振る。出た目の数だけ「送粉の餌」を得て、この種以外の種に配れる。',learn:'花粉を運ぶ昆虫は植物の繁殖を助け、植物は蜜や花粉という資源を提供する。',extra:'白亜紀に1枚'},
+ // ↓ 試作カード（テストプレイのときだけ山札に入る）
+ lum:{n:'発光',s:'1枚追加で引ける・鞘翅以外の防御を失い先に捕食される',k:0,trial:1,extra:'2枚',g:'',req:null,e:'この形質をもつ種がいるあいだ、手札の操作で「発光（追加で1枚引く）」を選び、山札から1枚引ける（1時代に1回。何種いても1回）。発光を付けた時代でも使える。引いた時代には、発光を「喪失」で捨てられない。捕食者フェイズでは、この種に先に捕食を割り当てる（発光の種にこれ以上割り当てられないときだけ、ほかの種を選べる）。この種は、鞘翅以外の防御（大きな複眼・警告色・なりすまし・営巣）を失う。警告色をもっていても、「警告色の種が2種以上」の数には入らない。「擬態」をもつ種には付けられない。',learn:'ホタルなどは光で異性に合図を送る。光は、捕食者にも目立つ。'},
+ phase:{n:'相変異',s:'最多ならサイコロ+1・最少なら捕食数−2',k:0,trial:1,extra:'2枚',g:'',req:null,e:'給餌の前に、この種の個体数がほかのどの種よりも多い（または6の）とき、餌のサイコロが1個増える。ほかのどの種よりも少ない（または1の）とき、この時代の捕食数が2減る。どちらでもないときは効果がない。「多産」をもつ種には付けられない。',learn:'トノサマバッタなどは、混み合うと体の色や行動が変わる（相変異）。同じ遺伝子をもっていても、環境によって姿や性質が変わることがある。'},
+ song:{n:'発音',s:'捕食数+1・個体数2以上なら+1',k:0,trial:1,extra:'2枚',g:'',req:null,e:'この種がいると、捕食数が1増える（何種いても1）。時代の終わりに、この種の個体数が2以上なら、個体数が1増える（上限は6）。「寄生」をもつ種には付けられない。',learn:'コオロギなどのオスは、鳴いて異性を呼ぶ。その音は、捕食者にも聞かれてしまう。'},
+ nest:{n:'営巣',s:'ほかの種を1減らして、効果を選択',k:0,trial:1,extra:'2枚',g:'',req:null,e:'給餌の前に、この種以外の種を1つ選んで個体数を1減らすと、次の中から1つを選べる：サイコロの餌+3／この時代、この種への捕食を2回防ぐ／この時代の終わりに2点。',learn:'巣をつくると、餌をたくわえたり、子を敵から守ったりしやすくなる。'},
+ bates:{n:'なりすまし',s:'モデルより少なければ捕食を2回防ぐ',k:0,trial:1,extra:'2枚',g:'',req:null,e:'「毒」か「警告色」をもつほかの種のうち、個体数がいちばん多い種を「モデル」とする。この種の個体数がモデルより少ないとき、捕食者フェイズで、この種への捕食を2回防ぐ。「毒」「警告色」「擬態」をもつ種には付けられない。',learn:'毒のあるハチなどに似た姿の昆虫は、毒がなくても襲われにくい（ベイツ型擬態）。まねる側が多くなりすぎると、だましが効きにくくなると考えられている。'},
+ phero:{n:'フェロモン',s:'1回だけ絶滅を防ぎ+5点',k:0,trial:1,extra:'2枚',g:'',req:null,e:'餌不足・捕食・寄生でこの種の個体数が0になるとき、1回だけ個体数1で生き残り、5点もらえる（大量絶滅には効かない）。',learn:'においで遠くの異性を見つけられると、数が少なくても子を残せる。'},
+ symA:{n:'共生器官',s:'時代ごとに赤の共生菌カードを得る',k:0,trial:1,extra:'1枚',g:'',req:null,e:'赤の共生器官。この形質をもったまま時代を終えるたび、赤の「共生菌」のカードを1枚得る（休眠をもつ種は得られない）。クリアしたとき、赤の共生器官をもつ種が生き残っていれば、手札の赤の共生菌1枚につき2点。この種が絶滅したり、「喪失」で共生器官を捨てたりすると、手札の赤の共生菌もすべてなくなる。',learn:'多くの昆虫は、共生微生物をすまわせる器官をもち、微生物から栄養などを得ている。'},
+ symB:{n:'共生器官',s:'時代ごとに青の共生菌カードを得る',k:0,trial:1,extra:'1枚',g:'',req:null,e:'青の共生器官。この形質をもったまま時代を終えるたび、青の「共生菌」のカードを1枚得る（休眠をもつ種は得られない）。クリアしたとき、青の共生器官をもつ種が生き残っていれば、手札の青の共生菌1枚につき2点。この種が絶滅したり、「喪失」で共生器官を捨てたりすると、手札の青の共生菌もすべてなくなる。',learn:'多くの昆虫は、共生微生物をすまわせる器官をもち、微生物から栄養などを得ている。'},
+ micA:{n:'共生菌',s:'形質以外に使える・クリア時2点',k:0,trial:1,extra:'赤の共生器官から',g:'',req:null,e:'赤の共生菌。形質としては付けられない。分岐・個体数+1・喪失には使える。使わなくても手札に残る（キープ枠は使わない）。クリアしたとき、赤の共生器官をもつ種が生き残っていれば、1枚につき2点。赤の共生器官の種が絶滅したり、共生器官を失ったりすると、なくなる。',learn:''},
+ micB:{n:'共生菌',s:'形質以外に使える・クリア時2点',k:0,trial:1,extra:'青の共生器官から',g:'',req:null,e:'青の共生菌。形質としては付けられない。分岐・個体数+1・喪失には使える。使わなくても手札に残る（キープ枠は使わない）。クリアしたとき、青の共生器官をもつ種が生き残っていれば、1枚につき2点。青の共生器官の種が絶滅したり、共生器官を失ったりすると、なくなる。',learn:''}
 };
+const isMic=t=>t==='micA'||t==='micB';
+// テストプレイだけのルール変更（腐食性・擬態・寄生）
+const TBASE={};
+function applyTestRules(on){
+ for(const k of ['det','mimic','para'])if(!TBASE[k])TBASE[k]={s:TR[k].s,e:TR[k].e};
+ for(const k in TBASE){TR[k].s=TBASE[k].s;TR[k].e=TBASE[k].e;}
+ PARAPT=on?3:2;
+ if(!on)return;
+ TR.det.s='餌+（前の捕食数+1）・大量絶滅に強い';TR.det.e+='大量絶滅フェイズで、生存率が10%上がる（最大85%）。大量絶滅で生き残ると、個体数が上限の6まで増える。';
+ TR.mimic.s='捕食数−2・捕食されにくい';TR.mimic.e=TR.mimic.e.replace('捕食数が1減る','捕食数が2減る');
+ TR.para.s='餌不要・毎時代+3点・宿主の個体数−1';TR.para.e=TR.para.e.replace('追加2点','追加3点');
+}
 const GENE={'vestigial・Hox遺伝子群':'vestigial は翅の形成に必要な遺伝子。Hox遺伝子群は体節ごとに「どこに何をつくるか」を決める。','Pax6':'Pax6 は眼の形成を指令する遺伝子で、ハエと哺乳類で相同な遺伝子が使われている。','クチクラを硬くする遺伝子':'外骨格（クチクラ）の硬さは、クチクラをつくるタンパク質や、それを架橋して硬くする遺伝子のはたらきで決まる。','変態ホルモン経路':'幼若ホルモンとエクジソンが、脱皮と変態の時期を制御する。','インスリン経路':'インスリン経路は、栄養状態に応じて体の大きさを調節する。'};
 const DECK=Object.entries(TR).flatMap(([t,v])=>Array(v.k).fill(t));
 const MAXT=5,KEEPMAX=2,DRAW=3;
@@ -355,17 +397,35 @@ function bindCardTip(el){
  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
  el.addEventListener('click',ev=>{if(el._lp){ev.stopImmediatePropagation();ev.preventDefault();}},true);
 }
-function eraTip(i){const h=S.hist[i];if(!h)return null;const rows=(h.det||[]).map(d=>`<tr><td>${esc(d.n)}</td><td>個体数 ${d.pop}＋形質 ${d.tr}＋種 1${d.carn?`＋肉食 ${d.carn}`:''}${d.para?`＋寄生 ${d.para}`:''}</td><td class="n">${d.pop+d.tr+1+d.carn+d.para}</td></tr>`).join('');return [`${h.era}　+${h.sub}点`,rows?`<table class="etip">${rows}</table>`:'生き残った種がなく 0点'];}
+function eraTip(i){const h=S.hist[i];if(!h)return null;const rows=(h.det||[]).map(d=>`<tr><td>${esc(d.n)}</td><td>個体数 ${d.pop}＋形質 ${d.tr}＋種 1${d.carn?`＋肉食 ${d.carn}`:''}${d.para?`＋寄生 ${d.para}`:''}</td><td class="n">${d.pop+d.tr+1+d.carn+d.para}</td></tr>`).join('')+(h.ex?`<tr><td>営巣・フェロモン</td><td></td><td class="n">${h.ex}</td></tr>`:'');return [`${h.era}　+${h.sub}点`,rows?`<table class="etip">${rows}</table>`:'生き残った種がなく 0点'];}
 function showTip(el){const k=el.dataset.tip||'',t=k.startsWith('era:')?eraTip(+k.slice(4)):k.startsWith('card:')?cardTip(k.slice(5)):TIPS[k];if(!t)return;const tip=$('#tip');tip.innerHTML=`<b>${esc(t[0])}</b>${t[1]}`;tip.style.display='block';const r=el.getBoundingClientRect(),w=tip.offsetWidth;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';tip.style.top=(r.bottom+8)+'px';}
 function hideTip(){$('#tip').style.display='none';}
-let S,timer=null,soundOn=true,player=null,draftName='',practice=false;
+let S,timer=null,soundOn=true,player=null,draftName='',practice=false,testMode=false,testPlay=false,advMode=false;
+// testMode：試作カードのルールを使う（テストプレイと上級モード）。testPlay：合言葉のテストプレイ（記録なし）。advMode：上級モード
+// 上級モード：「はじめから」の画面でタイトルを押すと切りかわる。翅・鞘翅・完全変態・休眠＋ランダムで合計14種類のカードが山札になる
+const ADV_FIX=['wing','shell','meta','dorm'],ADV_N=14;
+const ADV_POOL=()=>[...Object.keys(TR).filter(t=>TR[t].k>0&&!ADV_FIX.includes(t)),'lum','phase','song','nest','bates','phero','sym'];
+const cardsOf=t=>t==='sym'?['symA','symB']:Array(TR[t].k||2).fill(t);
+function advPick(){
+ const r=shuffle(ADV_POOL()).slice(0,ADV_N-ADV_FIX.length);
+ // なりすましが入ったら、モデルになる「毒」か「警告色」も必ず入れる
+ if(r.includes('bates')&&!r.includes('poison')&&!r.includes('warn')){const k=r.findIndex(t=>t!=='bates');r[k]=Math.random()<.5?'poison':'warn';}
+ return [...ADV_FIX,...r];
+}
+function deckSrc(){if(testPlay)return [...DECK,...TRIAL_DECK];if(advMode&&S&&S.advTypes)return S.advTypes.flatMap(cardsOf);return [...DECK];}
+// 山札が足りなくなったら、カードをまぜ直して補う
+function drawN(n){if(S.deck.length<n){S.deck.push(...shuffle(deckSrc()));G('山札が少なくなったので、カードをまぜ直して山札に加えた。');}return S.deck.splice(0,n);}
+// テストプレイ：なまえに合言葉を入れてはじめると入る。記録（ランキング・カード使用率・図鑑）は残さず、試作カードが山札に入る
+const TESTPASS='らいき開発';
+// 試作カード：TR に効果を書いてから、ここに山札に入れる枚数分のキーを並べる（例：['mimc2','mimc2']）
+const TRIAL_DECK=['lum','lum','phase','phase','song','song','nest','nest','bates','bates','phero','phero','symA','symB'];
 const RKEY='dokidoki-evo-rank-v2';
 function loadRank(){try{return JSON.parse(localStorage.getItem(RKEY)||'[]')}catch(e){return []}}
 function saveRank(a){try{localStorage.setItem(RKEY,JSON.stringify(a))}catch(e){}}
 const rkSort=(a,b)=>b.score-a.score||b.cum-a.cum||a.t-b.t;
 let DB=null;
 const DBP=(async()=>{try{if(window.claude&&typeof window.claude.use==='function')DB=await window.claude.use('db');}catch(e){DB=null;}})();
-const clean=x=>({id:String(x.id),name:[...String(x.name||'ななし')].slice(0,10).join(''),score:Math.max(0,Math.round(Number(x.score)||0)),cum:Math.max(0,Math.round(Number(x.cum)||0)),clear:!!x.clear,t:Number(x.t)||0,mvp:(typeof x.mvp==='string'&&TR[x.mvp])?x.mvp:'',mvpNote:String(x.mvpNote||'').slice(0,40),cards:Array.isArray(x.cards)?x.cards.filter(c=>typeof c==='string'&&TR[c]).slice(0,20):[],born:Number.isInteger(x.born)&&x.born>=0?x.born:null,ext:Number.isInteger(x.ext)&&x.ext>=0?x.ext:null});
+const clean=x=>({id:String(x.id),name:[...String(x.name||'ななし')].slice(0,10).join(''),score:Math.max(0,Math.round(Number(x.score)||0)),cum:Math.max(0,Math.round(Number(x.cum)||0)),clear:!!x.clear,t:Number(x.t)||0,mvp:(typeof x.mvp==='string'&&TR[x.mvp])?x.mvp:'',mvpNote:String(x.mvpNote||'').slice(0,40),cards:Array.isArray(x.cards)?x.cards.filter(c=>typeof c==='string'&&TR[c]).slice(0,20):[],born:Number.isInteger(x.born)&&x.born>=0?x.born:null,ext:Number.isInteger(x.ext)&&x.ext>=0?x.ext:null,adv:x.adv===true,deck:Array.isArray(x.deck)?x.deck.filter(c=>typeof c==='string'&&(c==='sym'||TR[c])).slice(0,20):null});
 const tmo=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r({code:'timeout'}),ms))]);
 /* ===== 共有ランキングの保存先 =====
    GitHub Pages などで Firebase(Firestore) を使う場合は、下の FIREBASE_CONFIG に
@@ -396,7 +456,7 @@ function getStore(){
 }
 async function sharedList(){try{const st=await tmo(getStore(),10000);if(st)return await tmo(st.list(),10000);}catch(e){}return null;}
 async function recordAndLoad(rec){
- try{const st=await tmo(getStore(),10000);if(st){const base={name:rec.name,score:rec.score,cum:rec.cum,clear:rec.clear,t:rec.t,mvp:rec.mvp,mvpNote:rec.mvpNote,cards:rec.cards};
+ try{const st=await tmo(getStore(),10000);if(st){const base={name:rec.name,score:rec.score,cum:rec.cum,clear:rec.clear,t:rec.t,mvp:rec.mvp,mvpNote:rec.mvpNote,cards:rec.cards,...(rec.adv?{adv:true}:{}),...(rec.deck?{deck:rec.deck}:{})};
    // 種数つきで保存。Firestore のルールが古くて拒否されたときは、種数なしで保存しなおす
    try{rec.id=await tmo(st.add({...base,born:rec.born,ext:rec.ext}),10000);}catch(e){if(!/permission/i.test(String((e&&(e.code||e.message))||e)))throw e;rec.id=await tmo(st.add(base),10000);}
    return {shared:true,list:await tmo(st.list(),10000)};}}catch(e){}
@@ -426,27 +486,43 @@ const LIVING=[
  ['タガメ',['wing','aqua','carn'],'水中で魚やカエルをとらえて体液を吸う、大きなカメムシのなかま。'],
  ['オニヤンマ',['wing','eye','aqua','carn'],'大きな複眼で獲物を見つけるトンボ。幼虫（ヤゴ）は水中で育つ。'],
  ['カブトムシ',['wing','shell','meta','weapon','det','big'],'オスが角で争う大型の甲虫。幼虫は腐葉土を食べて育つ。'],
- ['コクワガタ',['wing','shell','meta','weapon','dorm'],'オスが大あごで争う甲虫。幼虫は朽ち木を食べて育つ。成虫は冬を越して何年も生きる。'],
+ ['コクワガタ',['wing','shell','meta','weapon','dorm','sym'],'オスが大あごで争う甲虫。幼虫は朽ち木を食べて育つ。成虫は冬を越して何年も生きる。'],
  ['ナナホシテントウ',['wing','shell','meta','warn','poison','carn','dorm'],'目立つ色でまずさを知らせる甲虫。アブラムシを食べる。成虫で冬を越し、夏の暑い時期も休眠する。'],
- ['アサギマダラ',['wing','meta','warn','poison','poll'],'体に毒をもつチョウ。花の蜜を吸い、長い距離を旅する。'],
- ['ミツバチ',['wing','meta','social','poll','glut','poison'],'集団で暮らし、花粉を運び、蜜をたくわえる。針には毒がある。'],
- ['スズメバチ',['wing','meta','social','carn','poison','warn'],'集団で暮らし、幼虫のためにほかの昆虫を狩る。'],
- ['ヤマトシロアリ',['wing','social','det'],'集団で暮らし、朽ち木を食べる。羽アリになって飛び立つ。'],
+ ['アサギマダラ',['wing','meta','warn','poison','poll','phero'],'体に毒をもつチョウ。花の蜜を吸い、長い距離を旅する。'],
+ ['ミツバチ',['wing','meta','social','poll','glut','poison','nest','phero'],'集団で暮らし、花粉を運び、蜜をたくわえる。針には毒がある。'],
+ ['スズメバチ',['wing','meta','social','carn','poison','warn','nest'],'集団で暮らし、幼虫のためにほかの昆虫を狩る。'],
+ ['ヤマトシロアリ',['wing','social','det','nest'],'集団で暮らし、朽ち木を食べる。羽アリになって飛び立つ。'],
  ['ナナフシ',['mimic'],'木の枝そっくりの姿で身を隠す。翅をもたないものが多い。',1],
  ['コノハチョウ',['wing','meta','mimic'],'翅を閉じると枯れ葉そっくりになり、身を隠すチョウ。'],
  ['ヒメバチ',['wing','meta','para'],'ほかの昆虫の幼虫やさなぎに卵を産みつけ、その体を食べて育つ寄生バチ。'],
  ['オオカマキリ',['wing','carn'],'鎌のような前あしで、待ちぶせて獲物をとらえる。'],
  ['イラガ',['wing','meta','poison'],'幼虫は毒のとげをもち、さわるとはげしく痛む。'],
- ['アブラムシ',['wing','fert'],'春から夏は、メスだけで次々に子を産んで数を増やす。'],
- ['トビムシ',['det'],'翅をもたない小さな六脚類。土の中で落ち葉などを食べる。',1]
+ ['アブラムシ',['wing','fert','sym'],'春から夏は、メスだけで次々に子を産んで数を増やす。'],
+ ['トビムシ',['det'],'翅をもたない小さな六脚類。土の中で落ち葉などを食べる。',1],
+ // ↓ 試作カードの形質をもつ昆虫（テストプレイのときだけ図鑑に出る）
+ ['ゲンジボタル',['wing','shell','meta','lum','aqua','carn'],'光で異性に合図を送る甲虫。幼虫は川の中で、カワニナという貝を食べて育つ。'],
+ ['トノサマバッタ',['wing','phase'],'混み合った環境で育つと、体の色や行動が変わり、群れで移動するようになる（相変異）。'],
+ ['エンマコオロギ',['wing','song'],'オスは翅をこすり合わせて鳴き、メスを呼ぶ。'],
+ ['ジガバチ',['wing','meta','nest','carn','poison'],'土に巣穴を掘り、麻酔したイモムシを運びこんで幼虫の餌にする。'],
+ ['トラカミキリ',['wing','shell','meta','bates'],'ハチに似た黄色と黒のしま模様をもつカミキリムシ。'],
+ ['カイコガ',['wing','meta','phero'],'メスが性フェロモンでオスを呼ぶ。性フェロモンが初めて特定された昆虫として知られる。'],
+ ['チャバネアオカメムシ',['wing','sym'],'腸の一部に、共生細菌をすまわせる器官をもつ。']
 ];
+const TRIAL_LIV=new Set(['ゲンジボタル','トノサマバッタ','エンマコオロギ','ジガバチ','トラカミキリ','カイコガ','チャバネアオカメムシ']);
+// テストプレイでないときは、試作カードの昆虫を図鑑から外す
+const LIV=()=>testMode?LIVING:LIVING.filter(([n])=>!TRIAL_LIV.has(n));
+// 図鑑の「sym」は、赤・青どちらの共生器官でもよい
+Object.defineProperty(TR,'sym',{value:TR.symA,enumerable:false});IC.sym=IC.symA;COL.sym=COL.symA;
+const lvTr=t=>testMode?t:t.filter(x=>!(TR[x]&&TR[x].trial));
 // 図鑑の昆虫ごとの必須形質（すべてもつ種にだけ、その昆虫が選ばれる）
 const LREQ={'ゲンゴロウ':['shell','aqua','carn'],'タガメ':['aqua','carn'],'オニヤンマ':['wing','eye'],'カブトムシ':['shell','weapon'],'コクワガタ':['shell','weapon'],
  'ナナホシテントウ':['shell','warn'],'アサギマダラ':['meta','poll'],'ミツバチ':['social','poll'],'スズメバチ':['carn','poison','warn'],'ヤマトシロアリ':['det'],
- 'ナナフシ':['mimic'],'コノハチョウ':['meta','mimic'],'ヒメバチ':['meta','para'],'オオカマキリ':['carn'],'イラガ':['meta','poison'],'アブラムシ':['fert'],'トビムシ':['det']};
+ 'ナナフシ':['mimic'],'コノハチョウ':['meta','mimic'],'ヒメバチ':['meta','para'],'オオカマキリ':['carn'],'イラガ':['meta','poison'],'アブラムシ':['fert'],'トビムシ':['det'],
+ 'ゲンジボタル':['shell','lum'],'トノサマバッタ':['wing','phase'],'エンマコオロギ':['wing','song'],'ジガバチ':['meta','nest'],'トラカミキリ':['shell','bates'],'カイコガ':['meta','phero'],'チャバネアオカメムシ':['sym']};
 const lvR=sp=>sp.lvr??(sp.lvr=Math.random());
-function livingMatch(tr,r){
- const sc=LIVING.filter(([n,t,d,only])=>(LREQ[n]||[]).every(x=>tr.includes(x))&&(!only||(tr.length===t.length&&t.every(x=>tr.includes(x))))).map(([n,t,d])=>{const ov=tr.filter(x=>t.includes(x));const uni=new Set([...tr,...t]).size;return {n,t,d,ov,j:uni?ov.length/uni:0};}).filter(x=>x.ov.length>0);
+function livingMatch(tr0,r){
+ const tr=[...new Set(tr0.map(x=>x==='symA'||x==='symB'?'sym':x))];
+ const sc=LIV().map(([n,t,d,only])=>[n,lvTr(t),d,only]).filter(([n,t,d,only])=>(LREQ[n]||[]).every(x=>tr.includes(x))&&(!only||(tr.length===t.length&&t.every(x=>tr.includes(x))))).map(([n,t,d])=>{const ov=tr.filter(x=>t.includes(x));const uni=new Set([...tr,...t]).size;return {n,t,d,ov,j:uni?ov.length/uni:0};}).filter(x=>x.ov.length>0);
  if(!sc.length)return {list:[],unique:tr.length>0};
  const best=Math.max(...sc.map(x=>x.ov.length));
  const ties=sc.filter(x=>x.ov.length===best).sort((a,b)=>b.j-a.j);
@@ -467,28 +543,37 @@ function zkGet(){const m={};for(const v of Object.values(zkAll()))if(v&&typeof v
 // ★の記録：必須形質のある今のルールで見つけた昆虫（それより前の記録には付けない）
 const ZKEY2='dokidoki-evo-zukan-star-v1';
 function zkStar(){try{const v=JSON.parse(localStorage.getItem(ZKEY2)||'{}');return v&&typeof v==='object'?v:{}}catch(e){return {}}}
-function zkAdd(names){const m=zkGet(),sm=zkStar(),nw=[];S.zkStarNew=[];
+function zkAdd(names){if(testPlay){S.zkStarNew=[];return [];}const m=zkGet(),sm=zkStar(),nw=[];S.zkStarNew=[];
  for(const n of names){if(!m[n]){m[n]=Date.now();nw.push(n);}if(!sm[n]){sm[n]=Date.now();S.zkStarNew.push(n);}}
  try{localStorage.setItem(ZKEY,JSON.stringify({'この端末':m}));localStorage.setItem(ZKEY2,JSON.stringify(sm));}catch(e){}return nw;}
 function zukanHTML(){
- const got=zkGet(),n=LIVING.filter(([x])=>got[x]).length,sm=zkStar(),ns=LIVING.filter(([x])=>sm[x]).length;
+ const got=zkGet(),n=LIV().filter(([x])=>got[x]).length,sm=zkStar(),ns=LIV().filter(([x])=>sm[x]).length;
  const chip=t=>`<span>${icon(t,16)}${esc(TR[t].n)}</span>`;
- const cards=LIVING.map(([nm,t,d,only])=>got[nm]
-  ?`<div class="zk${sm[nm]?' star':''}"><div class="zn">${sm[nm]?'<span class="zkstar">★</span>':''}${esc(nm)}${rareTag(nm)}${S.zkNew&&S.zkNew.includes(nm)?'<span class="zknew">NEW</span>':''}</div><div class="zt">${t.map(chip).join('')}</div><div class="zd">${esc(d)}</div></div>`
-  :`<div class="zk lock"><div class="zn">？？？${rareTag(nm)}</div><div class="zh">ヒント（赤枠は必ず必要な形質）</div><div class="zt">${[...(LREQ[nm]||[]),...t.filter(x=>!(LREQ[nm]||[]).includes(x))].map(x=>(LREQ[nm]||[]).includes(x)?chip(x).replace('<span>','<span class="rq">'):chip(x)).join('')}${only?'<b class="zonly">のみ</b>':''}</div></div>`).join('');
- return `<div class="zkhead"><b>現生昆虫図鑑　${n} / ${LIVING.length}${ns?`　<span class="zkstar">★</span>${ns}`:''}</b><span class="mute" style="font-size:12px">この端末の記録</span></div>
+ const cards=LIV().map(([nm,t0,d,only])=>[nm,lvTr(t0),d,only]).map(([nm,t,d,only])=>got[nm]
+  ?`<div class="zk${sm[nm]?' star':''}">${zkNA(nm)?'<div class="zkna">今回の山札では見つからない</div>':''}<div class="zn">${sm[nm]?'<span class="zkstar">★</span>':''}${esc(nm)}${rareTag(nm)}${S.zkNew&&S.zkNew.includes(nm)?'<span class="zknew">NEW</span>':''}</div><div class="zt">${t.map(chip).join('')}</div><div class="zd">${esc(d)}</div></div>`
+  :`<div class="zk lock${zkNA(nm)?' na':''}">${zkNA(nm)?'<div class="zkna">今回の山札では見つからない</div>':''}<div class="zn">？？？${rareTag(nm)}</div><div class="zh">ヒント（赤枠は必ず必要な形質）</div><div class="zt">${[...(LREQ[nm]||[]),...t.filter(x=>!(LREQ[nm]||[]).includes(x))].map(x=>(LREQ[nm]||[]).includes(x)?chip(x).replace('<span>','<span class="rq">'):chip(x)).join('')}${only?'<b class="zonly">のみ</b>':''}</div></div>`).join('');
+ return `<div class="zkhead"><b>現生昆虫図鑑　${n} / ${LIV().length}${ns?`　<span class="zkstar">★</span>${ns}`:''}</b><span class="mute" style="font-size:12px">この端末の記録</span></div>
  <p class="mute" style="font-size:12px;margin:4px 0 0">最後まで生き残った種と似ている昆虫が、図鑑に登録される。「必ず必要な形質」をすべてもつ種が生き残ると、見つかることがある。ほかの形質も多くそろえるほど、見つかりやすい。</p><div class="zkgrid">${cards}</div>
  <p class="zkmus">ゲームで見つけた昆虫や形質を、博物館の展示でも実際にさがしてみよう！</p>`;
 }
 function compSE(){if(!soundOn)return;try{[[523,0],[659,.13],[784,.26],[1047,.39]].forEach(([f,d])=>tone(f,f,d,.35,'triangle',.22));[523,659,784,1047].forEach(f=>tone(f,f,.6,1.3,'triangle',.14));tone(2093,2093,.6,.8,'sine',.06);}catch(e){}}
 function zkCompPopup(next,star){
- $('#mbox').innerHTML=`<div class="zkcomp"><div class="mute">現生昆虫図鑑</div><div class="zc">${star?'<span class="zkstar">★</span>':''}図鑑コンプリート！</div><p>${star?`${LIVING.length}種の昆虫をすべて見つけた！`:`紹介リストの${LIVING.length}種の昆虫を、すべて見つけた！`}</p><p class="mute" style="font-size:13px">ちがう系統でも、似た環境では似た形質が何度も進化してきた（収れん進化）。</p><div class="row" style="justify-content:center;margin-top:12px"><button class="pri" id="okzc">結果を見る</button></div></div>`;
+ $('#mbox').innerHTML=`<div class="zkcomp"><div class="mute">現生昆虫図鑑</div><div class="zc">${star?'<span class="zkstar">★</span>':''}図鑑コンプリート！</div><p>${star?`${LIV().length}種の昆虫をすべて見つけた！`:`紹介リストの${LIV().length}種の昆虫を、すべて見つけた！`}</p><p class="mute" style="font-size:13px">ちがう系統でも、似た環境では似た形質が何度も進化してきた（収れん進化）。</p><div class="row" style="justify-content:center;margin-top:12px"><button class="pri" id="okzc">結果を見る</button></div></div>`;
  $('#modal').classList.add('show');compSE();$('#okzc').onclick=next;
 }
 function zkMilePopup(m,next,n=m){
- $('#mbox').innerHTML=`<div class="zkcomp"><div class="mute">現生昆虫図鑑</div><div class="zc"><span class="zkstar">★</span>${m}種 達成！</div><p>★の付いた昆虫が${n}種になった！ のこり${LIVING.length-n}種。</p><div class="row" style="justify-content:center;margin-top:12px"><button class="pri" id="okzc">結果を見る</button></div></div>`;
+ $('#mbox').innerHTML=`<div class="zkcomp"><div class="mute">現生昆虫図鑑</div><div class="zc"><span class="zkstar">★</span>${m}種 達成！</div><p>★の付いた昆虫が${n}種になった！ のこり${LIV().length-n}種。</p><div class="row" style="justify-content:center;margin-top:12px"><button class="pri" id="okzc">結果を見る</button></div></div>`;
  $('#modal').classList.add('show');compSE();$('#okzc').onclick=next;
 }
+function advDeckPopup(next){
+ const ts=S.advTypes||[];
+ $('#mbox').innerHTML=`<div style="text-align:center"><h2>今回の山札（${ts.length}種類・${deckSrc().length}枚）</h2><p class="mute">上級モードでは、ゲームごとに山札のカードが変わる。</p>
+ <div class="advdeck">${ts.map(t=>{const k=t==='sym'?'symA':t;return `<div class="advc" style="--cc:${COL[k]}">${t==='sym'?`<span style="display:inline-flex">${icon('symA',34)}${icon('symB',34)}</span>`:icon(k,40)}<b>${esc(TR[k].n)}${TR[k].trial?'<span class="advb">上級</span>':''}</b><small>${esc(t==='sym'?'時代ごとに同じ色の共生菌カードを得る':TR[k].s)}</small><span class="mute">${cardsOf(t).length}枚</span></div>`;}).join('')}</div>
+ <p class="mute" style="font-size:12px">「大型化」と「送粉」は、いつもどおり石炭紀・白亜紀にもらえる。</p><button class="pri" id="advgo">はじめる</button></div>`;
+ $('#modal').classList.add('show');$('#advgo').onclick=next;
+}
+// 上級モード：今回の山札では「必ず必要な形質」がそろわない昆虫
+function zkNA(nm){if(!advMode||testPlay||!S||!S.advTypes)return false;const av=new Set([...S.advTypes,'big','poll']);return (LREQ[nm]||[]).some(x=>!av.has(x));}
 function zukanView(){
  $('#mbox').innerHTML=`<h2>図鑑</h2>${zukanHTML()}<div class="row" style="margin-top:12px"><button class="pri" id="zkback">もどる</button></div>`;
  $('#modal').classList.add('show');$('#zkback').onclick=backOrClose;
@@ -501,26 +586,31 @@ function livingSection(){
   return `<div class="lvrow"><div class="lvsp">${esc(sp.name)}<span class="mute">（${tl}）</span></div>${ms}</div>`;}).join('');
  return `<details class="lvbox" open><summary>あなたの種に似ている現生昆虫</summary>${rows}<p class="mute" style="font-size:12px;margin:6px 0 0">ゲームの種の子孫という意味ではありません。似た形質は、別々の系統で何度も進化してきました（収れん進化）。</p><details style="margin-top:6px"><summary>図鑑を見る</summary>${zukanHTML()}</details></details>`;
 }
-function cardStats(list,onlyClear){
- const recs=list.filter(x=>x.cards&&x.cards.length&&(!onlyClear||x.clear)),st={};
+// 上級モードでは、そのカードが山札に入った回だけを分母にする（山札の記録がない回は数えない）
+const inDeck=(x,c)=>!x.deck||c==='big'||c==='poll'||x.deck.includes(c==='symA'||c==='symB'?'sym':c);
+function cardStats(list,onlyClear,adv){
+ const recs=list.filter(x=>x.cards&&x.cards.length&&(!onlyClear||x.clear)&&(!adv||x.deck)),st={};
  for(const x of recs)for(const c of x.cards){const o=st[c]||(st[c]={n:0,mvp:0,sum:0,clear:0});o.n++;o.sum+=x.score;if(x.clear)o.clear++;}
  for(const x of recs)if(x.mvp&&st[x.mvp])st[x.mvp].mvp++;
- return {plays:recs.length,rows:Object.entries(st).sort((a,b)=>b[1].n-a[1].n||b[1].mvp-a[1].mvp)};
+ for(const [c,o] of Object.entries(st))o.den=adv?recs.filter(x=>inDeck(x,c)).length:recs.length;
+ return {plays:recs.length,adv,rows:Object.entries(st).sort((a,b)=>b[1].n/b[1].den-a[1].n/a[1].den||b[1].mvp-a[1].mvp)};
 }
-function rankPanel(el,list,myId,note){
+function rankPanel(el,list0,myId,note,mode){
+ mode=mode||(advMode&&!testPlay?'adv':'norm');const list=list0.filter(x=>!!x.adv===(mode==='adv'));
  const rk=list.slice().sort(rkSort);
  const sc=rk.length?`<div class="rkscroll"><table class="rank">${rk.map((x,i)=>rankRow(x,i,myId)).join('')}</table></div>`:'<p class="mute">まだ記録がありません。最初の記録を残そう！</p>';
- const ctab=(cs,clear)=>cs.plays?`<p class="mute" style="margin:4px 0">${clear?`クリアした${cs.plays}回のプレイから集計（使用率・その回の平均点・活躍した回数）`:`${cs.plays}回のプレイから集計（使用率・そのカードを使った回のクリア率・活躍した回数）`}</p><div class="rkscroll"><table class="rank crank">${cs.rows.map(([c,o],i)=>`<tr><td class="rk">${i+1}</td><td class="rn"><span class="cname">${icon(c,26)}${esc(TR[c].n)}</span></td><td class="rs"><b>${Math.round(o.n/cs.plays*100)}%</b>（${o.n}回）<div class="rmvp">${clear?`平均 ${Math.round(o.sum/o.n)}点`:`クリア率 ${Math.round(o.clear/o.n*100)}%`}・活躍 ${o.mvp}回</div></td></tr>`).join('')}</table></div>`:`<p class="mute">${clear?'まだクリアした記録がありません。':'まだ集計できる記録がありません。'}</p>`;
- const sp=list.filter(x=>x.born!=null),tb=sp.reduce((a,x)=>a+x.born,0),te=sp.reduce((a,x)=>a+(x.ext||0),0);
+ const ctab=(cs,clear)=>cs.plays?`<p class="mute" style="margin:4px 0">${clear?`クリアした${cs.plays}回のプレイから集計（使用率・その回の平均点・活躍した回数）`:`${cs.plays}回のプレイから集計（使用率・そのカードを使った回のクリア率・活躍した回数）`}${cs.adv?'<br>上級モードの使用率は、そのカードが山札に入った回のうち、使われた回の割合。':''}</p><div class="rkscroll"><table class="rank crank">${cs.rows.map(([c,o],i)=>`<tr><td class="rk">${i+1}</td><td class="rn"><span class="cname">${icon(c,26)}${esc(TR[c].n)}</span></td><td class="rs"><b>${Math.round(o.n/o.den*100)}%</b>（${o.n}${cs.adv?`/${o.den}`:''}回）<div class="rmvp">${clear?`平均 ${Math.round(o.sum/o.n)}点`:`クリア率 ${Math.round(o.clear/o.n*100)}%`}・活躍 ${o.mvp}回</div></td></tr>`).join('')}</table></div>`:`<p class="mute">${clear?'まだクリアした記録がありません。':'まだ集計できる記録がありません。'}</p>`;
+ const sp=list0.filter(x=>x.born!=null),tb=sp.reduce((a,x)=>a+x.born,0),te=sp.reduce((a,x)=>a+(x.ext||0),0);
  const tot=sp.length?`<div class="sptot">みんなのプレイで、これまでに<span>誕生した種 <b>${tb.toLocaleString()}</b></span><span class="ex">絶滅した種 <b>${te.toLocaleString()}</b></span><small class="mute">（${sp.length}回分の合計）</small></div>`:'';
- el.innerHTML=`${tot}<div class="rtabs"><button class="on" data-rtab="s">得点ランキング（${rk.length}件）</button><button data-rtab="a">カード使用率（全体）</button><button data-rtab="c">カード使用率（クリア時）</button></div>${note?`<p class="mute" style="margin:4px 0">${note}</p>`:''}<div class="rtab" data-p="s">${sc}</div><div class="rtab" data-p="a" hidden>${ctab(cardStats(list,false),false)}</div><div class="rtab" data-p="c" hidden>${ctab(cardStats(list,true),true)}</div>`;
+ el.innerHTML=`${tot}<div class="rmode"><button data-rm="norm" class="${mode==='norm'?'on':''}">ふつうのモード</button><button data-rm="adv" class="${mode==='adv'?'on':''}">上級モード</button></div><div class="rtabs"><button class="on" data-rtab="s">得点ランキング（${rk.length}件）</button><button data-rtab="a">カード使用率（全体）</button><button data-rtab="c">カード使用率（クリア時）</button></div>${note?`<p class="mute" style="margin:4px 0">${note}</p>`:''}<div class="rtab" data-p="s">${sc}</div><div class="rtab" data-p="a" hidden>${ctab(cardStats(list,false,mode==='adv'),false)}</div><div class="rtab" data-p="c" hidden>${ctab(cardStats(list,true,mode==='adv'),true)}</div>`;
+ el.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>rankPanel(el,list0,myId,note,b.dataset.rm));
  el.querySelectorAll('[data-rtab]').forEach(b=>b.onclick=()=>{el.querySelectorAll('[data-rtab]').forEach(x=>x.classList.toggle('on',x===b));el.querySelectorAll('.rtab').forEach(p=>p.hidden=p.dataset.p!==b.dataset.rtab);});
  const me=el.querySelector('tr.me');if(me)setTimeout(()=>me.scrollIntoView({block:'nearest'}),50);
 }
 async function showRanking(){
  const box=$('#rankbox');if(!box)return;
  if(practice){const box2=$('#rankbox');box2.innerHTML='<h3 style="margin-top:14px">ランキング</h3><div id="rkin"><p class="mute">読み込んでいます…</p></div>';let l=await sharedList();if(!l)l=loadRank().map(clean);const el=$('#rkin');if(el)rankPanel(el,l,'','練習モードのため、この記録はランキングに載りません。');return;}
- if(!S.recP){const mv=mvpOf();S.rec={id:'l'+Date.now()+Math.random(),name:player||'ななし',score:finalScore(),cum:cum(),clear:!!alive().length,t:Date.now(),mvp:mv.k,mvpNote:mv.note,cards:[...(S.used||[])],born:S.sp.length,ext:S.sp.length-alive().length};S.recP=recordAndLoad(S.rec);}
+ if(!S.recP){const mv=mvpOf();S.rec={id:'l'+Date.now()+Math.random(),name:player||'ななし',score:finalScore(),cum:cum(),clear:!!alive().length,t:Date.now(),mvp:mv.k,mvpNote:mv.note,cards:[...(S.used||[])],born:S.sp.length,ext:S.sp.length-alive().length,...(advMode&&!testPlay?{adv:true,deck:[...(S.advTypes||[])]}:{})};S.recP=recordAndLoad(S.rec);}
  const res=await S.recP;if(!$('#rankbox'))return;
  if(res.shared&&S.reload){const l=await sharedList();if(l)res.list=l;}
  S.reload=true;
@@ -541,15 +631,16 @@ const byId=id=>S.sp.find(s=>s.id===id);
 function addSp(traits,pop){const id=S.next++;const sp={id,name:'種'+'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[(id-1)%26]+(id>26?'2':''),traits:[...traits],pop,alive:true,host:null,eaten:[],store:[],carry:0,acts:[],pa:0,shield:0,fx:'',res:'',hit:-1};S.sp.push(sp);return sp;}
 function newGame(auto){massBgmOff(false);
  clearInterval(timer);
- S={era:0,deck:shuffle([...DECK]),hand:[],kept:[],sp:[],next:1,phase:'cards',pick:null,hostFor:null,lossFor:null,rd:null,redraw:false,rolls:null,poll:null,food:0,wet:0,pfood:0,carryUsed:0,pd:[],nd:0,count:0,learn:[],game:[],hist:[],lastPred:0,predNow:0,seen:new Set()};
- S.waitStart=!auto;S.poisonPend=0;S.stat={};S.used=new Set();addSp([],2);startEra();
+ S={era:0,deck:[],hand:[],kept:[],sp:[],next:1,phase:'cards',pick:null,hostFor:null,lossFor:null,rd:null,redraw:false,rolls:null,poll:null,food:0,wet:0,pfood:0,carryUsed:0,pd:[],nd:0,count:0,learn:[],game:[],hist:[],lastPred:0,predNow:0,seen:new Set()};
+ S.advTypes=advMode&&!testPlay?advPick():null;S.deck=shuffle(deckSrc());
+ S.waitStart=!auto;S.poisonPend=0;S.stat={};S.used=new Set();S.mic=[];S.lumEra=-1;addSp([],2);startEra();
 }
 function startEra(){
  const e=ERAS[S.era];
- const nc=S.deck.splice(0,DRAW);S.hand=[...S.kept];S.kept=[];S.dealing=true;S.dealAnim=null;
+ const nc=drawN(DRAW);S.lumEra=-1;S.lumUsed=false;S.hand=[...S.kept,...(S.mic||[])];S.mic=[];S.kept=[];S.dealing=true;S.dealAnim=null;S.nestFood=0;S.eraEx=0;S.nestDone=false;
  S.phase='cards';S.mode=null;S.ksel=null;S.undo=null;S.pick=null;S.hostFor=null;S.lossFor=null;S.rd=null;S.redraw=false;S.rolls=null;S.srolls=[];S.detUsed=0;S.poll=null;S.pd=[];S.count=0;S.carryUsed=0;S.food=0;S.wet=0;S.pfood=0;
  S.lastPred=S.predNow;S.predNow=0;
- for(const sp of S.sp){sp.fx='';sp.res='';sp.hit=-1;sp.pa=0;sp.def=0;sp.defBy='';sp.lost=0;sp.born=0;sp.parLost=0;}
+ for(const sp of S.sp){sp.fx='';sp.res='';sp.hit=-1;sp.pa=0;sp.def=0;sp.defBy='';sp.lost=0;sp.born=0;sp.parLost=0;sp.nestSh=0;sp.nestPts=0;sp.phSt='';}
  L('env',`${esc(e.n)}：${esc(e.env)}`);L('tp',esc(e.topic));
  G(`<b>${esc(e.n)}</b>が始まった。出来事「${esc(e.ev)}」。`);
  render();
@@ -596,6 +687,7 @@ function bonusPopup(t,after){
 function why(act,t,sp){
  if(!sp.alive)return '絶滅している';
  if(act==='trait'){
+  if(isMic(t))return '共生菌は形質として付けられない';
   if(has(sp,t))return 'すでにもっている';
   if(has(sp,'dorm'))return '休眠中の種には付けられない';
   if(sp.traits.length>=MAXT)return `形質は${MAXT}つまで`;
@@ -609,6 +701,11 @@ function why(act,t,sp){
   if(t==='para'&&has(sp,'glut'))return '貯食の種には付けられない';
   if((t==='fert'||t==='glut')&&has(sp,'para'))return '寄生の種には付けられない';
   if(t==='poison'&&parasOf(sp).length)return '寄生されている種には付けられない';
+  if((t==='lum'&&has(sp,'mimic'))||(t==='mimic'&&has(sp,'lum')))return '発光と擬態は同じ種に付けられない';
+  if((t==='phase'&&has(sp,'fert'))||(t==='fert'&&has(sp,'phase')))return '相変異と多産は同じ種に付けられない';
+  if((t==='song'&&has(sp,'para'))||(t==='para'&&has(sp,'song')))return '寄生と発音は同じ種に付けられない';
+  if(t==='bates'&&(has(sp,'poison')||has(sp,'warn')||has(sp,'mimic')))return '毒・警告色・擬態の種には付けられない';
+  if((t==='poison'||t==='warn'||t==='mimic')&&has(sp,'bates'))return 'なりすましの種には付けられない';
   if(t==='para'&&!alive().some(o=>o!==sp&&!has(o,'para')&&!has(o,'poison')))return '宿主にできる種がいない';
   const r=TR[t].req;if(r&&!has(sp,r))return `先に「${TR[r].n}」が必要`;
   if((t==='meta'||t==='shell')&&sp.wingEra===S.era)return '翅と同じ時代には付けられない';
@@ -642,9 +739,10 @@ function setHost(id){
  const p=byId(S.hostFor),h=byId(id);if(!p||!h||h===p||!h.alive||has(h,'para')||has(h,'poison'))return;
  p.host=h.id;G(`${esc(p.name)}は${esc(h.name)}を宿主にした。`);S.hostFor=null;S.undo=null;render();
 }
-function canDrop(sp,t){return !(t==='wing'&&(has(sp,'meta')||has(sp,'shell')));}
+function canDrop(sp,t){if(t==='lum'&&S.lumEra===S.era)return false;return !(t==='wing'&&(has(sp,'meta')||has(sp,'shell')));}
 function dropTrait(t){
  const sp=byId(S.lossFor);if(!sp||!has(sp,t)||!canDrop(sp,t))return;
+ if(t==='symA'||t==='symB')micLost(sp,t,'が共生器官を失ったこと');
  sp.traits.splice(sp.traits.indexOf(t),1);if(t==='para')sp.host=null;
  G(`${esc(sp.name)}は形質「${esc(TR[t].n)}」を失った。`);
  if(!S.seen.has('loss')){S.seen.add('loss');L('evo','形質が失われることも進化の一つ。洞窟生物の眼や、島の昆虫の翅などが例として知られる。');}
@@ -674,6 +772,7 @@ function bindDrag(el){
 }
 function keepMany(){const ids=[...(S.ksel||[])].sort((a,b)=>b-a);const ks=ids.map(i=>S.hand[i]);ids.forEach(i=>S.hand.splice(i,1));S.kept.push(...ks.reverse());if(ks.length)G(`手札の「${ks.map(t=>esc(TR[t].n)).join('」「')}」をキープした。`);S.mode=null;S.ksel=null;S.pick=null;render();}
 function pickCard(i){const M=S.mode;
+ if((M==='keep'||M==='redraw')&&isMic(S.hand[i]))return;
  if(M==='keep'){const room=KEEPMAX-S.kept.length;if(S.ksel.has(i))S.ksel.delete(i);else if(S.ksel.size<room)S.ksel.add(i);render();return;}
  S.mode=null;
  if(M==='split'){split(i);return;}
@@ -685,18 +784,64 @@ function redraw(){if(S.redraw||!S.hand.length)return;S.rd=new Set();S.pick=null;
 function rdToggle(i){S.rd=new Set([i]);rdGo();}
 function rdGo(){
  const ids=[...S.rd].sort((a,b)=>b-a);if(!ids.length){S.rd=null;render();return;}
- const out=ids.map(i=>S.hand[i]);S.deck.push(...out.filter(t=>t!=='big'&&t!=='poll'));shuffle(S.deck); // 時代ボーナスのカード（大型化・送粉）は山札にもどさない
+ const out=ids.map(i=>S.hand[i]);S.deck.push(...out.filter(t=>t!=='big'&&t!=='poll'&&!isMic(t)));shuffle(S.deck); // 時代ボーナスのカード（大型化・送粉）は山札にもどさない
  for(const i of ids)S.hand[i]=S.deck.shift();
  S.redraw=true;S.rd=null;G(`手札の「${out.map(t=>esc(TR[t].n)).join('、')}」を引き直し、「${ids.map(i=>esc(TR[S.hand[i]].n)).join('、')}」が来た。`);render();
 }
 function spin(tick,done,len=10){if(reduce){done();return;}let n=0;clearInterval(timer);timer=setInterval(()=>{tick();if(++n>len){clearInterval(timer);done();}},70);}
-const foodN=()=>S.era>=3?3:2;
+const foodN=()=>(S.era>=3?3:2)+(testMode?alive().filter(s=>s.phSt==='gre').length:0);
 const socDice=()=>sum(alive().filter(s=>has(s,'social')).map(s=>Math.floor(s.pop/2)));
 const isPara=sp=>has(sp,'para')&&sp.host;
 const parasOf=h=>alive().filter(s=>isPara(s)&&s.host===h.id);
 const need=sp=>isPara(sp)?0:Math.max(1,(has(sp,'big')?2:1)*sp.pop-(has(sp,'meta')?1:0));
 const wetOK=sp=>has(sp,'aqua');
 const mimicBlocked=sp=>has(sp,'mimic')&&alive().some(o=>!has(o,'mimic')&&!isPara(o)&&o.eaten.length<need(o));
+// 相変異：給餌の前に、個体数がいちばん多いか少ないかを決める
+function phaseCalc(){
+ if(!testMode)return;
+ for(const sp of alive()){if(!has(sp,'phase')){sp.phSt='';continue;}
+  const o=alive().filter(x=>x!==sp);if(!o.length){sp.phSt='';continue;} // 種が1つだけのときは効果なし
+  const most=sp.pop>=6||o.every(x=>sp.pop>x.pop),few=!most&&(sp.pop<=1||o.every(x=>sp.pop<x.pop));
+  sp.phSt=most?'gre':few?'sol':'';
+  if(most)G(`${esc(sp.name)}（相変異）：いちばん数が多い → 餌のサイコロ +1個。`);else if(few)G(`${esc(sp.name)}（相変異）：いちばん数が少ない → この時代の捕食数 −2。`);
+ }
+}
+// 営巣：給餌の前に、ほかの種の個体数を1減らして効果を1つ選ぶ
+function nestFlow(list,done){
+ if(!list.length){const bef=alive(),zero=bef.filter(s=>s.pop<=0);kill();const orphan=bef.filter(s=>!s.alive&&!zero.includes(s));render();
+  if(!alive().length){S.phase='end';render();extinctPop([['営巣のため',zero],['宿主を失ったため',orphan]],()=>{});return;}
+  extinctPop([['営巣のため',zero],['宿主を失ったため',orphan]],done);return;}
+ const sp=list[0],others=alive().filter(o=>o!==sp&&o.pop>0);
+ if(!sp.alive||!others.length){nestFlow(list.slice(1),done);return;}
+ let v=null,ef=null;
+ const E=[['food','サイコロの餌 +3'],['def','この時代、この種への捕食を2回防ぐ'],['pts','この時代の終わりに 2点']];
+ const draw=()=>{$('#mbox').innerHTML=`<div style="text-align:center"><div style="display:inline-grid;place-items:center;width:96px;height:96px;border-radius:20px;background:${COL.nest}22">${icon('nest',76)}</div><h2 style="margin-top:6px">${esc(sp.name)}（営巣）</h2><p>この種以外の種を1つ選んで個体数を1減らすと、効果を1つ選べる。</p>
+  <p class="mute" style="margin:6px 0 2px">個体数を1減らす種</p><div class="row" style="justify-content:center;gap:6px">${others.map(o=>`<button data-nv="${o.id}" class="${v===o.id?'pri':''}">${esc(o.name)}（${o.pop}→${o.pop-1}）</button>`).join('')}</div>
+  <p class="mute" style="margin:10px 0 2px">効果</p><div class="row" style="justify-content:center;gap:6px">${E.map(([k,l])=>k==='def'&&has(sp,'lum')?`<button disabled title="発光の種は鞘翅以外の防御を失う">${l}（発光のため使えない）</button>`:`<button data-ne="${k}" class="${ef===k?'pri':''}">${l}</button>`).join('')}</div>
+  <div class="row" style="justify-content:center;margin-top:14px"><button class="pri" id="nok" ${v&&ef?'':'disabled'}>これにする</button><button id="nno">使わない</button></div></div>`;
+  $('#modal').classList.add('show');
+  document.querySelectorAll('[data-nv]').forEach(b=>b.onclick=()=>{v=+b.dataset.nv;draw();});
+  document.querySelectorAll('[data-ne]').forEach(b=>b.onclick=()=>{ef=b.dataset.ne;draw();});
+  $('#nno').onclick=()=>{$('#modal').classList.remove('show');G(`${esc(sp.name)}（営巣）：使わなかった。`);nestFlow(list.slice(1),done);};
+  $('#nok').onclick=()=>{const o=byId(v);o.pop--;o.fx='−1';o.res='営巣 −1';
+   if(ef==='food')S.nestFood=(S.nestFood||0)+3;else if(ef==='def')sp.nestSh=2;else sp.nestPts=2;
+   G(`${esc(sp.name)}（営巣）：${esc(o.name)}の個体数 −1（${Math.max(0,o.pop)}）→ ${E.find(x=>x[0]===ef)[1]}。`);
+   $('#modal').classList.remove('show');render();nestFlow(list.slice(1),done);};
+ };draw();
+}
+// フェロモン：個体数が0になるとき、1回だけ1で残る
+function pheroSave(){
+ if(!testMode)return [];const r=[];
+ for(const sp of alive())if(sp.pop<=0&&has(sp,'phero')&&!sp.pheroUsed){sp.pop=1;sp.pheroUsed=true;S.eraEx=(S.eraEx||0)+5;sp.res='フェロモンで生き残った';sp.fx='+1';st('phero','save',1);G(`<b>${esc(sp.name)}（フェロモン）：最後に相手を見つけ、個体数1で生き残った。5点。</b>`);r.push(sp);}
+ return r;
+}
+function pheroPop(list,after){
+ $('#mbox').innerHTML=`<div style="text-align:center"><div style="display:inline-grid;place-items:center;width:110px;height:110px;border-radius:22px;background:${COL.phero}22">${icon('phero',88)}</div><h2 style="margin-top:8px">フェロモンで生き残った！</h2><p class="mres ok">${list.map(x=>esc(x.name)).join('・')} は、においで最後の相手を見つけ、個体数1で生き残った。</p><p class="bigpt">+${5*list.length}点</p><button class="pri" id="okph">つづける</button></div>`;
+ $('#modal').classList.add('show');se('bonus.mp3',.8);$('#okph').onclick=()=>{$('#modal').classList.remove('show');if(after)after();};
+}
+// なりすまし：モデル（毒か警告色のほかの種で、個体数がいちばん多い種）より少なければ2回防ぐ
+function batesModel(sp){return alive().filter(o=>o!==sp&&(has(o,'poison')||has(o,'warn'))).sort((a,b)=>b.pop-a.pop)[0]||null;}
+function batesBlk(sp){if(!testMode||!has(sp,'bates'))return 0;const m=batesModel(sp);return m&&sp.pop<m.pop?2:0;}
 function startPoll(){
  S.phase='rolling';S.rollKind='poll';render();
  spin(()=>{S.poll=pick(POLL);renderDice(true);},()=>{
@@ -715,9 +860,10 @@ function rollFood(){
  spin(()=>{S.rolls=rf();S.srolls=rs();renderDice(true);},()=>{
   S.rolls=rf();S.srolls=rs();S.carryUsed=cr;for(const sp of alive())sp.carry=0;
   const aq=2*nOf('aqua'),dt=nOf('det')*(S.lastPred+1);S.detUsed=dt;
-  S.food=sum(S.rolls)+sum(S.srolls)+cr+dt;S.wet=aq;st('social','food',sum(S.srolls));st('det','food',dt);st('aqua','food',aq);st('glut','food',cr);
+  S.food=sum(S.rolls)+sum(S.srolls)+cr+dt+(S.nestFood||0);S.wet=aq;st('social','food',sum(S.srolls));st('det','food',dt);st('aqua','food',aq);st('glut','food',cr);
   G(`餌のサイコロ ${S.rolls.join('＋')}${S.srolls.length?`＋社会性サイコロ ${S.srolls.join('＋')}`:''}${cr?`＋たくわえ ${cr}`:''}${nOf('det')?`＋腐食性 ${dt}${nOf('det')>1?`（${S.lastPred+1}×${nOf('det')}種）`:''}`:''} → 餌 <b>${S.food}</b>。${nOf('aqua')?`水生の餌 <b>${S.wet}</b>（水生 ${nOf('aqua')}種 × 2）。`:''}`);
   if(cr)G(`貯食でたくわえた餌 ${cr} を、サイコロの値に加えた。`);
+  if(S.nestFood)G(`営巣で、サイコロの餌 +${S.nestFood}。`);
   startFeed();
  });
  render();
@@ -800,25 +946,27 @@ function endFeed(){
  for(const sp of alive()){sp.eaten=[];sp.store=[];sp.acts=[];}
  if(S.food||S.wet)G(`残った餌（サイコロの餌 ${S.food}${S.wet?`・水生の餌 ${S.wet}`:''}）はなくなった。`);
  S.food=0;S.wet=0;
+ const saved=pheroSave();
  const bef=alive(),zero=bef.filter(sp=>sp.pop<=0);
  kill();
  const orphan=bef.filter(sp=>!sp.alive&&!zero.includes(sp));
  const pzs=()=>{if(S.phase==='pred'&&S.poisonPend)poisonStartPop();};
- const pop2=()=>{if(zero.length||orphan.length)starvePop(zero,orphan,pzs);else pzs();};
+ const pop2b=()=>{if(zero.length||orphan.length)starvePop(zero,orphan,pzs);else pzs();};
+ const pop2=()=>saved.length?pheroPop(saved,pop2b):pop2b();
  if(!alive().length){S.phase='end';render();pop2();return;}
  if(ERAS[S.era].mass){S.phase='mass';massBgmOn();for(const sp of alive()){sp.res='';}}
  else{
   const tot=sum(alive().map(s=>s.pop));S.ndBase=Math.max(1,Math.floor(tot/3));S.ndCut=Math.min(S.ndBase,nOf('big'));S.nd=S.ndBase-S.ndCut;
   S.phase='pred';S.pd=[];S.count=0;
-  for(const sp of alive()){sp.shield=(has(sp,'eye')?1:0)+(has(sp,'shell')?2:0)+warnBlk(sp);sp.res='';sp.pa=0;sp.def=0;sp.defBy='';sp.lost=0;}
+  for(const sp of alive()){sp.shield=testMode&&has(sp,'lum')?(has(sp,'shell')?2:0):(has(sp,'eye')?1:0)+(has(sp,'shell')?2:0)+warnBlk(sp)+batesBlk(sp)+(testMode?sp.nestSh||0:0);sp.res='';sp.pa=0;sp.def=0;sp.defBy='';sp.lost=0;}
  }
  render();pop2();
 }
 function rollPred(){
  const fin=()=>{
-  S.pd=Array.from({length:S.nd},()=>pick(PRED()));const raw=sum(S.pd),c=2*nOf('carn'),so=nOf('mimic'),pz=S.poisonPend||0;S.poisonPend=0;
-  S.count=Math.max(0,raw+c-so-pz);S.cParts={raw,c,so,pz};st('poison','blk',Math.min(pz,Math.max(0,raw+c-so)));st('mimic','blk',Math.min(so,raw+c));st('big','blk',S.ndCut||0);
-  G(`捕食者サイコロ ${S.nd}個：${S.pd.join('・')||'なし'}（合計 ${raw}）${c?`＋肉食 ${c}`:''}${so?`−擬態 ${so}`:''}${pz?`−毒 ${pz}`:''} → 捕食数 <b>${S.count}</b>。`);
+  S.pd=Array.from({length:S.nd},()=>pick(PRED()));const raw=sum(S.pd),c=2*nOf('carn'),sg=testMode&&nOf('song')?1:0,so=nOf('mimic')*(testMode?2:1),ps=testMode?2*alive().filter(s=>s.phSt==='sol').length:0,pz=S.poisonPend||0;S.poisonPend=0;
+  S.count=Math.max(0,raw+c+sg-so-ps-pz);S.cParts={raw,c,sg,so,ps,pz};st('poison','blk',Math.min(pz,Math.max(0,raw+c-so)));st('mimic','blk',Math.min(so,raw+c));st('big','blk',S.ndCut||0);
+  G(`捕食者サイコロ ${S.nd}個：${S.pd.join('・')||'なし'}（合計 ${raw}）${c?`＋肉食 ${c}`:''}${sg?`＋発音 ${sg}`:''}${so?`−擬態 ${so}`:''}${ps?`−相変異 ${ps}`:''}${pz?`−毒 ${pz}`:''} → 捕食数 <b>${S.count}</b>。`);
   if(!S.seen.has('pred')){S.seen.add('pred');L('evo','捕食は自然選択の大きな要因の一つ。どの種が多く食べられるかで、系統の運命が変わる。');}
   S.phase='prey';render();
  };
@@ -829,9 +977,11 @@ function rollPred(){
 const maxPa=sp=>sp.pop+sp.shield;
 const remain=()=>S.count-sum(alive().map(s=>s.pa));
 const nonMimicRoom=()=>alive().some(s=>!has(s,'mimic')&&s.pa<maxPa(s));
-const canTake=sp=>sp.alive&&sp.pa<maxPa(sp)&&remain()>0&&!(has(sp,'mimic')&&nonMimicRoom());
+const lumRoom=()=>testMode&&alive().some(s=>has(s,'lum')&&s.pa<maxPa(s));
+const canTake=sp=>sp.alive&&sp.pa<maxPa(sp)&&remain()>0&&!(has(sp,'mimic')&&nonMimicRoom())&&!(!has(sp,'lum')&&lumRoom());
 const canPrey=()=>alive().some(canTake);
-const preyValid=()=>!(nonMimicRoom()&&alive().some(s=>has(s,'mimic')&&s.pa>0));
+const lumValid=()=>!(lumRoom()&&alive().some(s=>!has(s,'lum')&&s.pa>0));
+const preyValid=()=>!(nonMimicRoom()&&alive().some(s=>has(s,'mimic')&&s.pa>0))&&lumValid();
 // 防御が残っていて捕食を割り当てられる種がいるのに、ほかの種が個体数を減らすとき（擬態の種は、選べる状態のときだけ）
 function unusedDef(){
  const a=alive();if(!a.some(sp=>sp.pa>sp.shield))return false;
@@ -848,7 +998,7 @@ function endPrey(){
  for(const sp of alive()){
   if(!sp.pa)continue;
   const blk=Math.min(sp.pa,sp.shield),loss=sp.pa-blk,by=defSplit(sp,blk);sp.blkLog=blk;
-  {const sh=Math.min(blk,has(sp,'shell')?2:0),wn=Math.min(blk-sh,warnBlk(sp));st('shell','blk',sh);st('warn','blk',wn);st('eye','blk',blk-sh-wn);}
+  {const d=defParts(sp,blk);st('shell','blk',d.sh);st('warn','blk',d.wn);st('bates','blk',d.bt);st('nest','blk',d.ns);st('eye','blk',d.ey);}
   sp.pop-=loss;S.predNow+=Math.min(loss,sp.pop+loss);sp.def=blk;sp.defBy=by;sp.lost=Math.min(loss,sp.pop+loss);sp.res='';
   G(`${esc(sp.name)}：捕食 ${sp.pa}${blk?`、<b>${by}防いだ</b>`:''} → 個体数 −${loss}（${Math.max(0,sp.pop)}）。`);
   sp.pa=0;
@@ -856,19 +1006,22 @@ function endPrey(){
  const pzs=S.sp.filter(sp=>has(sp,'poison')),pEat=sum(pzs.map(sp=>(sp.paLog||0)-(sp.blkLog||0))),pBlk=sum(pzs.map(sp=>sp.blkLog||0)),pt=pEat*2+pBlk;{if(pt){S.poisonPend=(S.poisonPend||0)+pt;G(`毒の種への捕食：食べられた ${pEat} 回・防いだ ${pBlk} 回。捕食者が学習し、次回の捕食者フェイズの捕食数が ${pt} 減る。`);}}
  if(alive().some(s=>s.def))S.defAnim=S.era;
  if(S.predNow)G(`この時代に捕食された個体数 ${S.predNow}（腐食性の種がいれば、次の時代のサイコロの餌に加わる）。`);
- const fin=()=>{const bef=alive(),zero=bef.filter(sp=>sp.pop<=0);kill();const orphan=bef.filter(sp=>!sp.alive&&!zero.includes(sp));
-  if(zero.length||orphan.length){render();extinctPop([['捕食のため',zero],['宿主を失ったため',orphan]],endEra);}else endEra();};
+ const fin=()=>{const saved=pheroSave(),bef=alive(),zero=bef.filter(sp=>sp.pop<=0);kill();const orphan=bef.filter(sp=>!sp.alive&&!zero.includes(sp));
+  const ex=()=>{if(zero.length||orphan.length){render();extinctPop([['捕食のため',zero],['宿主を失ったため',orphan]],endEra);}else endEra();};
+  if(saved.length){render();pheroPop(saved,ex);}else ex();};
  if(pt){render();poisonPop(pEat,pBlk,fin);}else fin();
 }
 const SURV=[6,9,12,15];
 const WARN='<svg viewBox="0 0 64 64" width="110" height="110" aria-hidden="true"><path d="M32 6 60 56H4z" fill="#b42318" stroke="#b42318" stroke-width="4" stroke-linejoin="round"/><path d="M32 24v14" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="47" r="3.6" fill="#fff"/></svg>';
 const LOCK='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const SHD='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="currentColor"/></svg>';
-const warnBlk=sp=>{if(!has(sp,'warn'))return 0;const n=nOf('warn');return n>=2?1:0;};
-function defSplit(sp,blk){const sh=Math.min(blk,has(sp,'shell')?2:0),wn=Math.min(blk-sh,warnBlk(sp)),ey=blk-sh-wn;return [sh&&`鞘翅で${sh}回`,wn&&`警告色で${wn}回`,ey&&`大きな複眼で${ey}回`].filter(Boolean).join('・');}
-function shields(sp,used){const src=[...(has(sp,'shell')?['鞘翅','鞘翅']:[]),...Array(warnBlk(sp)).fill('警告色'),...(has(sp,'eye')?['複眼']:[])];return `<span class="shds"><span class="mute">防御</span>${src.map((n,i)=>`<span class="shd${i<used?' on':''}" title="${n}">${SHD}<small>${n}</small></span>`).join('')}</span>`;}
-function faces(sp){const o=SURV[Math.min(3,sp.traits.length)];return Array.from({length:20},(_,i)=>i<o);}
-const survPct=sp=>SURV[Math.min(3,sp.traits.length)]*5;
+const warnBlk=sp=>{if(!has(sp,'warn')||(testMode&&has(sp,'lum')))return 0;const n=alive().filter(s=>has(s,'warn')&&!(testMode&&has(s,'lum'))).length;return n>=2?1:0;}; // テストプレイ：発光の種は警告色の数に入れない
+function defParts(sp,blk){const sh=Math.min(blk,has(sp,'shell')?2:0),wn=Math.min(blk-sh,warnBlk(sp)),bt=Math.min(blk-sh-wn,batesBlk(sp)),ns=Math.min(blk-sh-wn-bt,testMode?sp.nestSh||0:0),ey=blk-sh-wn-bt-ns;return {sh,wn,bt,ns,ey};}
+function defSplit(sp,blk){const d=defParts(sp,blk);return [d.sh&&`鞘翅で${d.sh}回`,d.wn&&`警告色で${d.wn}回`,d.bt&&`なりすましで${d.bt}回`,d.ns&&`営巣で${d.ns}回`,d.ey&&`大きな複眼で${d.ey}回`].filter(Boolean).join('・');}
+function shields(sp,used){if(testMode&&has(sp,'lum')&&!has(sp,'shell'))return '<span class="mute">発光：防御なし</span>';const src=testMode&&has(sp,'lum')?['鞘翅','鞘翅']:[...(has(sp,'shell')?['鞘翅','鞘翅']:[]),...Array(warnBlk(sp)).fill('警告色'),...Array(batesBlk(sp)).fill('なりすまし'),...Array(testMode?sp.nestSh||0:0).fill('営巣'),...(has(sp,'eye')?['複眼']:[])];return `<span class="shds"><span class="mute">防御</span>${src.map((n,i)=>`<span class="shd${i<used?' on':''}" title="${n}">${SHD}<small>${n}</small></span>`).join('')}</span>`;}
+const survN=sp=>Math.min(17,SURV[Math.min(3,sp.traits.length)]+(testMode&&has(sp,'det')?2:0));
+function faces(sp){const o=survN(sp);return Array.from({length:20},(_,i)=>i<o);}
+const survPct=sp=>survN(sp)*5;
 function rollMass(){
  S.phase='rolling';S.rollKind='mass';render();
  drumRoll(2.0);
@@ -876,7 +1029,7 @@ function rollMass(){
   for(const sp of alive()){
    if(has(sp,'dorm')){st('dorm','save',1);sp.res='休眠でやり過ごした';G(`${esc(sp.name)}：休眠して大量絶滅をやり過ごした。`);continue;}
    const f=faces(sp),k=Math.floor(Math.random()*20);sp.hit=k;
-   if(f[k]){sp.res='○ 生き残った';G(`${esc(sp.name)}：生存率 ${survPct(sp)}% → ○ 生き残った。`);}
+   if(f[k]){sp.res='○ 生き残った';G(`${esc(sp.name)}：生存率 ${survPct(sp)}% → ○ 生き残った。`);if(testMode&&has(sp,'det')&&sp.pop<6){const g=6-sp.pop;sp.pop+=g;sp.fx='+'+g;sp.res=`○ 生き残った（腐食性で +${g}）`;G(`${esc(sp.name)}（腐食性）：絶滅のあとの死がいを食べて、個体数 +${g}（${sp.pop}）。`);}}
    else{sp.res='× 絶滅';sp.pop=0;G(`${esc(sp.name)}：生存率 ${survPct(sp)}% → × 絶滅した。`);}
   }
   L('evo','大量絶滅で生き残るかどうかには、もっている性質の違いと偶然の両方が関わる。');
@@ -920,28 +1073,44 @@ function massPop(){
  $('#modal').classList.add('show');$('#okmr').onclick=()=>$('#modal').classList.remove('show');
 }
 function capPara(){for(const sp of alive())if(isPara(sp)){const h=byId(sp.host);if(h&&h.alive&&sp.pop>h.pop){const d=sp.pop-h.pop;sp.pop=h.pop;G(`${esc(sp.name)}（寄生）：宿主の${esc(h.name)}の個体数を超えた分 −${d}（${sp.pop}）。`);}}}
+// 共生器官の種が絶滅したら、同じ色の共生菌は手札からなくなる
+function micLost(sp,only,why){
+ if(!testMode)return;
+ for(const [o,m,c] of [['symA','micA','赤'],['symB','micB','青']]){
+  if(only&&only!==o)continue;
+  if(!has(sp,o)||alive().some(x=>x!==sp&&has(x,o)))continue;
+  const n=(S.mic||[]).filter(x=>x===m).length+S.hand.filter(x=>x===m).length+S.kept.filter(x=>x===m).length;
+  S.mic=(S.mic||[]).filter(x=>x!==m);S.hand=S.hand.filter(x=>x!==m);S.kept=S.kept.filter(x=>x!==m);
+  if(n)G(`${esc(sp.name)}${why||'の絶滅'}で、${c}の共生器官がなくなり、手札の${c}の共生菌 ${n}枚もなくなった。`);
+ }
+}
 function kill(){
  let ch=true;
  while(ch){ch=false;
   for(const sp of alive()){
-   if(sp.pop<=0){sp.alive=false;sp.pop=0;G(`${esc(sp.name)}は<b>絶滅</b>した。`);ch=true;}
-   else if(isPara(sp)&&!byId(sp.host).alive){sp.alive=false;sp.pop=0;sp.res='宿主の絶滅で絶滅';G(`${esc(sp.name)}は宿主を失い、<b>絶滅</b>した。`);ch=true;}
+   if(sp.pop<=0){sp.alive=false;sp.pop=0;G(`${esc(sp.name)}は<b>絶滅</b>した。`);micLost(sp);ch=true;}
+   else if(isPara(sp)&&!byId(sp.host).alive){sp.alive=false;sp.pop=0;sp.res='宿主の絶滅で絶滅';G(`${esc(sp.name)}は宿主を失い、<b>絶滅</b>した。`);micLost(sp);ch=true;}
   }
  }
 }
 function endEra(){
  kill();
  for(const sp of alive())sp.fx='';
+ if(testMode){
+  for(const sp of alive())if(has(sp,'song')&&sp.pop>=2&&sp.pop<6){sp.pop++;sp.fx='+1';st('song','born',1);G(`${esc(sp.name)}（発音）：鳴いて相手を呼び、個体数 +1（${sp.pop}）。`);}
+  for(const sp of alive())if(!has(sp,'dorm'))for(const [o,m] of [['symA','micA'],['symB','micB']])if(has(sp,o)){S.mic.push(m);G(`${esc(sp.name)}（${m==='micA'?'赤':'青'}の共生器官）：${m==='micA'?'赤':'青'}の「共生菌」のカードを得た。`);}
+ }
  for(const sp of alive()){for(const t of sp.traits)st(t,'pts',1);if(has(sp,'carn'))st('carn','pts',CARNPT);if(has(sp,'para'))st('para','pts',PARAPT);}
  const h={era:ERAS[S.era].n,...eraScore(),det:alive().map(sp=>({n:sp.name,sp:1,pop:sp.pop,tr:sp.traits.length,carn:has(sp,'carn')?CARNPT:0,para:has(sp,'para')?PARAPT:0}))};S.hist.push(h);
- G(`<b>${esc(h.era)}の得点 +${h.sub}</b>（個体数 ${h.pop}・形質 ${h.tr}・種 ${h.sp}${h.carn?`・肉食 ${h.carn}`:''}${h.para?`・寄生 ${h.para}`:''}）。累計 ${cum()}点。`);
+ G(`<b>${esc(h.era)}の得点 +${h.sub}</b>（個体数 ${h.pop}・形質 ${h.tr}・種 ${h.sp}${h.carn?`・肉食 ${h.carn}`:''}${h.para?`・寄生 ${h.para}`:''}${h.ex?`・営巣とフェロモン ${h.ex}`:''}）。累計 ${cum()}点。`);
  S.phase='end';render();se('era.mp3',.9);
- if(h.carn||h.para)setTimeout(()=>eraBonusPopup(h),700);
+ if(h.carn||h.para||h.nest)setTimeout(()=>eraBonusPopup(h),700);
 }
 function eraBonusPopup(h){
  const items=[];
  if(h.carn)items.push(['carn',`${h.carn/CARNPT}種 × ${CARNPT}点`,h.carn]);
  if(h.para)items.push(['para',`${h.para/PARAPT}種 × ${PARAPT}点`,h.para]);
+ if(h.nest)items.push(['nest',`${h.nest/2}種 × 2点`,h.nest]);
  $('#mbox').innerHTML=`<div style="text-align:center"><h2>${esc(h.era)}の時代ボーナス！</h2><div class="row" style="justify-content:center;gap:18px;margin:10px 0">${items.map(([t,l,v])=>`<div style="display:grid;justify-items:center;gap:6px;width:150px"><div style="display:inline-grid;place-items:center;width:110px;height:110px;border-radius:22px;background:${COL[t]}22">${icon(t,88)}</div><b>${esc(TR[t].n)}</b><span class="mute">${esc(l)}</span><span class="bigpt">+${v}点</span></div>`).join('')}</div><p class="mute">この時代の得点（+${h.sub}点）に含まれています。</p><button class="pri" id="okeb">つづける</button></div>`;
  $('#modal').classList.add('show');se('bonus.mp3',.9);$('#okeb').onclick=()=>$('#modal').classList.remove('show');
 }
@@ -950,13 +1119,16 @@ function finalPopup(){
  if(f.meta)items.push(['meta',`${nOf('meta')}種 × ${METAPT}点`,f.meta]);
  if(f.weap)items.push(['weapon',`${f.weap/WEAPPT}種 × ${WEAPPT}点`,f.weap]);
  if(f.warn)items.push(['warn',`${nOf('warn')}種`,f.warn]);
+ if(f.sym)items.push(['symA',`共生菌 ${f.sym/2}枚 × 2点`,f.sym]);
  $('#mbox').innerHTML=`<div style="text-align:center"><h2>クリアボーナス獲得！</h2><div class="row" style="justify-content:center;gap:18px;margin:10px 0">${items.map(([t,l,v])=>`<div style="display:grid;justify-items:center;gap:6px;width:150px"><div style="display:inline-grid;place-items:center;width:120px;height:120px;border-radius:22px;background:${COL[t]}22">${icon(t,96)}</div><b>${esc(TR[t].n)}</b><span class="mute">${esc(l)}</span><span class="bigpt">+${v}点</span></div>`).join('')}</div><button class="pri" id="okfin">結果を見る</button></div>`;
  $('#modal').classList.add('show');se('bonus.mp3',.9);$('#okfin').onclick=()=>end();
 }
-function next(){if(!alive().length||S.era===ERAS.length-1){if(!S.over){S.over=true;const f=finalBon();if(f.meta||f.weap||f.warn){finalPopup();return;}}end();return;}S.era++;startEra();}
+function next(){if(!alive().length||S.era===ERAS.length-1){if(!S.over){S.over=true;const f=finalBon();if(f.meta||f.weap||f.warn||f.sym){finalPopup();return;}}end();return;}S.era++;startEra();}
 function step(){
  const p=S.phase;
- if(p==='cards'){if(nOf('poll')&&alive().some(s=>!has(s,'poll')))startPoll();else rollFood();}
+ if(p==='cards'){S.mic=S.hand.filter(isMic);S.hand=S.hand.filter(t=>!isMic(t));
+  const go=()=>{phaseCalc();if(nOf('poll')&&alive().some(s=>!has(s,'poll')))startPoll();else rollFood();};
+  if(testMode&&!S.nestDone&&alive().some(s=>has(s,'nest'))){S.nestDone=true;nestFlow(alive().filter(s=>has(s,'nest')),go);}else go();}
  else if(p==='pollfeed'){if(bigPending().length){bigAuto();render();}if(pollLeft())confirmPop('送粉の餌が配分されていませんがよろしいですか？','配らなかった送粉の餌はなくなります。','このまま進む',endPoll);else endPoll();}
  else if(p==='feed'){
   if(bigPending().length){bigAuto();render();}
@@ -969,20 +1141,21 @@ function step(){
  else if(p==='massdone'){massBgmOff(false);kill();endEra();setTimeout(playBgm,2200);}
  else if(p==='end')next();
 }
-const CARNPT=4,PARAPT=2,WEAPPT=10,WARNPT=7,WARNPT3=12,METAPT=5,RANK=[100,70];
-function eraScore(){const a=alive(),r={pop:sum(a.map(s=>s.pop)),tr:sum(a.map(s=>s.traits.length)),sp:a.length,carn:nOf('carn')*CARNPT,para:nOf('para')*PARAPT};r.sub=r.pop+r.tr+r.sp+r.carn+r.para;return r;}
+let PARAPT=2;const CARNPT=4,WEAPPT=10,WARNPT=7,WARNPT3=12,METAPT=5,RANK=[100,70];
+function eraScore(){const a=alive(),r={pop:sum(a.map(s=>s.pop)),tr:sum(a.map(s=>s.traits.length)),sp:a.length,carn:nOf('carn')*CARNPT,para:nOf('para')*PARAPT,ex:testMode?(S.eraEx||0)+sum(a.map(s=>s.nestPts||0)):0,nest:testMode?sum(a.map(s=>s.nestPts||0)):0};r.sub=r.pop+r.tr+r.sp+r.carn+r.para+r.ex;return r;}
 const cum=()=>sum(S.hist.map(h=>h.sub));
 const cleared=()=>alive().length>0&&S.hist.length===ERAS.length;
-function finalBon(){return cleared()?{meta:nOf('meta')*METAPT,weap:alive().filter(sp=>has(sp,'weapon')&&sp.pop>=4).length*WEAPPT,warn:nOf('warn')>=3?WARNPT3:nOf('warn')>=2?WARNPT:0}:{meta:0,weap:0,warn:0};}
-function finalScore(){if(!alive().length)return 0;const f=finalBon();return cum()+f.meta+f.weap+f.warn;}
+function symPts(){if(!testMode)return 0;const m=S.mic||[];return (nOf('symA')?m.filter(x=>x==='micA').length*2:0)+(nOf('symB')?m.filter(x=>x==='micB').length*2:0);}
+function finalBon(){return cleared()?{meta:nOf('meta')*METAPT,weap:alive().filter(sp=>has(sp,'weapon')&&sp.pop>=4).length*WEAPPT,warn:nOf('warn')>=3?WARNPT3:nOf('warn')>=2?WARNPT:0,sym:symPts()}:{meta:0,weap:0,warn:0,sym:0};}
+function finalScore(){if(!alive().length)return 0;const f=finalBon();return cum()+f.meta+f.weap+f.warn+f.sym;}
 function stepLabel(){
  const p=S.phase;
- if(p==='cards'){if(S.dealing)return 'カードを配っています…';if(S.hostFor)return '宿主をえらぶ';if(S.lossFor)return '捨てる形質をえらぶ';if(S.rd)return '引き直すカードをえらぶ';if(S.hand.length)return `手札を使う（残り${S.hand.length}枚）`;return nOf('poll')&&alive().some(s=>!has(s,'poll'))?'送粉サイコロを振る':'餌の量を決める（サイコロ）';}
+ if(p==='cards'){if(S.dealing)return 'カードを配っています…';if(S.hostFor)return '宿主をえらぶ';if(S.lossFor)return '捨てる形質をえらぶ';if(S.rd)return '引き直すカードをえらぶ';if(S.hand.some(t=>!isMic(t)))return `手札を使う（残り${S.hand.filter(t=>!isMic(t)).length}枚）`;return nOf('poll')&&alive().some(s=>!has(s,'poll'))?'送粉サイコロを振る':'餌の量を決める（サイコロ）';}
  if(p==='rolling')return '…';
  if(p==='pollfeed')return '配り終えた → 餌の量へ';
  if(p==='feed')return '餌を配り終えた';
  if(p==='pred')return S.nd?`捕食者サイコロを${S.nd}個振る`:'捕食数を確かめる';
- if(p==='prey'){if(canPrey())return `捕食 あと ${remain()}`;if(!preyValid())return '擬態の種は最後に';return '捕食を確定する';}
+ if(p==='prey'){if(canPrey())return `捕食 あと ${remain()}`;if(!lumValid())return '発光の種が先';if(!preyValid())return '擬態の種は最後に';return '捕食を確定する';}
  if(p==='mass')return '生存サイコロを振る';
  if(p==='massdone')return '時代を終える';
  return !alive().length||S.era===ERAS.length-1?'結果を見る':'次の時代へ';
@@ -996,9 +1169,9 @@ function renderDice(spinning){
  const fn=foodN(),sp2=spinning&&S.rollKind==='food',sn=R&&!sp2?S.srolls.length:socDice();
  const vals=R||Array(fn).fill('?'),svals=R?S.srolls:Array(sn).fill('?');
  const dt=R&&!sp2?S.detUsed:nOf('det')*(S.lastPred+1),showDt=nOf('det')||(R&&!sp2&&S.detUsed);
- const food=R&&!sp2?sum(R)+sum(S.srolls)+cr+dt:'?';
+ const food=R&&!sp2?sum(R)+sum(S.srolls)+cr+dt+(S.nestFood||0):'?';
  const box=(l,v,c)=>`<span class="op">＋</span><span class="modb" style="color:${c};border-color:${c}"><span><small>${l}</small>+${v}</span></span>`;
- h+=`<div class="dgrp"><h3>餌の量 <span class="mute">サイコロ 0〜5 × ${fn}個</span></h3><div class="dset ${sp2?'spin':''}">${vals.map(v=>die('food',v)).join('<span class="op">＋</span>')}${svals.length?`<span class="op">＋</span>${svals.map(v=>die('soc',v)).join('<span class="op">＋</span>')}`:''}${cr?box('たくわえ',cr,'#8a5a1a'):''}${showDt?box('腐食性',dt,'#6e6556'):''}<span class="op">＝</span><span class="res">${food}</span></div>${svals.length?'<div class="mute">茶色：社会性サイコロ（1〜2）</div>':''}</div>`;
+ h+=`<div class="dgrp"><h3>餌の量 <span class="mute">サイコロ 0〜5 × ${fn}個</span></h3><div class="dset ${sp2?'spin':''}">${vals.map(v=>die('food',v)).join('<span class="op">＋</span>')}${svals.length?`<span class="op">＋</span>${svals.map(v=>die('soc',v)).join('<span class="op">＋</span>')}`:''}${cr?box('たくわえ',cr,'#8a5a1a'):''}${showDt?box('腐食性',dt,'#6e6556'):''}${S.nestFood?box('営巣',S.nestFood,'#8a6d3b'):''}<span class="op">＝</span><span class="res">${food}</span></div>${svals.length?'<div class="mute">茶色：社会性サイコロ（1〜2）</div>':''}</div>`;
  const aq=nOf('aqua');
  if(aq)h+=`<div class="dgrp"><h3>水生の餌</h3><div class="dset"><span class="modb" style="color:var(--wet);border-color:var(--wet)"><span><small>水生 ${aq}種</small>+${2*aq}</span></span><span class="op">＝</span><span class="res w">${2*aq}</span></div></div>`;
  $('#dice').innerHTML=h;
@@ -1042,13 +1215,20 @@ const dots=(n,eat=0,gone=0,born=0)=>`<span class="dots">${Array.from({length:Mat
   if(p==='pred'&&sp.alive&&sp.shield)body+=shields(sp,0);
   if(p==='prey'&&sp.alive){
    const blk=Math.min(sp.pa,sp.shield),loss=sp.pa-blk;if(canTake(sp))cls=' ok';
-   body+=`<span class="row" style="gap:6px">${sp.shield?shields(sp,blk):''}${has(sp,'mimic')&&nonMimicRoom()?'<span class="why">擬態：最後に選ぶ</span>':''}</span><span class="mini"><button data-p="${sp.id}" data-d="-1" ${sp.pa?'':'disabled'} aria-label="取り消す">−</button><button data-p="${sp.id}" data-d="1" ${canTake(sp)?'':'disabled'}>＋捕食</button></span>`;
+   body+=`<span class="row" style="gap:6px">${sp.shield?shields(sp,blk):''}${has(sp,'mimic')&&nonMimicRoom()?'<span class="why">擬態：最後に選ぶ</span>':''}${!has(sp,'lum')&&lumRoom()?'<span class="why">発光の種が先</span>':''}</span><span class="mini"><button data-p="${sp.id}" data-d="-1" ${sp.pa?'':'disabled'} aria-label="取り消す">−</button><button data-p="${sp.id}" data-d="1" ${canTake(sp)?'':'disabled'}>＋捕食</button></span>`;
   }
   if(['mass','massdone'].includes(p)||(p==='rolling'&&S.rollKind==='mass'))body+=has(sp,'dorm')?'<span class="gain">休眠：必ず生存</span>':`<span class="mute">生存率 ${survPct(sp)}%</span><span class="faces">${faces(sp).map((o,k)=>`<i class="${o?'ok':'ng'}${sp.hit===k?' hit':''}"></i>`).join('')}</span>`;
   if(sp.born&&sp.alive&&!['cards','food','feed','pollfeed','poll'].includes(p)&&!(p==='rolling'&&['food','poll'].includes(S.rollKind)))body+=`<span class="bornb">${icon('fert',18).replace(/style="color:[^"]*"/,'style="color:#fff"')}多産で +${sp.born}</span>`;
   if(sp.parLost&&!['cards','food','feed','pollfeed','poll'].includes(p)&&!(p==='rolling'&&['food','poll'].includes(S.rollKind)))body+=`<span class="parb">${icon('para',18).replace(/style="color:[^"]*"/,'style="color:#fff"')}寄生で −${sp.parLost}</span>`;
   if(sp.def&&['end','mass','massdone','rolling'].includes(p))body+=`<span class="defb">${SHD}${esc(sp.defBy)}防いだ！</span>`;
   if(has(sp,'dorm')&&sp.alive)body+=`<span class="lockb">${LOCK}休眠中：新しい形質を付けられない</span>`;
+  if(testMode&&sp.alive){
+   if(sp.phSt)body+=`<span class="gain">${sp.phSt==='gre'?'相変異：餌のサイコロ+1':'相変異：捕食数−2'}</span>`;
+   if(has(sp,'bates')&&['pred','prey'].includes(p)){const m=batesModel(sp);body+=`<span class="mute">なりすまし：モデル ${m?`${esc(m.name)}（${m.pop}）`:'なし'}</span>`;}
+   if(has(sp,'phero'))body+=`<span class="mute">フェロモン：${sp.pheroUsed?'使用済み':'1回だけ絶滅を防ぐ'}</span>`;
+   if(sp.nestPts)body+='<span class="gain">営巣：時代の終わりに+2点</span>';
+   if(has(sp,'lum')&&S.lumEra===S.era&&p==='cards')body+='<span class="mute">発光：この時代は喪失できない</span>';
+  }
   if(w)body+=`<span class="why">${esc(w)}</span>`;
   if(sp.res&&!['feed','pollfeed'].includes(p))body+=`<span class="${/−|×|絶滅|不足/.test(sp.res)?'loss':'gain'}">${esc(sp.res)}</span>`;
   if(!sp.alive)cls=' dead';
@@ -1068,7 +1248,7 @@ const dots=(n,eat=0,gone=0,born=0)=>`<span class="dots">${Array.from({length:Mat
 function render(){
  hideTip();
  const e=ERAS[S.era],p=S.phase,P=S.pick,now=eraScore();
- $('#score').innerHTML=`<div class="l1">${practice?'<span class="pracb">練習モード</span>':''}<span>累計 <b class="t">${cum()}</b>点</span><span>いまの個体数 ${now.pop}・形質 ${now.tr}</span><span class="mute2">時代の終わりに（個体数＋形質＋種の数＋ボーナス）が加算</span></div>${S.hist.length?`<div class="l2">${S.hist.map((h,i)=>`<span class="eh" tabindex="0" data-tip="era:${i}">${esc(h.era)} +${h.sub}</span>`).join('　')}</div>`:''}`;
+ $('#score').innerHTML=`<div class="l1">${testPlay?'<span class="pracb test">テストプレイ</span>':advMode?`<span class="pracb adv">上級モード${practice?'（練習）':''}</span>`:practice?'<span class="pracb">練習モード</span>':''}<span>累計 <b class="t">${cum()}</b>点</span><span>いまの個体数 ${now.pop}・形質 ${now.tr}</span><span class="mute2">時代の終わりに（個体数＋形質＋種の数＋ボーナス）が加算</span></div>${S.hist.length?`<div class="l2">${S.hist.map((h,i)=>`<span class="eh" tabindex="0" data-tip="era:${i}">${esc(h.era)} +${h.sub}</span>`).join('　')}</div>`:''}`;
  $('#strata').innerHTML=ERAS.map((x,i)=>`<div style="background:${x.c}" class="${i===S.era?'now':i<S.era?'past':''}">${esc(x.n)}<small>${x.tags.map(t=>t[0]==='!'?`<span class="x" tabindex="0" data-tip="!${esc(x.n)}">${esc(t.slice(1))}</span>`:`<span tabindex="0" data-tip="${esc(t)}">${esc(t)}</span>`).join('')}</small></div>`).join('');
  document.querySelectorAll('[data-tip]').forEach(el=>{el.onmouseenter=el.onfocus=()=>showTip(el);el.onmouseleave=el.onblur=hideTip;el.onclick=ev=>{ev.stopPropagation();$('#tip').style.display==='block'?hideTip():showTip(el);};});
  $('#era').innerHTML=`<div class="mute">${esc(e.t)}</div><h2>${esc(e.n)}</h2><div class="event"><b>${esc(e.ev)}</b>${esc(e.evt)}</div>${e.mass?'<p class="gnote">※ゲームでは形質が多いほど生き残りやすくしていますが、これは<b>ゲームだけの設定</b>です。実際の大量絶滅でそのような関係が示されているわけではありません。</p>':''}<p>${tg('env')}${esc(e.env)}</p><p>${tg('tp')}${esc(e.topic)}</p>`;
@@ -1079,14 +1259,14 @@ function render(){
  let st='';
  if(p==='pollfeed')st=`<p class="short">残りの送粉の餌 <span style="color:var(--poll)">${S.pfood}</span></p>`;
  if(p==='feed')st=`<p class="short">残り：<span style="color:var(--food)">餌 ${S.food}</span>${nOf('aqua')?`　<span style="color:var(--wet)">水生の餌 ${S.wet}</span>`:''}</p><button id="autof" class="autof" ${!bigPending().length&&S.food>0&&alive().some(sp=>!isPara(sp)&&!has(sp,'big')&&sp.eaten.length<need(sp))?'':'disabled'}>おまかせで餌を配る</button>`;
- if(['pred','prey'].includes(p)||(p==='rolling'&&S.rollKind==='pred')){const cp=S.cParts;st=`<div class="dgrp"><h3>捕食者サイコロ <span class="mute">目 ${PRED().join(' ')}</span></h3>${p==='pred'&&S.poisonPend?`<p class="bigcut" style="color:${COL.poison}">${icon('poison',18)}<b>毒の効果：捕食数 −${S.poisonPend}</b></p>`:''}${S.ndCut?`<p class="bigcut">合計個体数÷3 → ${S.ndBase}個　${icon('big',18)}<b>大型化で −${S.ndCut}個</b> → ${S.nd}個</p>`:''}<div class="pd" id="pd">${(S.pd.length?S.pd:Array(S.nd).fill('?')).map(v=>die('pred',v,44)).join('')}${Array(S.ndCut||0).fill(0).map(()=>`<span class="cutd">${die('pred','',44)}<span class="cx">${icon('big',26)}</span></span>`).join('')}</div></div>${p==='prey'&&cp?`<div class="predbig"><div class="pl">捕食数</div><div class="pn">${S.count}</div><div class="pf">出目 ${cp.raw}${cp.c?` ＋ 肉食 ${cp.c}`:''}${cp.so?` − 擬態 ${cp.so}`:''}${cp.pz?` − 毒 ${cp.pz}`:''}</div><div class="pr">${remain()?`あと <b>${remain()}</b> 匹を種に割り当てる`:'割り当て完了'}</div></div>`:''}`;}
- if(['mass','massdone'].includes(p)||(p==='rolling'&&S.rollKind==='mass'))st=`<p class="short">生存率　形質0：30%　1：45%　2：60%　3以上：75%</p><p class="mute">休眠の種は必ず生存</p>`;
+ if(['pred','prey'].includes(p)||(p==='rolling'&&S.rollKind==='pred')){const cp=S.cParts;st=`<div class="dgrp"><h3>捕食者サイコロ <span class="mute">目 ${PRED().join(' ')}</span></h3>${p==='pred'&&S.poisonPend?`<p class="bigcut" style="color:${COL.poison}">${icon('poison',18)}<b>毒の効果：捕食数 −${S.poisonPend}</b></p>`:''}${S.ndCut?`<p class="bigcut">合計個体数÷3 → ${S.ndBase}個　${icon('big',18)}<b>大型化で −${S.ndCut}個</b> → ${S.nd}個</p>`:''}<div class="pd" id="pd">${(S.pd.length?S.pd:Array(S.nd).fill('?')).map(v=>die('pred',v,44)).join('')}${Array(S.ndCut||0).fill(0).map(()=>`<span class="cutd">${die('pred','',44)}<span class="cx">${icon('big',26)}</span></span>`).join('')}</div></div>${p==='prey'&&cp?`<div class="predbig"><div class="pl">捕食数</div><div class="pn">${S.count}</div><div class="pf">出目 ${cp.raw}${cp.c?` ＋ 肉食 ${cp.c}`:''}${cp.sg?` ＋ 発音 ${cp.sg}`:''}${cp.so?` − 擬態 ${cp.so}`:''}${cp.ps?` − 相変異 ${cp.ps}`:''}${cp.pz?` − 毒 ${cp.pz}`:''}</div><div class="pr">${remain()?`あと <b>${remain()}</b> 匹を種に割り当てる`:'割り当て完了'}</div></div>`:''}`;}
+ if(['mass','massdone'].includes(p)||(p==='rolling'&&S.rollKind==='mass'))st=`<p class="short">生存率　形質0：30%　1：45%　2：60%　3以上：75%</p><p class="mute">休眠の種は必ず生存${testMode?'。腐食性の種は+10%（最大85%）':''}</p>`;
  if((p==='feed'||p==='pollfeed')&&bigPending().length)st+=`<button id="bigdone" class="autof" style="background:#5b5f66">大型化の種に残りを自動で配る</button>`;
  $('#status').innerHTML=st;
  {const bd=$('#bigdone');if(bd)bd.onclick=()=>{se();bigAuto();render();};}
  {const af=$('#autof');if(af)af.onclick=()=>{se();autoFeed();};}
  const b=$('#step');b.textContent=stepLabel();
- b.disabled=p==='rolling'||(p==='cards'&&(S.dealing||S.hand.length>0||!!S.rd||!!S.hostFor||!!S.lossFor))||(p==='prey'&&(canPrey()||!preyValid()));
+ b.disabled=p==='rolling'||(p==='cards'&&(S.dealing||S.hand.some(t=>!isMic(t))||!!S.rd||!!S.hostFor||!!S.lossFor))||(p==='prey'&&(canPrey()||!preyValid()));
  $('#guide').textContent=p==='cards'?(S.hostFor?'宿主をえらぶ':S.lossFor?'捨てる形質をタップ':S.mode?(S.mode==='keep'?'キープするカードを選択':S.mode==='redraw'?'引き直すカードを選択':'捨てるカードを選択'):P?(P.act==='trait'?'形質を付ける種をタップ（ドラッグでもよい）':P.act==='pop'?'個体数を増やす種をタップ':'形質を捨てる種をタップ'):''):p==='pollfeed'?'送粉の餌を配る':p==='feed'?'餌を配る':p==='prey'?'捕食を割り当てる（欠けた丸＝食べられる個体）':'';
  renderBoard();
  const card=(t,inner,cls='')=>`<div class="tc${cls}" data-ct="${t}" style="--cc:${COL[t]}"><div class="nm">${esc(TR[t].n)}</div>${PHOTO[t]?`<div class="art photo" style="background-image:url(${PHOTO[t]})"></div>`:`<div class="art">${icon(t)}</div>`}<div class="eff">${esc(TR[t].s)}</div>${TR[t].req?`<div class="req">条件：${esc(TR[TR[t].req].n)}</div>`:''}${inner}</div>`;
@@ -1095,7 +1275,7 @@ function render(){
  else{
   const sel=P?P.i:null,t0=sel!==null?S.hand[sel]:null,act=P?P.act:null,M=S.mode;
   const MT={split:'分岐する',pop:'個体数+1にする',loss:'喪失に使う',keep:'キープする',redraw:'引き直す'};
-  const acts=`<div class="cacts"><span class="mute">カードを1枚使って：</span><button data-mode="split" class="${M==='split'?'on':''}" ${busy||alive().length>=6?'disabled':''}>分岐</button><button data-mode="pop" class="${M==='pop'?'on':''}" ${busy?'disabled':''}>個体数+1</button><button data-mode="loss" class="${M==='loss'?'on':''}" ${busy||!alive().some(sp=>sp.traits.length)?'disabled':''}>喪失</button><span class="sep"></span><button data-mode="keep" class="${M==='keep'?'on':''}" ${busy||S.kept.length>=KEEPMAX?'disabled':''}>キープ（あと${KEEPMAX-S.kept.length}）</button><button data-mode="redraw" class="${M==='redraw'?'on':''}" ${busy||S.redraw?'disabled':''}>引き直し（${S.redraw?'済':'あと1回'}）</button></div>`;
+  const acts=`<div class="cacts"><span class="mute">カードを1枚使って：</span><button data-mode="split" class="${M==='split'?'on':''}" ${busy||alive().length>=6?'disabled':''}>分岐</button><button data-mode="pop" class="${M==='pop'?'on':''}" ${busy?'disabled':''}>個体数+1</button><button data-mode="loss" class="${M==='loss'?'on':''}" ${busy||!alive().some(sp=>sp.traits.length)?'disabled':''}>喪失</button><span class="sep"></span><button data-mode="keep" class="${M==='keep'?'on':''}" ${busy||S.kept.length>=KEEPMAX?'disabled':''}>キープ（あと${KEEPMAX-S.kept.length}）</button><button data-mode="redraw" class="${M==='redraw'?'on':''}" ${busy||S.redraw?'disabled':''}>引き直し（${S.redraw?'済':'あと1回'}）</button>${testMode&&nOf('lum')?`<button id="lumdraw" ${busy||M||S.lumUsed?'disabled':''}>発光（追加で1枚引く${S.lumUsed?'・済':''}）</button>`:''}</div>`;
   let bar='';
   if(S.hostFor||S.lossFor)bar=`<div class="actbar"><b>${S.hostFor?'寄生の宿主にする種をえらぶ':'捨てる形質をえらぶ（種の形質の ✕ を押す）'}</b><button id="undoP">やめる（カードを手札に戻す）</button></div>`;
   else if(M==='keep'){const room=KEEPMAX-S.kept.length,k=S.ksel?S.ksel.size:0;bar=`<div class="actbar"><b>キープするカードを選択（${room}枚まで）</b><button class="pri" id="kgo" ${k?'':'disabled'}>${k}枚キープする</button><button data-cancel>やめる</button></div>`;}
@@ -1107,10 +1287,11 @@ function render(){
  document.querySelectorAll('[data-mode]').forEach(x=>x.onclick=()=>{se();const m=x.dataset.mode;
   if(S.mode===m){S.mode=null;S.ksel=null;render();return;}
   const pi=S.pick?S.pick.i:null;S.pick=null;
-  if(m==='keep'){S.mode='keep';S.ksel=new Set(pi!==null?[pi]:[]);render();return;}
+  if(m==='keep'){S.mode='keep';S.ksel=new Set(pi!==null&&!isMic(S.hand[pi])?[pi]:[]);render();return;}
   if(pi!==null){S.mode=m;pickCard(pi);return;}
   S.mode=m;S.ksel=null;render();});
  const kg=$('#kgo');if(kg)kg.onclick=()=>{se();keepMany();};
+ {const ld=$('#lumdraw');if(ld)ld.onclick=()=>{if(S.lumUsed)return;se();const t=drawN(1)[0];S.hand.push(t);S.lumUsed=true;S.lumEra=S.era;S.pick=null;S.dealAnim={from:S.hand.length-1};G(`発光：山札から「${esc(TR[t].n)}」を追加で引いた。この時代は発光を喪失できない。`);render();dealSE(1);};}
  {const up=$('#undoP');if(up)up.onclick=()=>{se();undoPending();};}
  if(S.mode)document.querySelectorAll('.tc.pick[data-h]').forEach(x=>x.onclick=()=>{se();pickCard(+x.dataset.h);});
  document.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>{se();const i=S.pick.i,a=x.dataset.a;if(a==='split'){split(i);return;}S.pick={i,act:a};if(a==='trait'){const v=alive().filter(sp=>!why('trait',S.hand[i],sp));if(v.length===1){useCard(v[0].id);return;}}render();});
@@ -1131,10 +1312,10 @@ function render(){
 function end(){
  const a=alive(),f=finalBon(),c=cum(),tot=finalScore();
  if(!S.zkDone){S.zkDone=true;S.zkNew=zkAdd([...new Set(a.flatMap(sp=>livingMatch(sp.traits,lvR(sp)).list.map(x=>x.n)))]);
-  const got=zkGet(),sm=zkStar(),ns=LIVING.filter(([n])=>sm[n]).length,prev=ns-S.zkStarNew.length,q=[];
-  if(S.zkStarNew.length&&ns===LIVING.length)q.push(nx=>zkCompPopup(nx,true));
+  const got=zkGet(),sm=zkStar(),ns=LIV().filter(([n])=>sm[n]).length,prev=ns-S.zkStarNew.length,q=[];
+  if(S.zkStarNew.length&&ns===LIV().length)q.push(nx=>zkCompPopup(nx,true));
   else{const m=[15,10,5].find(m=>prev<m&&ns>=m);if(m)q.push(nx=>zkMilePopup(m,nx,ns));}
-  if(S.zkNew.length&&LIVING.every(([n])=>got[n]))q.push(nx=>zkCompPopup(nx));
+  if(S.zkNew.length&&LIV().every(([n])=>got[n]))q.push(nx=>zkCompPopup(nx));
   if(q.length){const run=i=>i<q.length?q[i](()=>run(i+1)):end();run(0);return;}}
  const rows=S.hist.map(h=>`<tr><td>${esc(h.era)}<br><span class="mute">個体数 ${h.pop}・形質 ${h.tr}・種 ${h.sp||0}${h.carn?`・肉食 ${h.carn}`:''}${h.para?`・寄生 ${h.para}`:''}</span></td><td class="n">+${h.sub}</td></tr>`).join('');
  $('#mbox').innerHTML=`<div class="mute">結果</div><h2>${a.length?`${a.length}種が現在まで生き抜いた`:'あなたの系統は途絶えた'}</h2>
@@ -1142,12 +1323,12 @@ function end(){
  <div class="spsum"><span>誕生した種 <b>${S.sp.length}</b></span><span>生き残った種 <b>${a.length}</b></span><span class="ex">絶滅した種 <b>${S.sp.length-a.length}</b></span></div>
  ${livingSection()}
  <div id="rankbox"><p class="mute" style="margin-top:14px">ランキングを読み込んでいます…</p></div>
- <details style="margin-top:10px"><summary>得点の内訳</summary><table>${rows}${a.length?`<tr><td>完全変態ボーナス（生き残った完全変態の種 1種につき${METAPT}点）</td><td class="n">+${f.meta}</td></tr><tr><td>武器形質ボーナス（個体数4以上の武器形質の種 1種につき${WEAPPT}点）</td><td class="n">+${f.weap}</td></tr><tr><td>警告色ボーナス（警告色の種が2種で${WARNPT}点・3種で${WARNPT3}点。いま ${nOf('warn')}種）</td><td class="n">+${f.warn}</td></tr>`:''}<tr><td><b>${a.length?'合計':'累計'}</b></td><td class="n"><b>${a.length?tot:c}</b></td></tr></table></details>
+ <details style="margin-top:10px"><summary>得点の内訳</summary><table>${rows}${a.length?`<tr><td>完全変態ボーナス（生き残った完全変態の種 1種につき${METAPT}点）</td><td class="n">+${f.meta}</td></tr><tr><td>武器形質ボーナス（個体数4以上の武器形質の種 1種につき${WEAPPT}点）</td><td class="n">+${f.weap}</td></tr><tr><td>警告色ボーナス（警告色の種が2種で${WARNPT}点・3種で${WARNPT3}点。いま ${nOf('warn')}種）</td><td class="n">+${f.warn}</td></tr>${f.sym?`<tr><td>共生菌ボーナス（共生菌1枚につき2点）</td><td class="n">+${f.sym}</td></tr>`:''}`:''}<tr><td><b>${a.length?'合計':'累計'}</b></td><td class="n"><b>${a.length?tot:c}</b></td></tr></table></details>
  ${a.length?'':'<p>地球の歴史でも、これまでに現れた種の大半は絶滅したと考えられている。</p>'}
  <p>時代の環境、生命史、遺伝学、進化発生学など、どれか一つだけでは進化を理解することはできない。プレイ中の「学びの記録」も読み返してみよう。</p>
  <div class="row" style="margin-top:12px"><button class="pri" id="again">もう一度あそぶ</button><button id="closeres">とじる（記録を見返す）</button></div>`;
  $('#modal').classList.add('show');
- $('#again').onclick=()=>{$('#modal').classList.remove('show');newGame(true);playBgm();};
+ $('#again').onclick=()=>{$('#modal').classList.remove('show');if(advMode&&!testPlay){newGame(false);render();advDeckPopup(()=>{$('#modal').classList.remove('show');S.waitStart=false;const f=S.onStart;S.onStart=null;if(f)f();});}else newGame(true);playBgm();};
  $('#closeres').onclick=()=>{$('#modal').classList.remove('show');render();};
  showRanking();
 }
@@ -1162,12 +1343,13 @@ async function rankView(){
  rankPanel(box,list,'','');
 }
 function cardList(){
- const rows=Object.entries(TR).map(([t,v])=>`<tr><td>${icon(t,40)}</td><td><b>${esc(v.n)}</b><br><span class="short">${esc(v.s)}</span></td><td>${esc(v.e)}${v.req?`<br><span class="mute">条件：${esc(TR[v.req].n)}</span>`:''}</td><td class="n">${v.extra?esc(v.extra):v.k+'枚'}</td></tr>`).join('');
- $('#mbox').innerHTML=`<h2>カードリスト</h2><p class="mute">山札は${DECK.length}枚。「大型化」と「送粉」は山札に入っておらず、石炭紀・白亜紀に1枚ずつ配られる。どのカードも、1枚消費して「分岐（個体数2・形質なしの新しい種をつくる）」「個体数+1」「喪失（種の形質を1つ捨てる）」に使うこともできる。1つの種がもてる形質は${MAXT}つまで。</p><table class="clist"><thead><tr><th></th><th>名称</th><th>効果</th><th class="n">枚数</th></tr></thead><tbody>${rows}</tbody></table><div class="row" style="margin-top:12px"><button class="pri" id="close">閉じる</button></div>`;
+ const LM={symA:{s:'時代ごとに同じ色の共生菌カードを得る',e:'赤と青の2種類がある（各1枚）。この形質をもったまま時代を終えるたび、同じ色の「共生菌」のカードを1枚得る（休眠をもつ種は得られない）。クリアしたとき、共生器官をもつ種が生き残っていれば、手札の同じ色の共生菌1枚につき2点。共生器官の種が絶滅したり、「喪失」で共生器官を捨てたりすると、同じ色の共生菌は手札からすべてなくなる。',extra:'2枚（赤・青 各1）'},micA:{s:'形質以外に使える・クリア時2点',e:'共生器官と同じ赤と青の2種類がある。形質としては付けられない。分岐・個体数+1・喪失には使える。使わなくても手札に残る（キープ枠は使わない）。クリアしたとき、同じ色の共生器官をもつ種が生き残っていれば、1枚につき2点。同じ色の共生器官の種が絶滅したり、共生器官を失ったりすると、なくなる。',extra:'共生器官から'}};
+ const rows=Object.entries(TR).filter(([t,v])=>(testMode||!v.trial)&&t!=='symB'&&t!=='micB').map(([t,v0])=>{const v=LM[t]?{...v0,...LM[t]}:v0,ic=LM[t]?`<span style="display:inline-flex;gap:2px">${icon(t,30)}${icon(t==='symA'?'symB':'micB',30)}</span>`:icon(t,40);return `<tr><td>${ic}</td><td><b>${esc(v.n)}</b>${v.trial?'<span class="advb">上級</span>':''}<br><span class="short">${esc(v.s)}</span></td><td>${esc(v.e)}${v.req?`<br><span class="mute">条件：${esc(TR[v.req].n)}</span>`:''}</td><td class="n">${v.extra?esc(v.extra):v.k+'枚'}</td></tr>`;}).join('');
+ $('#mbox').innerHTML=`<h2>カードリスト</h2><p class="mute">山札は${S&&S.deck&&(testPlay||advMode)?deckSrc().length:DECK.length}枚${testPlay?'（テストプレイ：上級カードを含む）':advMode&&S.advTypes?`（上級モード：今回の${S.advTypes.length}種類）`:''}。「大型化」と「送粉」は山札に入っておらず、石炭紀・白亜紀に1枚ずつ配られる。どのカードも、1枚消費して「分岐（個体数2・形質なしの新しい種をつくる）」「個体数+1」「喪失（種の形質を1つ捨てる）」に使うこともできる。1つの種がもてる形質は${MAXT}つまで。</p><table class="clist"><thead><tr><th></th><th>名称</th><th>効果</th><th class="n">枚数</th></tr></thead><tbody>${rows}</tbody></table><div class="row" style="margin-top:12px"><button class="pri" id="close">閉じる</button></div>`;
  $('#modal').classList.add('show');$('#close').onclick=backOrClose;
 }
 function rules(){
- $('#mbox').innerHTML=`<h2>ドキドキ進化ゲーム</h2><p class="mute" style="margin:-4px 0 8px">製作者：らいき</p>
+ $('#mbox').innerHTML=`<h2 id="ttl">ドキドキ進化ゲーム${advMode?'<span class="advb big">上級モード</span>':''}</h2><p class="mute" style="margin:-4px 0 8px">製作者：らいき</p>${advMode?'<p class="advnote">上級モード：上級カードを含む中から、ゲームごとに14種類のカードが選ばれて山札になる（翅・鞘翅・完全変態・休眠は必ず入る）。図鑑には新しい昆虫が加わる。ランキングは上級モード用。タイトルをもう一度押すと、ふつうのモードにもどる。</p>':''}
  <ol>
  <li><b>手札の選択</b>：基本、3枚のカードが配られる。すべてのカードを使う（形質にする・分岐（新たな種を増やす）・個体数＋1・喪失・キープ）。各時代1枚のみ、引き直しができる</li>
  <li><b>餌の量</b>：サイコロで決めて、種に配る</li>
@@ -1179,9 +1361,11 @@ function rules(){
  <div class="row"><button class="pri" id="start">はじめる</button>${S.waitStart&&player===null?'<button id="prac">練習モード（なまえ不要・記録なし）</button>':''}<button id="cl2">カードリスト</button><button id="rk2">ランキング</button><button id="zk2">図鑑</button></div>`;
  $('#modal').classList.add('show');
  const pn=$('#pname');if(pn){pn.value=draftName;const upd=()=>{draftName=pn.value;$('#start').disabled=!pn.value.trim();};upd();pn.oninput=upd;pn.focus();pn.onkeydown=ev=>{if(ev.key==='Enter'&&pn.value.trim())$('#start').click();};}
- const go=()=>{$('#modal').classList.remove('show');playBgm();render();if(S.waitStart){S.waitStart=false;const f=S.onStart;S.onStart=null;if(f)f();}};
- $('#start').onclick=()=>{if(pn){const v=pn.value.trim();if(!v){pn.focus();return;}player=[...v].slice(0,10).join('');}practice=false;go();};
- {const pr=$('#prac');if(pr)pr.onclick=()=>{practice=true;go();};}$('#cl2').onclick=cardList;$('#rk2').onclick=rankView;$('#zk2').onclick=zukanView;
+ const go0=()=>{$('#modal').classList.remove('show');playBgm();render();if(S.waitStart){S.waitStart=false;const f=S.onStart;S.onStart=null;if(f)f();}};
+ const go=()=>{if(advMode&&!testPlay&&S.advTypes)advDeckPopup(go0);else go0();};
+ {const tt=$('#ttl');if(tt&&S.waitStart)tt.onclick=()=>{advMode=!advMode;testMode=advMode;applyTestRules(advMode);S.advTypes=advMode?advPick():null;S.deck=shuffle(deckSrc());se('bonus.mp3',.7);if(pn)draftName=pn.value;rules();};}
+ $('#start').onclick=()=>{testPlay=false;testMode=advMode;if(pn){const v=pn.value.trim();if(!v){pn.focus();return;}if(v===TESTPASS){testPlay=true;testMode=true;advMode=false;S.advTypes=null;practice=true;player=null;applyTestRules(true);S.deck=shuffle(deckSrc());go();return;}player=[...v].slice(0,10).join('');}practice=false;go();};
+ {const pr=$('#prac');if(pr)pr.onclick=()=>{testPlay=false;testMode=advMode;practice=true;go();};}$('#cl2').onclick=cardList;$('#rk2').onclick=rankView;$('#zk2').onclick=zukanView;
 }
 $('#step').onclick=step;
 $('#reset').onclick=()=>{$('#modal').classList.remove('show');newGame();rules();};
