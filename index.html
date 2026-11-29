@@ -1378,7 +1378,7 @@ function cardList(){
  $('#mbox').innerHTML=`<h2>カードリスト</h2><p class="mute">山札は${S&&S.deck&&(testPlay||advMode)?deckSrc().length:DECK.length}枚${testPlay?'（テストプレイ：上級カードを含む）':advMode&&S.advTypes?`（上級モード：今回の${S.advTypes.length}種類）`:''}。「大型化」と「送粉」は山札に入っておらず、石炭紀・白亜紀に1枚ずつ配られる。どのカードも、1枚消費して「分岐（個体数2・形質なしの新しい種をつくる）」「個体数+1」「喪失（種の形質を1つ捨てる）」に使うこともできる。1つの種がもてる形質は${MAXT}つまで。</p><table class="clist"><thead><tr><th></th><th>名称</th><th>効果</th><th class="n">枚数</th></tr></thead><tbody>${rows}</tbody></table><div class="row" style="margin-top:12px"><button class="pri" id="close">閉じる</button></div>`;
  $('#modal').classList.add('show');$('#close').onclick=backOrClose;
 }
-function rules(){
+function rules(noFocus){
  $('#mbox').innerHTML=`<h2 id="ttl">ドキドキ進化ゲーム${advMode?'<span class="advb big">上級モード</span>':''}</h2><p class="mute" style="margin:-4px 0 8px">製作者：らいき</p>${advMode?'<p class="advnote">上級モード：上級カードを含む中から、ゲームごとに14種類のカードが選ばれて山札になる（翅・鞘翅・完全変態・休眠は必ず入る）。図鑑には新しい昆虫が加わる。ランキングは上級モード用。タイトルをもう一度押すと、ふつうのモードにもどる。</p>':''}
  <ol>
  <li><b>手札の選択</b>：基本、3枚のカードが配られる。すべてのカードを使う（形質にする・分岐（新たな種を増やす）・個体数＋1・喪失・キープ）。各時代1枚のみ、引き直しができる</li>
@@ -1390,12 +1390,12 @@ function rules(){
  ${S.waitStart&&player===null?`<p class="lecnote">※このゲームは講義用の課題です。</p><div class="namebox"><label for="pname"><b>なまえ</b>（10文字まで・ランキングに表示。入力するとはじめられます）</label><input id="pname" maxlength="10" placeholder="なまえを入れてね" autocomplete="off"></div>`:''}
  <div class="row"><button class="pri" id="start">はじめる</button>${S.waitStart&&player===null?'<button id="prac">練習モード（なまえ不要・記録なし）</button>':''}<button id="cl2">カードリスト</button><button id="rk2">ランキング</button><button id="zk2">図鑑</button></div>`;
  $('#modal').classList.add('show');
- const pn=$('#pname');if(pn){pn.value=draftName;const upd=()=>{draftName=pn.value;$('#start').disabled=!pn.value.trim();};upd();pn.oninput=upd;pn.focus();pn.onkeydown=ev=>{if(ev.key==='Enter'&&pn.value.trim())$('#start').click();};}
+ const pn=$('#pname');if(pn){pn.value=draftName;const upd=()=>{draftName=pn.value;$('#start').disabled=!pn.value.trim();};upd();pn.oninput=upd;if(!noFocus&&!matchMedia('(pointer:coarse)').matches)pn.focus();pn.onkeydown=ev=>{if(ev.key==='Enter'&&pn.value.trim())$('#start').click();};}
  const go0=()=>{$('#modal').classList.remove('show');playBgm();render();if(S.waitStart){S.waitStart=false;const f=S.onStart;S.onStart=null;if(f)f();}};
  const go=()=>{if(advMode&&!testPlay&&S.advTypes)advDeckPopup(go0);else go0();};
  {const tt=$('#ttl');if(tt&&S.waitStart)tt.onclick=()=>{advMode=!advMode;testMode=advMode;applyTestRules(advMode);S.advTypes=advMode?advPick():null;S.deck=shuffle(deckSrc());se('bonus.mp3',.7);if(pn)draftName=pn.value;
   let first=false;if(advMode){try{first=!localStorage.getItem('dokidoki-evo-adv-seen');localStorage.setItem('dokidoki-evo-adv-seen','1');}catch(e){}}
-  if(first)advFirstPopup(rules);else rules();};}
+  if(first)advFirstPopup(()=>rules(true));else rules(true);};}
  $('#start').onclick=()=>{testPlay=false;testMode=advMode;if(pn){const v=pn.value.trim();if(!v){pn.focus();return;}if(v===TESTPASS){testPlay=true;testMode=true;advMode=false;S.advTypes=null;practice=true;player=null;applyTestRules(true);S.deck=shuffle(deckSrc());go();return;}player=[...v].slice(0,10).join('');}practice=false;go();};
  {const pr=$('#prac');if(pr)pr.onclick=()=>{testPlay=false;testMode=advMode;practice=true;go();};}$('#cl2').onclick=cardList;$('#rk2').onclick=rankView;$('#zk2').onclick=zukanView;
 }
