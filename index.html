@@ -136,6 +136,7 @@ table.rank .you{font-size:11px;background:var(--acc);color:#fff;border-radius:6p
 .advb.big{font-size:14px;padding:2px 10px;vertical-align:4px}.advnote{background:light-dark(#efeaf9,#2b2740);border-radius:10px;padding:8px 12px;font-size:13px}
 #ttl{cursor:default;-webkit-user-select:none;user-select:none}
 .pracb.adv{background:#3b2f6b;color:#fff}
+button.advc{font:inherit;background:none;cursor:pointer}button.advc.off{opacity:.42;border-style:dashed}button.advc.on{background:light-dark(#fff,#1f1c18);box-shadow:0 0 0 2px var(--cc)}.advc.fix{opacity:.9}.pickhd{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:6px 0}
 .advdeck{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0;text-align:left}.advc{display:grid;justify-items:center;text-align:center;gap:2px;border:2px solid var(--cc);border-radius:12px;padding:8px;color:var(--cc)}.advc b{color:var(--ink,inherit)}.advc small{color:light-dark(#555,#bbb);font-size:11px}
 .zkna{font-size:11px;font-weight:700;color:#fff;background:#8a8a8a;border-radius:6px;padding:1px 6px;display:inline-block;margin-bottom:2px}.zk.lock.na{opacity:.6}
 .rmode{display:flex;gap:6px;margin:0 0 6px}.rmode button{border-radius:10px}.rmode button.on{background:#3b2f6b;color:#fff;border-color:#3b2f6b}
@@ -434,7 +435,7 @@ function bindCardTip(el){
 function eraTip(i){const h=S.hist[i];if(!h)return null;const rows=(h.det||[]).map(d=>`<tr><td>${esc(d.n)}</td><td>個体数 ${d.pop}＋形質 ${d.tr}＋種 1${d.carn?`＋肉食 ${d.carn}`:''}${d.para?`＋寄生 ${d.para}`:''}</td><td class="n">${d.pop+d.tr+1+d.carn+d.para}</td></tr>`).join('')+(h.ex?`<tr><td>フェロモン</td><td></td><td class="n">${h.ex}</td></tr>`:'');return [`${h.era}　+${h.sub}点`,rows?`<table class="etip">${rows}</table>`:'生き残った種がなく 0点'];}
 function showTip(el){const k=el.dataset.tip||'',t=k.startsWith('era:')?eraTip(+k.slice(4)):k.startsWith('card:')?cardTip(k.slice(5)):TIPS[k];if(!t)return;const tip=$('#tip');tip.innerHTML=`<b>${esc(t[0])}</b>${t[1]}`;tip.style.display='block';const r=el.getBoundingClientRect(),w=tip.offsetWidth;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';tip.style.top=(r.bottom+8)+'px';}
 function hideTip(){$('#tip').style.display='none';}
-let S,timer=null,soundOn=true,player=null,draftName='',practice=false,testMode=false,testPlay=false,advMode=false;
+let S,timer=null,soundOn=true,player=null,draftName='',practice=false,testMode=false,testPlay=false,advMode=false,advCustom=null;
 // testMode：試作カードのルールを使う（テストプレイと上級モード）。testPlay：合言葉のテストプレイ（記録なし）。advMode：上級モード
 // 上級モード：「はじめから」の画面でタイトルを押すと切りかわる。翅・鞘翅・完全変態・休眠＋ランダムで合計14種類のカードが山札になる
 const ADV_FIX=['wing','shell','meta','dorm'],ADV_N=14;
@@ -634,9 +635,47 @@ function advFirstPopup(next){
  <div class="row" style="justify-content:center;margin-top:10px"><button class="pri" id="advok">挑戦する</button></div></div>`;
  $('#modal').classList.add('show');compSE();$('#advok').onclick=next;
 }
+// 上級モードの練習：山札をランダムにするか、自分で選ぶか
+const CUSTOM_KEY='dokidoki-evo-custom-v1';
+function pracDeckChoice(go,back){
+ $('#mbox').innerHTML=`<div style="text-align:center"><h2>練習の山札</h2><p class="mute">上級モードの練習で使う山札の決め方を選ぶ。</p>
+ <div class="row" style="justify-content:center;flex-direction:column;align-items:stretch;max-width:360px;margin:12px auto">
+ <button class="pri" id="pdr">ランダム<br><small style="font-weight:400">${ADV_N}種類をランダムに選ぶ</small></button>
+ <button id="pdc">カスタム<br><small>固定の${ADV_FIX.length}種類＋自分で選ぶ${ADV_N-ADV_FIX.length}種類</small></button>
+ <button id="pdb">もどる</button></div></div>`;
+ $('#modal').classList.add('show');
+ $('#pdr').onclick=()=>{se();go();};
+ $('#pdc').onclick=()=>{se();customDeckPicker(go,()=>pracDeckChoice(go,back));};
+ $('#pdb').onclick=()=>{se();back();};
+}
+function customDeckPicker(go,back){
+ const N=ADV_N-ADV_FIX.length,pool=ADV_POOL();
+ let sel=[];try{sel=JSON.parse(localStorage.getItem(CUSTOM_KEY)||'[]').filter(t=>pool.includes(t)).slice(0,N);}catch(e){}
+ const card=(t,cls)=>{const k=t==='sym'?'symA':t;return `<button class="advc ${cls}" data-t="${t}" data-ct="${k}" style="--cc:${COL[k]}">${t==='sym'?`<span style="display:inline-flex">${icon('symA',30)}${icon('symB',30)}</span>`:icon(k,36)}<b>${esc(TR[k].n)}${TR[k].trial?'<span class="advb">上級</span>':''}</b><small>${esc(t==='sym'?'時代ごとに同じ色の共生菌カードを得る':TR[k].s)}</small><span class="mute">${cls==='fix'?'必ず入る':cardsOf(t).length+'枚'}</span></button>`;};
+ const draw=()=>{
+  const bad=sel.includes('bates')&&!sel.includes('poison')&&!sel.includes('warn');
+  const ok=sel.length===N&&!bad;
+  $('#mbox').innerHTML=`<div style="text-align:center"><h2>カスタム山札</h2><p class="mute">固定の${ADV_FIX.length}種類に加えて、${N}種類を選ぶ（<b id="pcnt">${sel.length}</b>／${N}）。</p>
+  <div class="advdeck">${ADV_FIX.map(t=>card(t,'fix')).join('')}</div>
+  <div class="advdeck">${pool.map(t=>card(t,sel.includes(t)?'on':'off')).join('')}</div>
+  ${bad?'<p class="why">「なりすまし」を入れるときは、モデルになる「毒」か「警告色」も入れる。</p>':''}
+  <p class="mute" style="font-size:12px">「大型化」と「送粉」は、いつもどおり石炭紀・白亜紀にもらえる。</p>
+  <div class="pickhd"><button id="pcr">残りをランダムで選ぶ</button><button id="pcc">選択をすべて外す</button></div>
+  <div class="pickhd"><button id="pcb">もどる</button><button class="pri" id="pcgo" ${ok?'':'disabled'}>この山札ではじめる</button></div></div>`;
+  document.querySelectorAll('.advc[data-ct]').forEach(bindCardTip);
+  document.querySelectorAll('button.advc[data-t]:not(.fix)').forEach(b=>b.onclick=()=>{const t=b.dataset.t;if(sel.includes(t))sel=sel.filter(x=>x!==t);else if(sel.length<N)sel.push(t);else return;se();hideTip();draw();});
+  $('#pcr').onclick=()=>{se();hideTip();const rest=shuffle(pool.filter(t=>!sel.includes(t)));while(sel.length<N&&rest.length)sel.push(rest.pop());
+   if(sel.includes('bates')&&!sel.includes('poison')&&!sel.includes('warn')){const k=sel.findIndex(t=>t!=='bates');sel[k]=Math.random()<.5?'poison':'warn';}draw();};
+  $('#pcc').onclick=()=>{se();hideTip();sel=[];draw();};
+  $('#pcb').onclick=()=>{se();hideTip();back();};
+  $('#pcgo').onclick=()=>{if(!ok)return;hideTip();try{localStorage.setItem(CUSTOM_KEY,JSON.stringify(sel));}catch(e){}
+   advCustom=[...ADV_FIX,...sel];newGame();go();};
+ };
+ $('#modal').classList.add('show');draw();
+}
 function advDeckPopup(next,label){
  const ts=S.advTypes||[];
- $('#mbox').innerHTML=`<div style="text-align:center"><h2>今回の山札（${ts.length}種類・${deckSrc().length}枚）</h2><p class="mute">上級モードでは、ゲームごとに山札のカードが変わる。</p>
+ $('#mbox').innerHTML=`<div style="text-align:center"><h2>今回の山札（${ts.length}種類・${deckSrc().length}枚）</h2><p class="mute">${S.custom?'練習用に選んだ山札。':'上級モードでは、ゲームごとに山札のカードが変わる。'}</p>
  <div class="advdeck">${ts.map(t=>{const k=t==='sym'?'symA':t;return `<div class="advc" data-ct="${k}" style="--cc:${COL[k]}">${t==='sym'?`<span style="display:inline-flex">${icon('symA',34)}${icon('symB',34)}</span>`:icon(k,40)}<b>${esc(TR[k].n)}${TR[k].trial?'<span class="advb">上級</span>':''}</b><small>${esc(t==='sym'?'時代ごとに同じ色の共生菌カードを得る':TR[k].s)}</small><span class="mute">${cardsOf(t).length}枚</span></div>`;}).join('')}</div>
  <p class="mute" style="font-size:12px">「大型化」と「送粉」は、いつもどおり石炭紀・白亜紀にもらえる。</p><button class="pri" id="advgo">${label||'はじめる'}</button></div>`;
  $('#modal').classList.add('show');document.querySelectorAll('.advc[data-ct]').forEach(bindCardTip);$('#advgo').onclick=()=>{hideTip();next();};
@@ -702,7 +741,7 @@ function addSp(traits,pop){const id=S.next++;const sp={id,name:'種'+'ABCDEFGHIJ
 function newGame(auto){massBgmOff(false);
  clearInterval(timer);
  S={era:0,deck:[],hand:[],kept:[],sp:[],next:1,phase:'cards',pick:null,hostFor:null,lossFor:null,rd:null,redraw:false,rolls:null,poll:null,food:0,wet:0,pfood:0,carryUsed:0,pd:[],nd:0,count:0,learn:[],game:[],hist:[],lastPred:0,predNow:0,seen:new Set()};
- S.advTypes=advMode&&!testPlay?advPick():null;S.deck=shuffle(deckSrc());
+ S.custom=!!(advMode&&!testPlay&&advCustom);S.advTypes=advMode&&!testPlay?(advCustom||advPick()):null;advCustom=null;S.deck=shuffle(deckSrc());
  S.waitStart=!auto;S.poisonPend=0;S.stat={};S.used=new Set();S.mic=[];S.lumEra=-1;addSp([],2);startEra();
 }
 function startEra(){
@@ -1362,7 +1401,7 @@ function render(){
  {const dv=$('#deckv');if(dv)dv.style.display=advMode&&!testPlay&&S.advTypes&&!S.waitStart?'':'none';}
  hideTip();
  const e=ERAS[S.era],p=S.phase,P=S.pick,now=eraScore();
- $('#score').innerHTML=`<div class="l1">${testPlay?'<span class="pracb test">テストプレイ</span>':advMode?`<span class="pracb adv">上級モード${practice?'（練習）':''}</span>`:practice?'<span class="pracb">練習モード</span>':''}<span>累計 <b class="t">${cum()}</b>点</span><span>いまの個体数 ${now.pop}・形質 ${now.tr}</span><span class="mute2">時代の終わりに（個体数＋形質＋種の数＋ボーナス）が加算</span></div>${S.hist.length?`<div class="l2">${S.hist.map((h,i)=>`<span class="eh" tabindex="0" data-tip="era:${i}">${esc(h.era)} +${h.sub}</span>`).join('　')}</div>`:''}`;
+ $('#score').innerHTML=`<div class="l1">${testPlay?'<span class="pracb test">テストプレイ</span>':advMode?`<span class="pracb adv">上級モード${practice?(S.custom?'（練習・カスタム）':'（練習）'):''}</span>`:practice?'<span class="pracb">練習モード</span>':''}<span>累計 <b class="t">${cum()}</b>点</span><span>いまの個体数 ${now.pop}・形質 ${now.tr}</span><span class="mute2">時代の終わりに（個体数＋形質＋種の数＋ボーナス）が加算</span></div>${S.hist.length?`<div class="l2">${S.hist.map((h,i)=>`<span class="eh" tabindex="0" data-tip="era:${i}">${esc(h.era)} +${h.sub}</span>`).join('　')}</div>`:''}`;
  $('#strata').innerHTML=ERAS.map((x,i)=>`<div style="background:${x.c}" class="${i===S.era?'now':i<S.era?'past':''}">${esc(x.n)}<small>${x.tags.map(t=>t[0]==='!'?`<span class="x" tabindex="0" data-tip="!${esc(x.n)}">${esc(t.slice(1))}</span>`:`<span tabindex="0" data-tip="${esc(t)}">${esc(t)}</span>`).join('')}</small></div>`).join('');
  document.querySelectorAll('[data-tip]').forEach(el=>{el.onmouseenter=el.onfocus=()=>showTip(el);el.onmouseleave=el.onblur=hideTip;el.onclick=ev=>{ev.stopPropagation();$('#tip').style.display==='block'?hideTip():showTip(el);};});
  $('#era').innerHTML=`<div class="mute">${esc(e.t)}</div><h2>${esc(e.n)}</h2><div class="event"><b>${esc(e.ev)}</b>${esc(e.evt)}</div>${e.mass?'<p class="gnote">※ゲームでは形質が多いほど生き残りやすくしていますが、これは<b>ゲームだけの設定</b>です。実際の大量絶滅でそのような関係が示されているわけではありません。</p>':''}<p>${tg('env')}${esc(e.env)}</p><p>${tg('tp')}${esc(e.topic)}</p>`;
@@ -1481,7 +1520,7 @@ function rules(noFocus){
   let first=false;if(advMode){try{first=!localStorage.getItem('dokidoki-evo-adv-seen');localStorage.setItem('dokidoki-evo-adv-seen','1');}catch(e){}}
   if(first)advFirstPopup(()=>rules(true));else rules(true);};}
  $('#start').onclick=()=>{testPlay=false;testMode=advMode;if(pn){const v=pn.value.trim();if(!v){pn.focus();return;}if(v===TESTPASS){testPlay=true;testMode=true;advMode=false;practice=true;player=null;applyTestRules(true);newGame();go();return;}player=[...v].slice(0,10).join('');}practice=false;go();};
- {const pr=$('#prac');if(pr)pr.onclick=()=>{testPlay=false;testMode=advMode;practice=true;go();};}$('#cl2').onclick=cardList;$('#rk2').onclick=rankView;$('#zk2').onclick=zukanView;
+ {const pr=$('#prac');if(pr)pr.onclick=()=>{testPlay=false;testMode=advMode;practice=true;if(advMode)pracDeckChoice(go,()=>rules(true));else go();};}$('#cl2').onclick=cardList;$('#rk2').onclick=rankView;$('#zk2').onclick=zukanView;
 }
 $('#step').onclick=step;
 $('#reset').onclick=()=>{$('#modal').classList.remove('show');newGame();rules();};
