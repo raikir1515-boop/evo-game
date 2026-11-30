@@ -374,7 +374,7 @@ const TR={
  // ↓ 試作カード（テストプレイのときだけ山札に入る）
  lum:{n:'発光',s:'2枚引いて1枚選べる・鞘翅以外の防御を失い先に捕食される',k:0,trial:1,extra:'2枚',g:'',req:null,e:'1時代に1回、山札から2枚引いて、1枚を選んで手札に加えられる（もう1枚は山札の下へ。付けた時代から使える。使った時代は「喪失」できない）。捕食は、発光の種から先に割り当てる。この種は鞘翅以外の防御を失う。警告色をもっていても、この種は警告色で防御できない。ただし、「警告色の種が2種以上」の数と、クリア時の警告色のボーナスでは、警告色の種として数える。「擬態」をもつ種には付けられない。',learn:'ホタルなどは光で異性に合図を送る。光は、捕食者にも目立つ。'},
  phase:{n:'相変異',s:'最多ならサイコロ+1・最少なら捕食数−2',k:0,trial:1,extra:'2枚',g:'',req:null,e:'給餌の前に、この種の個体数がほかのどの種よりも多い（または6の）とき、餌のサイコロが1個増える。ほかのどの種よりも少ない（または1の）とき、この時代の捕食数が2減る。どちらでもないときと、種がこの1種だけのときは、効果がない。「多産」「発音」「寄生」をもつ種には付けられない。',learn:'トノサマバッタなどは、混み合うと体の色や行動が変わる（相変異）。同じ遺伝子をもっていても、環境によって姿や性質が変わることがある。'},
- song:{n:'発音',s:'捕食数+1・個体数+1（2種以上で+2）',k:0,trial:1,extra:'3枚',cnt:3,g:'',req:null,e:'この種がいると、捕食数が1増える（何種いても1）。時代の終わりに、この種の個体数が2以上なら、個体数が1増える。発音の種が2種以上いると合唱し、それぞれ2増える（上限は6）。「寄生」「相変異」をもつ種には付けられない。',learn:'コオロギなどのオスは、鳴いて異性を呼ぶ。その音は、捕食者にも聞かれてしまう。'},
+ song:{n:'発音',s:'捕食数+1・個体数+1（2種以上で+2）',k:0,trial:1,extra:'3枚',cnt:3,g:'',req:null,e:'この種がいると、捕食数が1増える（何種いても1）。時代の終わりに、この種の個体数が1増える。発音の種が2種以上いると合唱し、それぞれ2増える（上限は6）。個体数が1の種は増えない。「寄生」「相変異」をもつ種には付けられない。',learn:'コオロギなどのオスは、鳴いて異性を呼ぶ。その音は、捕食者にも聞かれてしまう。'},
  nest:{n:'営巣',s:'自分を1減らして巣の効果を選択（個体数1では使えない）',k:0,trial:1,extra:'2枚',g:'',req:null,e:'給餌の前に、この種の個体数を1減らすと、次の中から1つを選べる：サイコロの餌+3／この時代、この種への捕食を3回防ぐ／時代の終わりに、この種の個体数+2（上限は6）。個体数が1のときは使えない。「寄生」をもつ種には付けられない。',learn:'巣をつくると、餌をたくわえたり、子を敵から守ったりしやすくなる。'},
  bates:{n:'なりすまし',s:'モデルより少なければ捕食を2回防ぐ',k:0,trial:1,extra:'2枚',g:'',req:null,e:'「毒」か「警告色」をもつほかの種のうち、個体数がいちばん多い種が「モデル」になる（同数ならランダム）。モデルは時代のはじめと、この形質を付けたときに決まり、その時代のあいだは変わらない。この種の個体数がモデルより少ないとき、捕食を2回防ぐ。「発光」をもつ種では効果がない。「毒」「警告色」「擬態」をもつ種には付けられない。',learn:'毒のあるハチなどに似た姿の昆虫は、毒がなくても襲われにくい（ベイツ型擬態）。まねる側が多くなりすぎると、だましが効きにくくなると考えられている。'},
  phero:{n:'フェロモン',s:'1回だけ絶滅を防ぎ+5点',k:0,trial:1,extra:'2枚',g:'',req:null,e:'餌不足・捕食・寄生でこの種の個体数が0になるとき、1回だけ個体数1で生き残り、5点もらえる（大量絶滅には効かない）。',learn:'においで遠くの異性を見つけられると、子を残せる可能性が高まる。'},
@@ -1324,15 +1324,16 @@ const dots=(n,eat=0,gone=0,born=0)=>`<span class="dots">${Array.from({length:Mat
   if(testMode&&sp.alive){
    if(has(sp,'phase')){const [k,why]=sp.phSt?[sp.phSt,sp.phWhy]:phaseJudge(sp),pre=sp.phSt?'':'いまなら';
     body+=k==='gre'?`<span class="gain">相変異：${pre}餌のサイコロ+1</span>`:k==='sol'?`<span class="gain">相変異：${pre}捕食数−2</span>`:`<span class="mute">相変異：${pre}効果なし（${why}）</span>`;}
-   {const mm=alive().filter(o=>has(o,'bates')&&batesModel(o)===sp);if(mm.length)body+=`<span class="mute" style="display:inline-flex;align-items:center;gap:4px">${icon('bates',18)}モデル（${mm.map(o=>esc(o.name)).join('・')}のなりすまし）</span>`;}
+   {const mm=alive().filter(o=>has(o,'bates')&&batesModel(o)===sp);if(mm.length)body+=`<span class="mute" style="display:inline-flex;align-items:center;gap:4px">${icon('bates',18)}${mm.map(o=>esc(o.name)).join('・')}のモデル</span>`;}
    if(testMode&&has(sp,'det')&&has(sp,'dorm'))body+='<span class="why">腐食性：休眠のため大量絶滅の効果なし</span>';
    if(testMode&&S.pick&&has(sp,'det')&&S.hand[S.pick.i]==='dorm'&&!why('trait','dorm',sp))body+='<span class="why">休眠を付けると、腐食性の大量絶滅の効果がなくなる</span>';
+   if(testMode&&has(sp,'song')&&sp.pop<2)body+='<span class="why">発音：個体数が1なので増えない</span>';
    if(has(sp,'lum')&&has(sp,'eye'))body+='<span class="why">複眼：発光のため効果なし</span>';
    if(has(sp,'lum')&&has(sp,'warn'))body+='<span class="why">警告色：発光のため防御できない（2種以上の数とボーナスには入る）</span>';
    if(S.pick&&has(sp,'lum')&&S.hand[S.pick.i]==='eye'&&!why('trait','eye',sp))body+='<span class="why">発光のため、付けても効果がない</span>';
    if(S.pick&&has(sp,'lum')&&S.hand[S.pick.i]==='warn'&&!why('trait','warn',sp))body+='<span class="why">発光のため防御できない（2種以上の数とボーナスには入る）</span>';
    if(has(sp,'bates')&&has(sp,'lum'))body+='<span class="why">なりすまし：発光のため効果なし</span>';
-   else if(has(sp,'bates')){const m=batesModel(sp);body+=m?`<span class="mute">なりすまし：モデル ${esc(m.name)}（${m.pop}）</span>`:(alive().some(o=>o!==sp&&isModelCand(o))?'<span class="why">なりすまし：モデルがいない（効果なし・モデルは次の時代のはじめに決まる）</span>':'<span class="why">なりすまし：モデルがいない（効果なし）</span>');}
+   else if(has(sp,'bates')){const m=batesModel(sp);body+=m?(sp.pop>=m.pop?`<span class="why">なりすまし：個体数がモデル（${esc(m.name)}・${m.pop}）以上のため防御できない</span>`:`<span class="mute">なりすまし：モデル ${esc(m.name)}（${m.pop}）</span>`):(alive().some(o=>o!==sp&&isModelCand(o))?'<span class="why">なりすまし：モデルがいない（効果なし・モデルは次の時代のはじめに決まる）</span>':'<span class="why">なりすまし：モデルがいない（効果なし）</span>');}
    if(S.pick&&S.hand[S.pick.i]==='bates'&&!why('trait','bates',sp)&&has(sp,'lum'))body+='<span class="why">発光のため、付けても効果がない</span>';
    else if(S.pick&&S.hand[S.pick.i]==='bates'&&!why('trait','bates',sp)&&!alive().some(o=>o!==sp&&isModelCand(o)))body+='<span class="why">モデル（毒か警告色の種）がいない：付けられるが、今は効果なし</span>';
    if(has(sp,'phero'))body+=`<span class="mute">フェロモン：${sp.pheroUsed?'使用済み':'1回だけ絶滅を防ぐ'}</span>`;
