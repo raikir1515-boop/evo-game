@@ -1502,7 +1502,7 @@ function cardList(){
  $('#modal').classList.add('show');$('#close').onclick=backOrClose;
 }
 function rules(noFocus){
- $('#mbox').innerHTML=`<h2 id="ttl">ドキドキ進化ゲーム${advMode?'<span class="advb big">上級モード</span>':''}</h2><p class="mute" style="margin:-4px 0 8px">製作者：らいき</p>${advMode?'<p class="advnote">上級モード：上級カードを含む中から、ゲームごとに14種類のカードが選ばれて山札になる（翅・鞘翅・完全変態・休眠は必ず入る）。図鑑には新しい昆虫が加わる。ランキングは上級モード用。タイトルをもう一度押すと、ふつうのモードにもどる。</p>':''}
+ $('#mbox').innerHTML=`<h2 id="ttl">ドキドキ進化ゲーム${advMode?'<span class="advb big">上級モード</span>':''}</h2><p class="mute" style="margin:-4px 0 8px">製作者：らいき</p>${advMode?'<p class="advnote">上級モード：上級カードを含む中から、ゲームごとに14種類のカードが選ばれて山札になる（翅・鞘翅・完全変態・休眠は必ず入る）。図鑑には新しい昆虫が加わる。ランキングは上級モード用。練習モードでは、山札をランダムにするか、自分で選ぶ（カスタム）かを選べる。タイトルをもう一度押すと、ふつうのモードにもどる。</p>':''}
  <ol>
  <li><b>手札の選択</b>：基本、3枚のカードが配られる。すべてのカードを使う（形質にする・分岐（新たな種を増やす）・個体数＋1・喪失・キープ）。各時代1枚のみ、引き直しができる</li>
  <li><b>餌の量</b>：サイコロで決めて、種に配る</li>
@@ -1511,7 +1511,7 @@ function rules(noFocus){
  <p class="mute" style="margin-top:-4px">細かいルールはゲーム画面の「①手札」などをタップ</p>
  <p><b>得点</b>：時代の終わりごとに「個体数＋形質の数＋種の数＋ボーナス」を足していく。すべての種が絶滅すると0点。</p>
  ${S.waitStart&&player===null?`<p class="lecnote">※このゲームは講義用の課題です。</p><div class="namebox"><label for="pname"><b>なまえ</b>（10文字まで・ランキングに表示。入力するとはじめられます）</label><input id="pname" maxlength="10" placeholder="なまえを入れてね" autocomplete="off"></div>`:''}
- <div class="row"><button class="pri" id="start">はじめる</button>${S.waitStart&&player===null?'<button id="prac">練習モード（なまえ不要・記録なし）</button>':''}<button id="cl2">カードリスト</button><button id="rk2">ランキング</button><button id="zk2">図鑑</button></div>`;
+ <div class="row"><button class="pri" id="start">はじめる</button>${S.waitStart&&player===null?`<button id="prac">練習モード（なまえ不要・記録なし${advMode?'・カスタム':''}）</button>`:''}<button id="cl2">カードリスト</button><button id="rk2">ランキング</button><button id="zk2">図鑑</button></div>`;
  $('#modal').classList.add('show');
  const pn=$('#pname');if(pn){pn.value=draftName;const upd=()=>{draftName=pn.value;$('#start').disabled=!pn.value.trim();};upd();pn.oninput=upd;if(!noFocus&&!matchMedia('(pointer:coarse)').matches)pn.focus();pn.onkeydown=ev=>{if(ev.key==='Enter'&&pn.value.trim())$('#start').click();};}
  const go0=()=>{$('#modal').classList.remove('show');playBgm();render();if(S.waitStart){S.waitStart=false;const f=S.onStart;S.onStart=null;if(f)f();}};
