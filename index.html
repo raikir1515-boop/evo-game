@@ -727,8 +727,8 @@ async function showRanking(){
  rankPanel($('#rkin'),res.list,String(S.rec.id),'');
 }
 const bgm=document.getElementById('bgm');bgm.volume=.35;
-function playBgm(){if(!soundOn)return;try{const p=bgm.play();if(p)p.catch(()=>{});}catch(e){}}
-function se(f='se.mp3',v=.8){if(!soundOn)return;try{const a=new Audio(f);a.volume=v;const p=a.play();if(p)p.catch(()=>{});}catch(e){}}
+function playBgm(){if(!soundOn||document.hidden)return;try{const p=bgm.play();if(p)p.catch(()=>{});}catch(e){}}
+function se(f='se.mp3',v=.8){if(!soundOn||document.hidden)return;try{const a=new Audio(f);a.volume=v;const p=a.play();if(p)p.catch(()=>{});}catch(e){}}
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 const L=(k,h)=>S.learn.unshift(`<p>${tg(k)}${h}</p>`);
@@ -763,13 +763,13 @@ function startEra(){
 }
 function dealSE(n){if(!soundOn)return;try{const ac=AC(),sr=ac.sampleRate;for(let k=0;k<n;k++){const buf=ac.createBuffer(1,sr*.12,sr),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
  const src=ac.createBufferSource(),hp=ac.createBiquadFilter(),g=ac.createGain();src.buffer=buf;hp.type='bandpass';hp.frequency.value=2600;hp.Q.value=.7;g.gain.value=.5;src.connect(hp).connect(g).connect(ac.destination);src.start(ac.currentTime+k*.2+.05);}}catch(e){}}
-function AC(){const C=window.AudioContext||window.webkitAudioContext;if(!AC.c)AC.c=new C();if(AC.c.state==='suspended')AC.c.resume();return AC.c;}
+function AC(){const C=window.AudioContext||window.webkitAudioContext;if(!AC.c)AC.c=new C();if(AC.c.state==='suspended'&&!document.hidden)AC.c.resume();return AC.c;}
 let mb=null;
 function massBgmOn(){if(!soundOn||mb)return;try{bgm.pause();const ac=AC(),t=ac.currentTime,m=ac.createGain();m.gain.setValueAtTime(0,t);m.gain.linearRampToValueAtTime(.16,t+1.5);m.connect(ac.destination);
  const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=260;lp.Q.value=6;lp.connect(m);
  const lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=.13;lg.gain.value=140;lfo.connect(lg).connect(lp.frequency);lfo.start();
  const os=[55,55.6,82.4].map(f=>{const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=f;o.connect(lp);o.start();return o;});
- const beat=()=>{const t0=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(70,t0);o.frequency.exponentialRampToValueAtTime(38,t0+.25);g.gain.setValueAtTime(.5,t0);g.gain.exponentialRampToValueAtTime(.001,t0+.3);o.connect(g).connect(m);o.start(t0);o.stop(t0+.32);
+ const beat=()=>{if(ac.state!=='running'||document.hidden)return;const t0=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(70,t0);o.frequency.exponentialRampToValueAtTime(38,t0+.25);g.gain.setValueAtTime(.5,t0);g.gain.exponentialRampToValueAtTime(.001,t0+.3);o.connect(g).connect(m);o.start(t0);o.stop(t0+.32);
   const o2=ac.createOscillator(),g2=ac.createGain();o2.frequency.setValueAtTime(64,t0+.28);o2.frequency.exponentialRampToValueAtTime(36,t0+.5);g2.gain.setValueAtTime(0,t0);g2.gain.setValueAtTime(.35,t0+.28);g2.gain.exponentialRampToValueAtTime(.001,t0+.55);o2.connect(g2).connect(m);o2.start(t0+.28);o2.stop(t0+.6);};
  beat();const iv=setInterval(beat,1500);mb={m,os:[...os,lfo],iv};}catch(e){mb=null;}}
 function massBgmOff(resume=true){if(mb){try{const ac=AC(),t=ac.currentTime;mb.m.gain.cancelScheduledValues(t);mb.m.gain.setValueAtTime(mb.m.gain.value,t);mb.m.gain.linearRampToValueAtTime(0,t+.6);clearInterval(mb.iv);const os=mb.os;setTimeout(()=>os.forEach(o=>{try{o.stop()}catch(e){}}),700);}catch(e){}mb=null;}if(resume)playBgm();}
@@ -1527,6 +1527,11 @@ $('#reset').onclick=()=>{$('#modal').classList.remove('show');newGame();rules();
 $('#rules').onclick=rules;$('#clist').onclick=cardList;$('#deckv').onclick=()=>{se();advDeckPopup(()=>$('#modal').classList.remove('show'),'閉じる');};$('#zk').onclick=zukanView;
 $('#snd').onclick=()=>{soundOn=!soundOn;const b=$('#snd');b.textContent=soundOn?'音：オン':'音：オフ';b.setAttribute('aria-pressed',soundOn);if(soundOn){if(['mass','massdone'].includes(S.phase)||(S.phase==='rolling'&&S.rollKind==='mass'))massBgmOn();else playBgm();}else{bgm.pause();massBgmOff(false);}};
 document.addEventListener('pointerdown',()=>{if(soundOn&&bgm.paused)playBgm();},{once:true});
+// 画面を閉じたり、ほかのアプリ・タブに切り替えたりしたら音を止める
+function pauseAllSound(){try{bgm.pause();}catch(e){}try{if(AC.c&&AC.c.state==='running')AC.c.suspend();}catch(e){}}
+function resumeAllSound(){if(!soundOn||document.hidden)return;try{if(AC.c&&AC.c.state==='suspended')AC.c.resume();}catch(e){}if(!mb)playBgm();}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseAllSound();else resumeAllSound();});
+window.addEventListener('pagehide',pauseAllSound);window.addEventListener('pageshow',resumeAllSound);
 document.addEventListener('click',hideTip);
 newGame();rules();
 }
