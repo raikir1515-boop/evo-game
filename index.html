@@ -378,8 +378,8 @@ const TR={
  nest:{n:'営巣',s:'自分を1減らして巣の効果を選択（個体数1では使えない）',k:0,trial:1,extra:'2枚',g:'',req:null,e:'給餌の前に、この種の個体数を1減らすと、次の中から1つを選べる：サイコロの餌+3／この時代、この種への捕食を3回防ぐ／時代の終わりに、この種の個体数+2（上限は6）。個体数が1のときは使えない。「寄生」をもつ種には付けられない。',learn:'巣をつくると、餌をたくわえたり、子を敵から守ったりしやすくなる。'},
  bates:{n:'なりすまし',s:'モデルより少なければ捕食を2回防ぐ',k:0,trial:1,extra:'2枚',g:'',req:null,e:'「毒」か「警告色」をもつほかの種のうち、個体数がいちばん多い種が「モデル」になる（同数ならランダム）。モデルは時代のはじめと、この形質を付けたときに決まり、その時代のあいだは変わらない。この種の個体数がモデルより少ないとき、捕食を2回防ぐ。「発光」をもつ種では効果がない。「毒」「警告色」「擬態」をもつ種には付けられない。',learn:'毒のあるハチなどに似た姿の昆虫は、毒がなくても襲われにくい（ベイツ型擬態）。まねる側が多くなりすぎると、だましが効きにくくなると考えられている。'},
  phero:{n:'フェロモン',s:'1回だけ絶滅を防ぎ+5点',k:0,trial:1,extra:'2枚',g:'',req:null,e:'餌不足・捕食・寄生でこの種の個体数が0になるとき、1回だけ個体数1で生き残り、5点もらえる（大量絶滅には効かない）。',learn:'においで遠くの異性を見つけられると、子を残せる可能性が高まる。'},
- symA:{n:'共生器官',s:'時代ごとに赤の共生菌カードを得る',k:0,trial:1,extra:'1枚',g:'',req:null,e:'赤の共生器官。この形質をもったまま時代を終えるたび、赤の「共生菌」のカードを1枚得る（休眠をもつ種は得られない）。クリアしたとき、赤の共生器官をもつ種が生き残っていれば、手札の赤の共生菌1枚につき2点。この種が絶滅したり、「喪失」で共生器官を捨てたりすると、手札の赤の共生菌もすべてなくなる。',learn:'多くの昆虫は、共生微生物をすまわせる器官をもち、微生物から栄養などを得ている。'},
- symB:{n:'共生器官',s:'時代ごとに青の共生菌カードを得る',k:0,trial:1,extra:'1枚',g:'',req:null,e:'青の共生器官。この形質をもったまま時代を終えるたび、青の「共生菌」のカードを1枚得る（休眠をもつ種は得られない）。クリアしたとき、青の共生器官をもつ種が生き残っていれば、手札の青の共生菌1枚につき2点。この種が絶滅したり、「喪失」で共生器官を捨てたりすると、手札の青の共生菌もすべてなくなる。',learn:'多くの昆虫は、共生微生物をすまわせる器官をもち、微生物から栄養などを得ている。'},
+ symA:{n:'共生器官',s:'時代ごとに赤の共生菌カードを得る',k:0,trial:1,extra:'1枚',g:'',req:null,e:'赤の共生器官。この形質をもったまま時代を終えるたび、赤の「共生菌」のカードを1枚得る。クリアしたとき、赤の共生器官をもつ種が生き残っていれば、手札の赤の共生菌1枚につき2点。この種が絶滅したり、「喪失」で共生器官を捨てたりすると、手札の赤の共生菌もすべてなくなる。',learn:'多くの昆虫は、共生微生物をすまわせる器官をもち、微生物から栄養などを得ている。'},
+ symB:{n:'共生器官',s:'時代ごとに青の共生菌カードを得る',k:0,trial:1,extra:'1枚',g:'',req:null,e:'青の共生器官。この形質をもったまま時代を終えるたび、青の「共生菌」のカードを1枚得る。クリアしたとき、青の共生器官をもつ種が生き残っていれば、手札の青の共生菌1枚につき2点。この種が絶滅したり、「喪失」で共生器官を捨てたりすると、手札の青の共生菌もすべてなくなる。',learn:'多くの昆虫は、共生微生物をすまわせる器官をもち、微生物から栄養などを得ている。'},
  micA:{n:'共生菌',s:'形質以外に使える・クリア時2点',k:0,trial:1,extra:'赤の共生器官から',g:'',req:null,e:'赤の共生菌。形質としては付けられない。分岐・個体数+1・喪失には使える。使わなくても手札に残る（キープ枠は使わない）。クリアしたとき、赤の共生器官をもつ種が生き残っていれば、1枚につき2点。赤の共生器官の種が絶滅したり、共生器官を失ったりすると、なくなる。',learn:''},
  micB:{n:'共生菌',s:'形質以外に使える・クリア時2点',k:0,trial:1,extra:'青の共生器官から',g:'',req:null,e:'青の共生菌。形質としては付けられない。分岐・個体数+1・喪失には使える。使わなくても手札に残る（キープ枠は使わない）。クリアしたとき、青の共生器官をもつ種が生き残っていれば、1枚につき2点。青の共生器官の種が絶滅したり、共生器官を失ったりすると、なくなる。',learn:''}
 };
@@ -391,7 +391,7 @@ function applyTestRules(on){
  for(const k in TBASE){TR[k].s=TBASE[k].s;TR[k].e=TBASE[k].e;}
  PARAPT=on?3:2;
  if(!on)return;
- TR.det.s='餌+（前の捕食数+1）・大量絶滅に強い';TR.det.e+='大量絶滅フェイズで、生存率が10%上がる（最大85%）。大量絶滅で生き残ると、個体数が上限の6まで増える。「寄生」をもつ種には付けられない。';
+ TR.det.s='餌+（前の捕食数+1）・大量絶滅に強い';TR.det.e+='大量絶滅フェイズで、生存率が10%上がる（最大85%）。大量絶滅で生き残ると、個体数が上限の6まで増える。「休眠」をもつ種では、この大量絶滅の効果はない。「寄生」をもつ種には付けられない。';
  TR.mimic.s='捕食数−2・捕食されにくい';TR.mimic.e=TR.mimic.e.replace('捕食数が1減る','捕食数が2減る');
  TR.para.s='餌不要・毎時代+3点・宿主の個体数−1';TR.para.e=TR.para.e.replace('追加2点','追加3点');
  // 上級カードとの、付けられない組み合わせ
@@ -1191,7 +1191,7 @@ function endEra(){
  if(testMode){
   for(const sp of alive())if(sp.nestKids&&sp.pop<6){const g=Math.min(sp.nestKids,6-sp.pop);sp.pop+=g;sp.fx='+'+g;addBorn(sp,'nest',g);st('nest','born',g);sp.nestKids=0;G(`${esc(sp.name)}（営巣）：巣で子が育ち、個体数 +${g}（${sp.pop}）。`);}
   {const ch=nOf('song')>=2;for(const sp of alive())if(has(sp,'song')&&sp.pop>=2&&sp.pop<6){const g=Math.min(ch?2:1,6-sp.pop);sp.pop+=g;sp.fx='+'+g;addBorn(sp,'song',g);st('song','born',g);G(`${esc(sp.name)}（発音）：${ch?'ほかの種と合唱して':'鳴いて'}相手を呼び、個体数 +${g}（${sp.pop}）。`);}}
-  for(const sp of alive())if(!has(sp,'dorm'))for(const [o,m] of [['symA','micA'],['symB','micB']])if(has(sp,o)){S.mic.push(m);S.micGot.push([sp.name,m]);G(`${esc(sp.name)}（${m==='micA'?'赤':'青'}の共生器官）：${m==='micA'?'赤':'青'}の「共生菌」のカードを得た。`);}
+  for(const sp of alive())for(const [o,m] of [['symA','micA'],['symB','micB']])if(has(sp,o)){S.mic.push(m);S.micGot.push([sp.name,m]);G(`${esc(sp.name)}（${m==='micA'?'赤':'青'}の共生器官）：${m==='micA'?'赤':'青'}の「共生菌」のカードを得た。`);}
  }
  for(const sp of alive()){for(const t of sp.traits)st(t,'pts',1);if(has(sp,'carn'))st('carn','pts',CARNPT);if(has(sp,'para'))st('para','pts',PARAPT);}
  const h={era:ERAS[S.era].n,...eraScore(),det:alive().map(sp=>({n:sp.name,sp:1,pop:sp.pop,tr:sp.traits.length,carn:has(sp,'carn')?CARNPT:0,para:has(sp,'para')?PARAPT:0}))};S.hist.push(h);
@@ -1325,6 +1325,12 @@ const dots=(n,eat=0,gone=0,born=0)=>`<span class="dots">${Array.from({length:Mat
    if(has(sp,'phase')){const [k,why]=sp.phSt?[sp.phSt,sp.phWhy]:phaseJudge(sp),pre=sp.phSt?'':'いまなら';
     body+=k==='gre'?`<span class="gain">相変異：${pre}餌のサイコロ+1</span>`:k==='sol'?`<span class="gain">相変異：${pre}捕食数−2</span>`:`<span class="mute">相変異：${pre}効果なし（${why}）</span>`;}
    {const mm=alive().filter(o=>has(o,'bates')&&batesModel(o)===sp);if(mm.length)body+=`<span class="mute" style="display:inline-flex;align-items:center;gap:4px">${icon('bates',18)}モデル（${mm.map(o=>esc(o.name)).join('・')}のなりすまし）</span>`;}
+   if(testMode&&has(sp,'det')&&has(sp,'dorm'))body+='<span class="why">腐食性：休眠のため大量絶滅の効果なし</span>';
+   if(testMode&&S.pick&&has(sp,'det')&&S.hand[S.pick.i]==='dorm'&&!why('trait','dorm',sp))body+='<span class="why">休眠を付けると、腐食性の大量絶滅の効果がなくなる</span>';
+   if(has(sp,'lum')&&has(sp,'eye'))body+='<span class="why">複眼：発光のため効果なし</span>';
+   if(has(sp,'lum')&&has(sp,'warn'))body+='<span class="why">警告色：発光のため防御できない（2種以上の数とボーナスには入る）</span>';
+   if(S.pick&&has(sp,'lum')&&S.hand[S.pick.i]==='eye'&&!why('trait','eye',sp))body+='<span class="why">発光のため、付けても効果がない</span>';
+   if(S.pick&&has(sp,'lum')&&S.hand[S.pick.i]==='warn'&&!why('trait','warn',sp))body+='<span class="why">発光のため防御できない（2種以上の数とボーナスには入る）</span>';
    if(has(sp,'bates')&&has(sp,'lum'))body+='<span class="why">なりすまし：発光のため効果なし</span>';
    else if(has(sp,'bates')){const m=batesModel(sp);body+=m?`<span class="mute">なりすまし：モデル ${esc(m.name)}（${m.pop}）</span>`:(alive().some(o=>o!==sp&&isModelCand(o))?'<span class="why">なりすまし：モデルがいない（効果なし・モデルは次の時代のはじめに決まる）</span>':'<span class="why">なりすまし：モデルがいない（効果なし）</span>');}
    if(S.pick&&S.hand[S.pick.i]==='bates'&&!why('trait','bates',sp)&&has(sp,'lum'))body+='<span class="why">発光のため、付けても効果がない</span>';
@@ -1450,7 +1456,7 @@ async function rankView(){
  rankPanel(box,list,'','');
 }
 function cardList(){
- const LM={symA:{s:'時代ごとに同じ色の共生菌カードを得る',e:'赤と青の2種類がある（各1枚）。この形質をもったまま時代を終えるたび、同じ色の「共生菌」のカードを1枚得る（休眠をもつ種は得られない）。クリアしたとき、共生器官をもつ種が生き残っていれば、手札の同じ色の共生菌1枚につき2点。共生器官の種が絶滅したり、「喪失」で共生器官を捨てたりすると、同じ色の共生菌は手札からすべてなくなる。',extra:'2枚（赤・青 各1）'},micA:{s:'形質以外に使える・クリア時2点',e:'共生器官と同じ赤と青の2種類がある。形質としては付けられない。分岐・個体数+1・喪失には使える。使わなくても手札に残る（キープ枠は使わない）。クリアしたとき、同じ色の共生器官をもつ種が生き残っていれば、1枚につき2点。同じ色の共生器官の種が絶滅したり、共生器官を失ったりすると、なくなる。',extra:'共生器官から'}};
+ const LM={symA:{s:'時代ごとに同じ色の共生菌カードを得る',e:'赤と青の2種類がある（各1枚）。この形質をもったまま時代を終えるたび、同じ色の「共生菌」のカードを1枚得る。クリアしたとき、共生器官をもつ種が生き残っていれば、手札の同じ色の共生菌1枚につき2点。共生器官の種が絶滅したり、「喪失」で共生器官を捨てたりすると、同じ色の共生菌は手札からすべてなくなる。',extra:'2枚（赤・青 各1）'},micA:{s:'形質以外に使える・クリア時2点',e:'共生器官と同じ赤と青の2種類がある。形質としては付けられない。分岐・個体数+1・喪失には使える。使わなくても手札に残る（キープ枠は使わない）。クリアしたとき、同じ色の共生器官をもつ種が生き残っていれば、1枚につき2点。同じ色の共生器官の種が絶滅したり、共生器官を失ったりすると、なくなる。',extra:'共生器官から'}};
  const rows=Object.entries(TR).filter(([t,v])=>(testMode||!v.trial)&&t!=='symB'&&t!=='micB').map(([t,v0])=>{const v=LM[t]?{...v0,...LM[t]}:v0,ic=LM[t]?`<span style="display:inline-flex;gap:2px">${icon(t,30)}${icon(t==='symA'?'symB':'micB',30)}</span>`:icon(t,40);return `<tr><td>${ic}</td><td><b>${esc(v.n)}</b>${v.trial?'<span class="advb">上級</span>':''}<br><span class="short">${esc(v.s)}</span></td><td>${esc(v.e)}${v.req?`<br><span class="mute">条件：${esc(TR[v.req].n)}</span>`:''}</td><td class="n">${v.extra?esc(v.extra):v.k+'枚'}</td></tr>`;}).join('');
  $('#mbox').innerHTML=`<h2>カードリスト</h2><p class="mute">山札は${S&&S.deck&&(testPlay||advMode)?deckSrc().length:DECK.length}枚${testPlay?'（テストプレイ：上級カードを含む）':advMode&&S.advTypes?`（上級モード：今回の${S.advTypes.length}種類）`:''}。「大型化」と「送粉」は山札に入っておらず、石炭紀・白亜紀に1枚ずつ配られる。どのカードも、1枚消費して「分岐（個体数2・形質なしの新しい種をつくる）」「個体数+1」「喪失（種の形質を1つ捨てる）」に使うこともできる。1つの種がもてる形質は${MAXT}つまで。</p><table class="clist"><thead><tr><th></th><th>名称</th><th>効果</th><th class="n">枚数</th></tr></thead><tbody>${rows}</tbody></table><div class="row" style="margin-top:12px"><button class="pri" id="close">閉じる</button></div>`;
  $('#modal').classList.add('show');$('#close').onclick=backOrClose;
