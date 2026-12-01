@@ -803,7 +803,7 @@ const RT_BAD=[['r10','r26'],['r10','r49'],['r12','r52'],['r48','r4'],['r48','r9'
 const RTALL=()=>[RT_NS,...RTH];
 const rtById=id=>id==='ns'?RT_NS:RTH.find(t=>t.id===id);
 const RT_NORMAL_N=1+RTH.filter(t=>!t.adv).length;
-function rtStore(){try{const v=JSON.parse(localStorage.getItem(RTKEY)||'{}');return {seen:v.seen||{},done:v.done||{},prio:v.prio===true};}catch(e){return {seen:{},done:{},prio:false};}} // 「まだ出ていないテーマを優先」は、はじめはオフ
+function rtStore(){try{const v=JSON.parse(localStorage.getItem(RTKEY)||'{}');return {seen:v.seen||{},done:v.done||{},prio:v.prio===true};}catch(e){return {seen:{},done:{},prio:false};}} // 「まだ達成していないテーマを優先」は、はじめはオフ
 function rtSave(v){try{localStorage.setItem(RTKEY,JSON.stringify(v));}catch(e){}}
 function rtAvail(){
  if(testPlay)return new Set([...Object.keys(TR),'sym']);
@@ -817,7 +817,7 @@ function rtPick(){
  let ns=[];for(let g=0;g<50;g++){ns=shuffle(pool.slice()).slice(0,2);if(!(ns.includes('para')&&ns.includes('lum')))break;}
  const okT=th=>(th.req||[]).every(c=>av.has(c))&&!(th.req||[]).some(c=>ns.includes(c));
  const clash=(a,b)=>(a.grp&&a.grp===b.grp)||RT_BAD.some(([x,y])=>(x===a.id&&y===b.id)||(x===b.id&&y===a.id));
- const choose=(cands)=>{if(!cands.length)return null;if(st.prio){const u=cands.filter(t=>!st.seen[t.id]);if(u.length)cands=u;}return cands[Math.floor(Math.random()*cands.length)];};
+ const choose=(cands)=>{if(!cands.length)return null;if(st.prio){const u=cands.filter(t=>!st.done[t.id]);if(u.length)cands=u;}return cands[Math.floor(Math.random()*cands.length)];};
  const t2=choose(RTH.filter(t=>okT(t)&&(t.d==='e'||t.d==='m')));
  const t3=choose(RTH.filter(t=>okT(t)&&(t.d==='m'||t.d==='h')&&t!==t2&&!(t2&&clash(t,t2))));
  return {ns,ids:['ns',...[t2,t3].filter(Boolean).map(t=>t.id)],done:{},q:[]};
@@ -907,7 +907,7 @@ function rtZukanHTML(){
    h+=`<div class="rtl ${done?'done':''}"><div class="hd2"><b>${done?'✓ ':''}${esc(t.n)}</b>${RTDIF(t.d)}${req}<span class="pts">${RTPT[t.d]}点</span></div><div class="cond">${t.id==='ns'?'指定された2つの形質のどちらかをもつ種を、白亜紀の大量絶滅を越えてクリアまで生き残らせる':esc(t.c)}</div>${done?`<div class="lrn">${esc(t.learn)}</div>`:''}</div>`;
   }
  }
- return `<div class="rtop"><span>研究テーマ：<b>${dn}</b>／${all.length} 達成・<b>${sn}</b>／${all.length} 出現（この端末の記録）</span><button class="prio ${st.prio?'on':''}" id="rtprio">まだ出ていないテーマを優先：<b>${st.prio?'オン':'オフ'}</b></button></div>${h}`;
+ return `<div class="rtop"><span>研究テーマ：<b>${dn}</b>／${all.length} 達成・<b>${sn}</b>／${all.length} 出現（この端末の記録）</span><button class="prio ${st.prio?'on':''}" id="rtprio">まだ達成していないテーマを優先：<b>${st.prio?'オン':'オフ'}</b></button></div>${h}`;
 }
 // クリア後：達成の記録と節目のポップアップ
 function rtRecord(){
