@@ -904,7 +904,7 @@ function rtZukanHTML(){
    const seen=t.id==='ns'||st.seen[t.id],done=st.done[t.id];
    if(!seen){h+=`<div class="rtl un"><div class="hd2"><b>？？？</b>${RTDIF(t.d)}<span class="pts">${RTPT[t.d]}点</span></div></div>`;continue;}
    const req=(t.req||[]).filter(c=>c!=='wing'||t.id==='r46').map(c=>{const k=c==='sym'?'symA':c;return `<span class="tg" style="--cc:${COL[k]}">${icon(k,16)}${esc(c==='sym'?'共生器官':TR[k].n)}</span>`;}).join('');
-   h+=`<div class="rtl ${done?'done':''}"><div class="hd2"><b>${done?'✓ ':''}${esc(t.n)}</b>${RTDIF(t.d)}${req}<span class="pts">${RTPT[t.d]}点</span></div><div class="cond">${t.id==='ns'?'指定された2つの形質のどちらかをもつ種を、白亜紀の大量絶滅を越えてクリアまで生き残らせる（毎ゲーム1つ目）':esc(t.c)}</div>${done?`<div class="lrn">${esc(t.learn)}</div>`:''}</div>`;
+   h+=`<div class="rtl ${done?'done':''}"><div class="hd2"><b>${done?'✓ ':''}${esc(t.n)}</b>${RTDIF(t.d)}${req}<span class="pts">${RTPT[t.d]}点</span></div><div class="cond">${t.id==='ns'?'指定された2つの形質のどちらかをもつ種を、白亜紀の大量絶滅を越えてクリアまで生き残らせる':esc(t.c)}</div>${done?`<div class="lrn">${esc(t.learn)}</div>`:''}</div>`;
   }
  }
  return `<div class="rtop"><span>研究テーマ：<b>${dn}</b>／${all.length} 達成・<b>${sn}</b>／${all.length} 出現（この端末の記録）</span><button class="prio ${st.prio?'on':''}" id="rtprio">まだ出ていないテーマを優先：<b>${st.prio?'オン':'オフ'}</b></button></div>${h}`;
