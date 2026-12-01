@@ -741,6 +741,10 @@ const rtCoev=s=>{if(!has(s,'para')||!s.host||!s.hostAt)return false;const h=byId
 const rtAl=()=>alive();
 const rtSp=f=>rtAl().filter(f);
 const rtAny=f=>rtAl().some(f);
+// 新生代より前の時代に付け、時代の終わりを1回以上越えた形質だけを数える
+const hd=(s,t)=>has(s,t)&&!!s.tE&&s.tE[t]!=null&&s.tE[t]<S.era;
+// 新生代に付けたため数えない形質があるときの表示
+const rtNewMsg=ts=>{for(const t of ts)if(!rtAny(x=>hd(x,t))&&rtAny(x=>has(x,t)))return `新生代に付けた${TR[t].n}は数えない`;return '';};
 const rtStat=(t,k)=>(S.stat&&S.stat[t]&&S.stat[t][k])||0;
 const spA=()=>S.sp.find(x=>x.id===1);
 // kind:any＝ゲーム中に達成が決まる／clear＝クリア時に判定
@@ -755,7 +759,7 @@ const RTH=[
  {id:'r8',n:'大量絶滅を越えて',d:'e',grp:'C',kind:'any',c:'2回の大量絶滅を、どちらも乗り越えた種が1種以上いる',ok:()=>rtAny(s=>(s.massSurv||0)>=2),now:()=>'',learn:'昆虫は、ペルム紀末の大量絶滅では大きな打撃を受けた。一方、それ以外の大量絶滅では、科のレベルで大きな影響は見られないとされる。'},
  {id:'r9',n:'絶滅からの回復',d:'m',grp:'A',kind:'clear',c:'大量絶滅で種を失っても、クリア時に3種以上生き残っている',ok:()=>ERAS.some((e,i)=>e.mass&&S.tk.ext[i])&&rtAl().length>=3,now:()=>ERAS.some((e,i)=>e.mass&&S.tk.ext[i])?`大量絶滅で種を失った・生きている種 ${rtAl().length}／3`:'大量絶滅で、まだ種を失っていない',learn:'史上最大とされるペルム紀末の大量絶滅では、生き物の多様性が回復するまでに、約1000万年かかったと考えられている。'},
  {id:'r10',n:'生きた化石',d:'h',kind:'clear',c:'最初の種（種A）が、形質1つ以下のままクリアまで生き残る',ok:()=>{const a=spA();return a&&a.alive&&(a.maxTr||0)<=1;},now:()=>{const a=spA();return !a||!a.alive?'種Aは絶滅した':(a.maxTr||0)>1?'種Aの形質が2つ以上になった':'種Aは条件を満たしている';},learn:'長いあいだ姿がほとんど変わっていないように見える生き物は「生きた化石」と呼ばれる。ただし、見た目が似ていても、遺伝子や生態は進化を続けている。'},
- {id:'r11',n:'スペシャリスト',d:'m',kind:'clear',req:['aqua'],c:'水生の種が、水生を付けてから水生の餌だけを食べ（ほかの餌を一度も食べずに）、クリア時に生き残っている',ok:()=>rtAny(s=>has(s,'aqua')&&!s.ateC),now:()=>{const a=rtSp(s=>has(s,'aqua'));return a.length?(a.some(s=>!s.ateC)?'水生の餌だけで生きている水生の種がいる':'水生の種がほかの餌を食べた'):'水生の種がいない';},learn:'特定の餌や環境に特化した種をスペシャリストという。決まった条件では強いが、環境が変わると弱い面もある。'},
+ {id:'r11',n:'スペシャリスト',d:'m',kind:'clear',req:['aqua'],c:'水生の種が、水生を付けてから水生の餌だけを食べ（ほかの餌を一度も食べずに）、クリア時に生き残っている（新生代に付けた水生は数えない）',ok:()=>rtAny(s=>hd(s,'aqua')&&!s.ateC),now:()=>{const _m=rtNewMsg(['aqua']);if(_m)return _m;const a=rtSp(s=>hd(s,'aqua'));return a.length?(a.some(s=>!s.ateC)?'水生の餌だけで生きている水生の種がいる':'水生の種がほかの餌を食べた'):'水生の種がいない';},learn:'特定の餌や環境に特化した種をスペシャリストという。決まった条件では強いが、環境が変わると弱い面もある。'},
  {id:'r12',n:'種の均等度',d:'h',kind:'clear',c:'クリア時に、生き残った種（3種以上）の個体数がすべて同じ',ok:()=>{const a=rtAl();return a.length>=3&&a.every(s=>s.pop===a[0].pop);},now:()=>`個体数：${rtAl().map(s=>s.pop).join('・')}`,learn:'生物多様性は、種の数だけでなく、それぞれの種の個体数がどれだけそろっているか（均等度）でも表される。'},
  {id:'r13',n:'大きな個体群',d:'h',kind:'clear',c:'クリア時に、生き残った種の個体数の合計が15以上',ok:()=>sum(rtAl().map(s=>s.pop))>=15,now:()=>`個体数の合計 ${sum(rtAl().map(s=>s.pop))}／15`,learn:'個体数の少ない集団は、偶然の出来事で絶滅しやすい。大きな個体群は、こうした偶然に強い。'},
  {id:'r14',n:'個体群の安定',d:'e',kind:'any',c:'ある種が、3つの時代続けて個体数を減らさない',ok:()=>S.tk.a14,now:()=>`減らさなかった時代（続けて） ${Math.max(0,...rtAl().map(s=>s.nd||0))}／3`,learn:'個体数の変動が小さい個体群ほど、絶滅の危険は低いと考えられている。'},
@@ -770,9 +774,9 @@ const RTH=[
  {id:'r23',n:'休眠戦略',d:'m',grp:'C',kind:'clear',req:['dorm'],c:'休眠の種が、個体数4以上でクリアする',ok:()=>rtAny(s=>has(s,'dorm')&&s.pop>=4),now:()=>{const p=rtSp(s=>has(s,'dorm'));return p.length?`休眠の種の個体数 ${Math.max(...p.map(s=>s.pop))}／4`:'休眠の種がいない';},learn:'多くの昆虫は、冬や乾季などの厳しい時期を、成長や活動を止める「休眠」でやりすごす。'},
  {id:'r24',n:'巨大昆虫',d:'m',kind:'clear',req:['big'],c:'大型化の種が、形質3つ以下でクリアする',ok:()=>rtAny(s=>has(s,'big')&&s.traits.length<=3),now:()=>{const p=rtSp(s=>has(s,'big'));return p.length?`大型化の種の形質 ${Math.min(...p.map(s=>s.traits.length))}（3つ以下）`:'大型化の種がいない';},learn:'酸素濃度の高かった時代には巨大な昆虫がいたが、鳥が現れてからは、酸素濃度が上がっても昆虫は大きくならなかったと考えられている。'},
  {id:'r25',n:'指数関数的増殖',d:'m',kind:'any',c:'ある種が2つの時代続けて個体数を増やし、2回目の増加数が1回目より大きい',ok:()=>S.tk.a25,now:()=>'',learn:'餌などが十分にあると、個体数は一定の割合でくり返し増え、急速にふくらむ（指数関数的増殖）。'},
- {id:'r26',n:'種の入れ替わり',d:'m',grp:'A',kind:'clear',c:'クリア時に種Aは絶滅し、ほかの種が3種以上生き残っている',ok:()=>{const a=spA();return a&&!a.alive&&rtAl().length>=3;},now:()=>{const a=spA();return `${a&&!a.alive?'種Aは絶滅した':'種Aは生きている'}・生きている種 ${rtAl().length}／3`;},learn:'生き物の歴史では、古い種が絶滅し、新しい種に置きかわることがくり返されてきた。化石の記録から、これまでに地球に現れた種の大部分は、すでに絶滅したと考えられている。'},
+ {id:'r26',n:'種の入れ替わり',d:'e',grp:'A',kind:'clear',c:'クリア時に種Aは絶滅し、ほかの種が3種以上生き残っている',ok:()=>{const a=spA();return a&&!a.alive&&rtAl().length>=3;},now:()=>{const a=spA();return `${a&&!a.alive?'種Aは絶滅した':'種Aは生きている'}・生きている種 ${rtAl().length}／3`;},learn:'生き物の歴史では、古い種が絶滅し、新しい種に置きかわることがくり返されてきた。化石の記録から、これまでに地球に現れた種の大部分は、すでに絶滅したと考えられている。'},
  {id:'r27',n:'創始者集団',d:'m',grp:'D',kind:'clear',c:'分岐で生まれた種が、個体数6でクリアする',ok:()=>rtAny(s=>s.bornEra!=null&&s.pop>=6),now:()=>{const p=rtSp(s=>s.bornEra!=null);return p.length?`分岐で生まれた種の個体数 ${Math.max(...p.map(s=>s.pop))}／6`:'分岐で生まれた種がいない';},learn:'少数の個体が新しい場所に移って集団をつくると、その集団の遺伝的な組成が、もとの集団からかたよることがある（創始者効果）。'},
- {id:'r28',n:'翅の二次的消失',d:'m',kind:'clear',c:'「喪失」で翅を捨てた種が、クリア時に生き残っている',ok:()=>rtAny(s=>s.lostWing),now:()=>rtAny(s=>s.lostWing)?'翅を捨てた種が生きている':'翅を捨てた種がいない',learn:'翅をもつ昆虫の中から、翅を失った種が何度も独立に進化している。'},
+ {id:'r28',n:'翅の二次的消失',d:'m',kind:'clear',c:'「喪失」で翅を捨てた種が、クリア時に翅をもたずに生き残っている',ok:()=>rtAny(s=>s.lostWing&&!has(s,'wing')),now:()=>rtAny(s=>s.lostWing&&!has(s,'wing'))?'翅を捨てた種が生きている':'翅を捨てた種がいない',learn:'翅をもつ昆虫の中から、翅を失った種が何度も独立に進化している。'},
  {id:'r29',n:'外適応',d:'e',kind:'any',req:['song'],adv:1,c:'翅をもつ種が、発音を付ける',ok:()=>S.tk.a29,now:()=>'',learn:'もとは別の働きのために進化した特徴が、のちに新しい働きに使われるようになることを外適応という。翅は飛ぶために進化したと考えられるが、コオロギは前翅をこすり合わせて鳴き、翅を音を出す道具としても使っている。'},
  {id:'r30',n:'多重防御',d:'m',kind:'any',c:'防御の形質（鞘翅・複眼・擬態・警告色・毒）を3つ以上もつ種がいる',ok:()=>rtAny(s=>DEFT.filter(t=>has(s,t)).length>=3),now:()=>`いちばん多い防御の形質 ${Math.max(0,...rtAl().map(s=>DEFT.filter(t=>has(s,t)).length))}／3`,learn:'多くの昆虫は、1つではなく複数の防御を組み合わせ、捕食者の「見つける・襲う・食べる」の各段階に備えている。'},
  {id:'r31',n:'警告信号',d:'m',kind:'clear',req:['poison','warn'],c:'毒と警告色を両方もつ種が、クリア時に生き残っている',ok:()=>rtAny(s=>has(s,'poison')&&has(s,'warn')),now:()=>rtAny(s=>has(s,'poison')&&has(s,'warn'))?'毒と警告色を両方もつ種がいる':'',learn:'毒をもつ生き物の目立つ色は、捕食者に「食べるとまずい」と知らせる信号になる（警告色）。'},
@@ -1180,7 +1184,7 @@ function useCard(id){
  if(!sp||why(act,t,sp))return;
  S.hand.splice(i,1);S.pick=null;
  if(act==='trait'){
-  sp.traits.push(t);if(S.used)S.used.add(t);sp.addN=(sp.addN||0)+1;if(S.tk){if(DEFT.includes(t))(S.tk.defE=S.tk.defE||{})[S.era]=1;S.tk.trE[S.era]=(S.tk.trE[S.era]||0)+1;(sp.addE=sp.addE||{})[S.era]=(sp.addE[S.era]||0)+1;if(sp.bornEra!=null&&S.era>sp.bornEra)sp.chgAfter=1;sp.maxTr=Math.max(sp.maxTr||0,sp.traits.length);}if(t==='wing')sp.wingEra=S.era;if(t==='lum')sp.lumE=S.era;if(t==='aqua')sp.ateC=0;if(t==='song'&&has(sp,'wing')&&S.tk)S.tk.a29=1;if(t==='bates')fixModel(sp);G(`カード「${esc(TR[t].n)}」を使い、${esc(sp.name)}に形質「${esc(TR[t].n)}」を付けた。`);learnTrait(t);
+  sp.traits.push(t);if(S.used)S.used.add(t);sp.addN=(sp.addN||0)+1;if(S.tk){if(DEFT.includes(t))(S.tk.defE=S.tk.defE||{})[S.era]=1;S.tk.trE[S.era]=(S.tk.trE[S.era]||0)+1;(sp.addE=sp.addE||{})[S.era]=(sp.addE[S.era]||0)+1;if(sp.bornEra!=null&&S.era>sp.bornEra)sp.chgAfter=1;sp.maxTr=Math.max(sp.maxTr||0,sp.traits.length);}(sp.tE=sp.tE||{})[t]=S.era;if(t==='wing')sp.wingEra=S.era;if(t==='lum')sp.lumE=S.era;if(t==='aqua')sp.ateC=0;if(t==='song'&&has(sp,'wing')&&S.tk)S.tk.a29=1;if(t==='bates')fixModel(sp);G(`カード「${esc(TR[t].n)}」を使い、${esc(sp.name)}に形質「${esc(TR[t].n)}」を付けた。`);learnTrait(t);
   if(t==='para'){S.hostFor=sp.id;S.undo={i,t,sp:sp.id};}
  }else if(act==='pop'){sp.pop++;if(isMic(t)&&S.tk)S.tk.micPop++;G(`カード「${esc(TR[t].n)}」を1枚使い、${esc(sp.name)}の個体数 +1（${sp.pop}）。`);}
  else if(act==='loss'){S.lossFor=sp.id;S.undo={i,t,sp:sp.id};G(`カード「${esc(TR[t].n)}」を1枚使い、${esc(sp.name)}の形質を1つ捨てる。`);}
@@ -1199,7 +1203,7 @@ function canDrop(sp,t){if(t==='lum'&&S.lumEra===S.era)return false;return !(t===
 function dropTrait(t){
  const sp=byId(S.lossFor);if(!sp||!has(sp,t)||!canDrop(sp,t))return;
  if(t==='symA'||t==='symB')micLost(sp,t,'が共生器官を失ったこと');
- sp.traits.splice(sp.traits.indexOf(t),1);if(t==='para')sp.host=null;if(S.tk){S.tk.loss++;if(t==='wing')sp.lostWing=1;if(sp.bornEra!=null&&S.era>sp.bornEra)sp.chgAfter=1;}
+ sp.traits.splice(sp.traits.indexOf(t),1);if(t==='para')sp.host=null;if(S.tk){S.tk.loss++;if(t==='wing')sp.lostWing=S.era+1;if(sp.bornEra!=null&&S.era>sp.bornEra)sp.chgAfter=1;}
  G(`${esc(sp.name)}は形質「${esc(TR[t].n)}」を失った。`);
  if(!S.seen.has('loss')){S.seen.add('loss');L('evo','形質が失われることも進化の一つ。洞窟生物の眼や、島の昆虫の翅などが例として知られる。');}
  S.lossFor=null;S.undo=null;render();
