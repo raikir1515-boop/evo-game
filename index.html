@@ -803,7 +803,7 @@ const RT_BAD=[['r10','r26'],['r10','r49'],['r12','r52'],['r48','r4'],['r48','r9'
 const RTALL=()=>[RT_NS,...RTH];
 const rtById=id=>id==='ns'?RT_NS:RTH.find(t=>t.id===id);
 const RT_NORMAL_N=1+RTH.filter(t=>!t.adv).length;
-function rtStore(){try{const v=JSON.parse(localStorage.getItem(RTKEY)||'{}');return {seen:v.seen||{},done:v.done||{},prio:v.prio!==false};}catch(e){return {seen:{},done:{},prio:true};}}
+function rtStore(){try{const v=JSON.parse(localStorage.getItem(RTKEY)||'{}');return {seen:v.seen||{},done:v.done||{},prio:v.prio===true};}catch(e){return {seen:{},done:{},prio:false};}} // 「まだ出ていないテーマを優先」は、はじめはオフ
 function rtSave(v){try{localStorage.setItem(RTKEY,JSON.stringify(v));}catch(e){}}
 function rtAvail(){
  if(testPlay)return new Set([...Object.keys(TR),'sym']);
