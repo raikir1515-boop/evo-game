@@ -741,6 +741,8 @@ const rtCoev=s=>{if(!has(s,'para')||!s.host||!s.hostAt)return false;const h=byId
 const rtAl=()=>alive();
 const rtSp=f=>rtAl().filter(f);
 const rtAny=f=>rtAl().some(f);
+// ニッチ分化：形質をもつ種のうち、たがいに同じ形質をもたない種を最大で何種選べるか
+const rtDisj=()=>{const a=rtAl().filter(x=>x.traits.length);let best=0;const go=(i,used,n)=>{if(n>best)best=n;for(let j=i;j<a.length;j++){if(a[j].traits.some(t=>used.has(t)))continue;const u=new Set(used);a[j].traits.forEach(t=>u.add(t));go(j+1,u,n+1);}};go(0,new Set(),0);return best;};
 // 新生代より前の時代に付け、時代の終わりを1回以上越えた形質だけを数える
 const hd=(s,t)=>has(s,t)&&!!s.tE&&s.tE[t]!=null&&s.tE[t]<S.era;
 // 新生代に付けたため数えない形質があるときの表示
@@ -757,7 +759,7 @@ const RTH=[
  {id:'r6',n:'収斂進化',d:'e',kind:'any',c:'別々の2種が、同じ形質を2つ以上ずつもつ',ok:()=>{const a=rtAl();for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++)if(a[i].traits.filter(t=>a[j].traits.includes(t)).length>=2)return true;return false;},now:()=>'',learn:'系統の違う生き物が、似た環境で似た形や性質を、それぞれ独立に進化させること。土を掘るモグラとケラの前あしはその例。'},
  {id:'r7',n:'退化',d:'e',kind:'any',c:'「喪失」で形質を2回以上捨てる',ok:()=>S.tk.loss>=2,now:()=>`喪失 ${S.tk.loss}／2`,learn:'進化は複雑になるとは限らない（洞窟にすむ生き物の眼など）。'},
  {id:'r8',n:'大量絶滅を越えて',d:'e',grp:'C',kind:'any',c:'2回の大量絶滅を、どちらも乗り越えた種が1種以上いる',ok:()=>rtAny(s=>(s.massSurv||0)>=2),now:()=>'',learn:'昆虫は、ペルム紀末の大量絶滅では大きな打撃を受けた。一方、それ以外の大量絶滅では、科のレベルで大きな影響は見られないとされる。'},
- {id:'r9',n:'絶滅からの回復',d:'m',grp:'A',kind:'clear',c:'大量絶滅で種を失っても、クリア時に3種以上生き残っている',ok:()=>ERAS.some((e,i)=>e.mass&&S.tk.ext[i])&&rtAl().length>=3,now:()=>ERAS.some((e,i)=>e.mass&&S.tk.ext[i])?`大量絶滅で種を失った・生きている種 ${rtAl().length}／3`:'大量絶滅で、まだ種を失っていない',learn:'史上最大とされるペルム紀末の大量絶滅では、生き物の多様性が回復するまでに、約1000万年かかったと考えられている。'},
+ {id:'r9',n:'絶滅からの回復',d:'e',grp:'A',kind:'clear',c:'大量絶滅で種を失っても、クリア時に3種以上生き残っている',ok:()=>ERAS.some((e,i)=>e.mass&&S.tk.ext[i])&&rtAl().length>=3,now:()=>ERAS.some((e,i)=>e.mass&&S.tk.ext[i])?`大量絶滅で種を失った・生きている種 ${rtAl().length}／3`:'大量絶滅で、まだ種を失っていない',learn:'史上最大とされるペルム紀末の大量絶滅では、生き物の多様性が回復するまでに、約1000万年かかったと考えられている。'},
  {id:'r10',n:'生きた化石',d:'h',kind:'clear',c:'最初の種（種A）が、形質1つ以下のままクリアまで生き残る',ok:()=>{const a=spA();return a&&a.alive&&(a.maxTr||0)<=1;},now:()=>{const a=spA();return !a||!a.alive?'種Aは絶滅した':(a.maxTr||0)>1?'種Aの形質が2つ以上になった':'種Aは条件を満たしている';},learn:'長いあいだ姿がほとんど変わっていないように見える生き物は「生きた化石」と呼ばれる。ただし、見た目が似ていても、遺伝子や生態は進化を続けている。'},
  {id:'r11',n:'スペシャリスト',d:'m',kind:'clear',req:['aqua'],c:'水生の種が、水生を付けてから水生の餌だけを食べ（ほかの餌を一度も食べずに）、クリア時に生き残っている（新生代に付けた水生は数えない）',ok:()=>rtAny(s=>hd(s,'aqua')&&!s.ateC),now:()=>{const _m=rtNewMsg(['aqua']);if(_m)return _m;const a=rtSp(s=>hd(s,'aqua'));return a.length?(a.some(s=>!s.ateC)?'水生の餌だけで生きている水生の種がいる':'水生の種がほかの餌を食べた'):'水生の種がいない';},learn:'特定の餌や環境に特化した種をスペシャリストという。決まった条件では強いが、環境が変わると弱い面もある。'},
  {id:'r12',n:'種の均等度',d:'h',kind:'clear',c:'クリア時に、生き残った種（3種以上）の個体数がすべて同じ',ok:()=>{const a=rtAl();return a.length>=3&&a.every(s=>s.pop===a[0].pop);},now:()=>`個体数：${rtAl().map(s=>s.pop).join('・')}`,learn:'生物多様性は、種の数だけでなく、それぞれの種の個体数がどれだけそろっているか（均等度）でも表される。'},
@@ -794,15 +796,16 @@ const RTH=[
  {id:'r44',n:'生物発光',d:'h',kind:'clear',req:['lum'],adv:1,c:'発光を付けた種が、そのあと1つ以上の時代を越えてクリア時に生き残っている（新生代に付けた発光は数えない）',ok:()=>rtAny(s=>has(s,'lum')&&s.lumE!=null&&s.lumE<S.era),now:()=>rtAny(s=>has(s,'lum')&&s.lumE!=null&&s.lumE<S.era)?'条件を満たす発光の種が生きている':(rtAny(s=>has(s,'lum'))?'発光の種はいるが、まだ時代を越えていない':'発光の種がいない'),learn:'ホタルの光は、異性への信号や、捕食者への警告として使われる。甲虫では、発光が複数回独立に進化したと考えられている。'},
  {id:'r45',n:'断続平衡説',d:'m',kind:'clear',c:'分岐で生まれた種が、生まれた時代に形質を2つ以上付け、そのあと形質が変わらないまま1つ以上の時代を越えてクリアする（新生代に生まれた種は数えない）',ok:()=>rtAny(s=>s.bornEra!=null&&s.bornEra<S.era&&((s.addE||{})[s.bornEra]||0)>=2&&!s.chgAfter),now:()=>rtAny(s=>s.bornEra!=null&&((s.addE||{})[s.bornEra]||0)>=2&&!s.chgAfter)?'条件を満たす種がいる':'',learn:'種は長いあいだほとんど変わらず、大きな変化は新しい種が分かれるときに短い期間で起こる、という考え方。'},
  {id:'r46',n:'鍵革新',d:'m',kind:'clear',req:['wing'],c:'翅をもつ種が、クリア時に3種以上生き残っている',ok:()=>rtSp(s=>has(s,'wing')).length>=3,now:()=>`翅をもつ種 ${rtSp(s=>has(s,'wing')).length}／3`,learn:'新しい環境や資源を使えるようにし、その後の多様化のきっかけになった形質を鍵革新という。昆虫では、翅と完全変態がとくに大きな影響を与えたと考えられている。'},
- {id:'r47',n:'進化的軍拡競走',d:'h',grp:'B',kind:'any',c:'3回続けて前の捕食者フェイズより捕食数が多くなっても、その間1種も絶滅せず、防御の形質（鞘翅・複眼・擬態・警告色・毒）を1つ以上付ける',ok:()=>S.tk.a47,now:()=>'',learn:'捕食者と被食者が、たがいに相手に対抗する性質を進化させ続けること。'},
+ {id:'r47',n:'進化的軍拡競走',d:'m',grp:'B',kind:'any',c:'捕食数が2回続けて前の捕食者フェイズより多くなる（例：3→5→6）。その2回の時代に、1種も絶滅させず、防御の形質（鞘翅・複眼・擬態・警告色・毒）を1つ以上付ける。',ok:()=>S.tk.a47,now:()=>'',learn:'捕食者と被食者が、たがいに相手に対抗する性質を進化させ続けること。'},
  {id:'r48',n:'多様性と安定性',d:'h',kind:'clear',c:'どの時代の終わりにも、種の数が前の時代より減らない',ok:()=>!S.tk.spDec,now:()=>S.tk.spDec?'種の数が減った時代がある':'ここまで減っていない',learn:'種の多い群集ほど安定するのかは、生態学で長く議論されてきた問題で、条件によって答えが変わると考えられている。'},
  {id:'r49',n:'適応の積み重ね',d:'h',kind:'clear',c:'クリア時に、生き残った種（3種以上）がすべて形質3つ以上',ok:()=>{const a=rtAl();return a.length>=3&&a.every(s=>s.traits.length>=3);},now:()=>`形質3つ以上の種 ${rtSp(s=>s.traits.length>=3).length}／${Math.max(3,rtAl().length)}`,learn:'複雑な形質は、小さな変化が長い時間をかけて積み重なってできたと考えられている。'},
  {id:'r50',n:'資源分割',d:'m',kind:'any',req:['aqua','poll'],c:'1つの時代に、ふつうの餌・水生の餌・送粉の餌を、それぞれ別の種が食べる',ok:()=>S.tk.a50,now:()=>'',learn:'同じ地域にすむ生き物が、違う資源を使い分けることで、競争を減らして共存する。'},
  {id:'r52',n:'優占種',d:'m',kind:'clear',c:'クリア時に3種以上生き残り、1種の個体数がほかの種の合計より多い',ok:()=>{const a=rtAl();if(a.length<3)return false;const t=sum(a.map(s=>s.pop));return a.some(s=>s.pop>t-s.pop);},now:()=>`個体数：${rtAl().map(s=>s.pop).join('・')}`,learn:'群集の中で、数や量がとくに多く、群集の性質を大きく左右する種を優占種という。'},
  {id:'r53',n:'食物網',d:'h',kind:'clear',req:['carn','det','poll'],c:'肉食・送粉・腐食性の種が、同時にクリア時に生き残っている',ok:()=>['carn','poll','det'].every(t=>rtAny(s=>has(s,t))),now:()=>['carn','poll','det'].map(t=>`${TR[t].n}${rtAny(s=>has(s,t))?'○':'×'}`).join('・'),learn:'生き物どうしの「食う・食われる」の関係は、1本の鎖ではなく、網の目のようにつながっている。'},
+ {id:'r54',n:'ニッチ分化',d:'m',kind:'clear',c:'クリア時に、形質をもつ3種が生き残っていて、その3種のあいだで同じ形質が1つもない',ok:()=>rtDisj()>=3,now:()=>`同じ形質をもたない種 ${Math.min(rtDisj(),3)}／3`,learn:'似た種どうしが同じ場所で暮らすと、競争を避けるように、食べ物やすみ場所などの性質が分かれていくことがある（形質置換）。'},
 ];
 const RT_NS={id:'ns',n:'自然選択',d:'n',kind:'clear',learn:'生き残りや繁殖に有利な性質をもつ個体ほど多くの子を残し、その性質が集団に広がっていく。'};
-const RT_BAD=[['r10','r26'],['r10','r49'],['r12','r52'],['r48','r4'],['r48','r9'],['r48','r26']];
+const RT_BAD=[['r54','r6'],['r54','r49'],['r10','r26'],['r10','r49'],['r12','r52'],['r48','r4'],['r48','r9'],['r48','r26']];
 const RTALL=()=>[RT_NS,...RTH];
 const rtById=id=>id==='ns'?RT_NS:RTH.find(t=>t.id===id);
 const RT_NORMAL_N=1+RTH.filter(t=>!t.adv).length;
@@ -860,7 +863,7 @@ function rtEraEnd(){
   if(e===5&&S.rt)sp.nsT=S.rt.ns.filter(t=>nsHas(sp,t));
  }
  if(tk.pc[e]!=null&&tk.pc[e]>=6&&!tk.ext[e])tk.a15=1;
- {const pe=tk.predE;if(pe.length>=4){const l=pe.slice(-4);if(l[3]===e&&tk.pc[l[0]]<tk.pc[l[1]]&&tk.pc[l[1]]<tk.pc[l[2]]&&tk.pc[l[2]]<tk.pc[l[3]]&&!tk.ext[l[1]]&&!tk.ext[l[2]]&&!tk.ext[l[3]]&&[l[1],l[2],l[3]].some(x=>(tk.defE||{})[x]))tk.a47=1;}}
+ {const pe=tk.predE;if(pe.length>=3){const l=pe.slice(-3);if(l[2]===e&&tk.pc[l[0]]<tk.pc[l[1]]&&tk.pc[l[1]]<tk.pc[l[2]]&&!tk.ext[l[1]]&&!tk.ext[l[2]]&&[l[1],l[2]].some(x=>(tk.defE||{})[x]))tk.a47=1;}}
  const n=alive().length;if(tk.spCnt!=null&&n<tk.spCnt)tk.spDec=true;tk.spCnt=n;
  rtTick();
 }
