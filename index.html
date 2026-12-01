@@ -407,7 +407,7 @@ const TR={
  glut:{n:'貯食',s:'餌を3つまで次の時代へ',k:2,g:'',req:null,e:'給餌のときに、サイコロの餌を3つまで「たくわえ枠」にためられる。この種が「水生」ももつときは、水生の餌もためられる（2種類あわせて3つまで）。たくわえた餌は、水生の餌も含めて次の時代のサイコロの餌に加わり、どの種でも食べられる。次の時代までにこの種が絶滅すると、たくわえた餌はなくなる。「寄生」をもつ種には付けられない。',learn:'餌をたくわえられると、餌の少ない時期を乗り切りやすい。'},
  fert:{n:'多産',s:'餌が余れば個体数+2',k:2,g:'',req:null,e:'給餌の後に、サイコロの餌が余っていれば、それを1つ使ってこの種の個体数が2増える（個体数の上限は6）。「寄生」をもつ種には付けられない。',learn:'餌に余裕があると、多くの子を残せる。'},
  carn:{n:'肉食',s:'毎時代+4点・捕食数+2',k:2,g:'',req:null,e:'この種が生き残った状態で時代を終えるたび、追加4点。この種がいると、捕食数が2増える（種の数だけ重なる）。',learn:'捕食者が増えると、周りの生物にかかる捕食の圧力も強まる。'},
- para:{n:'寄生',s:'餌不要・毎時代+2点・宿主の個体数−1',k:2,g:'',req:null,e:'付けるときに、「寄生」「毒」をもたないほかの種を1種「宿主」に選ぶ。この種は餌を食べない。そのかわり、給餌の後に宿主の個体数が1減る（同じ宿主に寄生の種が2種あれば2減る）。宿主が絶滅すると、この種も絶滅する。この種が生き残った状態で時代を終えるたび、追加2点。「大型化」「多産」「貯食」をもつ種には付けられない。',learn:'寄生者は宿主から栄養を得て生きる。宿主がいなくなれば、寄生者も生きられない。'},
+ para:{n:'寄生',s:'餌不要・毎時代+3点・宿主の個体数−1',k:2,g:'',req:null,e:'付けるときに、「寄生」「毒」をもたないほかの種を1種「宿主」に選ぶ。この種は餌を食べない。そのかわり、給餌の後に宿主の個体数が1減る（同じ宿主に寄生の種が2種あれば2減る）。宿主が絶滅すると、この種も絶滅する。この種が生き残った状態で時代を終えるたび、追加3点。「大型化」「多産」「貯食」をもつ種には付けられない。',learn:'寄生者は宿主から栄養を得て生きる。宿主がいなくなれば、寄生者も生きられない。'},
  weapon:{n:'武器形質',s:'個体数4以上でクリア時+10',k:2,g:'',req:null,e:'新生代まで生き残ってクリアしたとき、個体数4以上の武器形質の種1種につき、追加10点。',learn:'クワガタムシの大あごやカブトムシの角のような武器形質は、同じ種のオスどうしがメスをめぐって争う中で発達したと考えられている（性選択）。'},
  dorm:{n:'休眠',s:'大量絶滅で必ず生存・休眠中は形質を付けられない',k:2,g:'',req:null,e:'大量絶滅フェイズで、生存判定をせずに必ず生き残る。休眠をもっているあいだは、この種に新しい形質を付けられない（「喪失」で休眠を捨てれば、また付けられる）。',learn:'休眠によって、厳しい環境の時期をやり過ごす生物は多い。'},
  big:{n:'大型化',s:'餌2倍・捕食者サイコロ−1',k:0,g:'インスリン経路',req:null,e:'この種の必要な餌が2倍になる（個体数1につき2つ）。ほかの種より先に餌を食べる。餌が足りないときは、足りない餌2つにつき個体数が1減る（1つだけ足りないときも1減る）。この種がいると、捕食者サイコロが1つ減る。「擬態」「寄生」をもつ種には付けられない。',learn:'体が大きくなると捕食されにくくなる一方、多くの餌を必要とする。',extra:'石炭紀に1枚'},
@@ -430,7 +430,7 @@ const TBASE={};
 function applyTestRules(on){
  for(const k of ['det','mimic','para','fert','poison','warn','big'])if(!TBASE[k])TBASE[k]={s:TR[k].s,e:TR[k].e,learn:TR[k].learn};
  for(const k in TBASE){if(k[0]==='_')continue;TR[k].s=TBASE[k].s;TR[k].e=TBASE[k].e;TR[k].learn=TBASE[k].learn;}
- PARAPT=on?3:2;
+ PARAPT=3;
  // 大型化・腐食性・擬態は、どちらのモードでも新しいルール
  if(!TBASE._bigtip)TBASE._bigtip=TIPS['大型化カード'][1];TIPS['大型化カード'][1]=TBASE._bigtip.replace('捕食者サイコロ −1','クリア時 個体数×3点');
  if(!TBASE._predtip)TBASE._predtip=TIPS['ph:pred'][1];TIPS['ph:pred'][1]=TBASE._predtip.replace('（切り捨て・最低1個）− 大型化。','（切り捨て・最低1個）。').replace('− 擬態の種1種につき1','− 擬態の種1種につき2');
@@ -439,7 +439,6 @@ function applyTestRules(on){
  TR.mimic.s='捕食数−2・捕食されにくい';TR.mimic.e=TR.mimic.e.replace('捕食数が1減る','捕食数が2減る');
  TR.para.e=TR.para.e.replace('「大型化」「多産」「貯食」をもつ種には付けられない。','「大型化」「多産」「貯食」「腐食性」をもつ種には付けられない。');
  if(!on)return;
- TR.para.s='餌不要・毎時代+3点・宿主の個体数−1';TR.para.e=TR.para.e.replace('追加2点','追加3点');
  // 上級カードとの、付けられない組み合わせ
  TR.mimic.e=TR.mimic.e.replace('「大型化」「警告色」をもつ種には付けられない。','「大型化」「警告色」「発光」「なりすまし」をもつ種には付けられない。');
  TR.fert.e=TR.fert.e.replace('「寄生」をもつ種には付けられない。','「寄生」「相変異」「営巣」をもつ種には付けられない。');
@@ -463,7 +462,7 @@ const TIPS={
  'ph:feed':['③ 給餌','各種は個体数と同じ数の餌が必要（大型化は2倍、完全変態は−1）。足りない分だけ個体数が減る（大型化は、足りない餌2つにつき個体数1）。<br>寄生されている種は、給餌の後に寄生の種1種につき個体数がさらに1減る。<br>大型化の種は最優先で食べ、擬態の種は最後。余った餌はなくなる（多産・貯食で使える分を除く）。'],
  'ph:pred':['④ 捕食者','捕食者サイコロの数＝合計個体数 ÷ 3（切り捨て・最低1個）− 大型化。<br>目：ペルム紀まで 0 0 1 1 2 2／三畳紀・ジュラ紀 0 1 2 2 3 3／新生代 1 1 2 2 3 3<br>捕食数＝出目の合計 ＋ 肉食の種1種につき2 − 擬態の種1種につき1 − 毒（前回の捕食者フェイズで毒の種が食べられた回数×2＋防いだ回数）<br>捕食数を種に割り当てる。大きな複眼は1回、鞘翅は2回まで防ぐ。警告色は2種以上いれば1回防ぐ。擬態の種は、ほかの種にこれ以上割り当てられないときだけ選べる。'],
  'ph:mass':['大量絶滅','捕食者フェイズのかわりに、種ごとに生存判定をする。<br>生存率　形質0：30%／1：45%／2：60%／3以上：75%<br>休眠の種は必ず生き残る。<br><b>※ゲームだけの設定</b>：実際の大量絶滅で「形質が多い種ほど生き残った」という関係が示されているわけではない。'],
- 'ph:end':['時代の終わり','この時代の得点を累計に足す：生き残った種の個体数＋形質の数＋種の数（1種につき1点）＋肉食の種1種につき4点＋寄生の種1種につき2点。'],
+ 'ph:end':['時代の終わり','この時代の得点を累計に足す：生き残った種の個体数＋形質の数＋種の数（1種につき1点）＋肉食の種1種につき4点＋寄生の種1種につき3点。'],
  '!白亜紀':['白亜紀末の大量絶滅（約6600万年前）','巨大隕石の衝突による大量絶滅。鳥類以外の恐竜などが姿を消した。<br><b>ゲームでは</b>時代の最後に、捕食者フェイズのかわりに大量絶滅フェイズ。生存率はペルム紀末と同じ（形質0：30%／1：45%／2：60%／3以上：75%）。休眠の種は必ず生き残る。']
 };
 function cardTip(t){const v=TR[t];if(!v)return null;return [v.n,`${esc(v.e)}${v.req?`<br><span style="opacity:.8">条件：${esc(TR[v.req].n)}</span>`:''}`];}
@@ -731,7 +730,7 @@ function advDeckPopup(next,label){
 function zkNA(nm){if(!advMode||testPlay||!S||!S.advTypes||S.waitStart)return false; // ゲームを始める前（山札を見せる前）は出さない
  const av=new Set([...S.advTypes,'big','poll']);return (LREQ[nm]||[]).some(x=>!av.has(x));}
 /* ===== 研究テーマ ===== */
-const RTPT={n:5,e:3,m:5,h:10},RTDL={n:'固定',e:'易',m:'中',h:'難'};
+const RTPT={n:10,e:5,m:10,h:20},RTDL={n:'固定',e:'易',m:'中',h:'難'};
 const RTKEY='dokidoki-evo-rt-v1',RTONKEY='dokidoki-evo-rt-on';
 // 研究テーマは、はじめはオフ（「あり」にすると、その端末では次回も「あり」のまま）
 let rtOn=(()=>{try{return localStorage.getItem(RTONKEY)==='1';}catch(e){return false;}})();
@@ -782,14 +781,14 @@ const RTH=[
  {id:'r34',n:'K戦略',d:'m',grp:'D',kind:'clear',c:'多産をもたない種が、個体数6でクリアする',ok:()=>rtAny(s=>!has(s,'fert')&&s.pop>=6),now:()=>{const p=rtSp(s=>!has(s,'fert'));return p.length?`多産のない種の個体数 ${Math.max(...p.map(s=>s.pop))}／6`:'';},learn:'子は少なくても、環境収容力に近い混み合った環境で競争に強い生き方を「K戦略」と呼ぶことがある。r戦略と同じく、考え方の一つとして扱われる。'},
  {id:'r35',n:'水中への進出',d:'m',kind:'clear',req:['aqua'],c:'翅と水生を両方もつ種が、クリア時に生き残っている',ok:()=>rtAny(s=>has(s,'wing')&&has(s,'aqua')),now:()=>rtAny(s=>has(s,'wing')&&has(s,'aqua'))?'翅と水生をもつ種がいる':'',learn:'昆虫は陸で進化したが、12の目で、あわせて50回以上、水中の生活へ進出したと考えられている。'},
  {id:'r36',n:'貯食行動',d:'m',kind:'any',req:['glut'],c:'貯食でたくわえた餌が、ゲームを通して合計8以上',ok:()=>S.tk.glut>=8,now:()=>`たくわえた餌 ${S.tk.glut}／8`,learn:'餌をたくわえる行動は、餌の少ない時期を乗り切るのに役立つ。ミツバチは花の蜜を蜂蜜にしてためる。'},
- {id:'r37',n:'分解者',d:'m',kind:'any',req:['det'],c:'腐食性による餌が、ゲームを通して合計13以上',ok:()=>rtStat('det','food')>=13,now:()=>`腐食性による餌 ${rtStat('det','food')}／13`,learn:'死がいや落ち葉、ふんなどを食べる生き物は、栄養を土にもどし、生態系の物質の循環を支えている。'},
+ {id:'r37',n:'分解者',d:'m',kind:'any',req:['det'],c:'腐食性による餌が、ゲームを通して合計10以上',ok:()=>rtStat('det','food')>=10,now:()=>`腐食性による餌 ${rtStat('det','food')}／10`,learn:'死がいや落ち葉、ふんなどを食べる生き物は、栄養を土にもどし、生態系の物質の循環を支えている。'},
  {id:'r38',n:'子の保護',d:'m',kind:'any',req:['nest'],adv:1,c:'営巣の「巣で子を育てる」を、ゲームを通して3回以上選ぶ',ok:()=>S.tk.nestKids>=3,now:()=>`巣で子を育てた回数 ${S.tk.nestKids}／3`,learn:'卵や幼虫を守ったり、餌を与えたりする親の世話は、昆虫ではいくつもの系統で独立に進化している。ジガバチは、幼虫の餌になる獲物を巣に運ぶ。'},
  {id:'r39',n:'相利共生',d:'h',kind:'any',req:['sym'],adv:1,c:'共生菌カードを「個体数+1」に3回使う',ok:()=>S.tk.micPop>=3,now:()=>`共生菌で個体数+1 ${S.tk.micPop}／3`,learn:'昆虫の体の中や表面にいる微生物は、宿主の昆虫が餌から十分に得られない栄養（必須アミノ酸やビタミンなど）を補うことがある。'},
  {id:'r40',n:'ベイツ型擬態',d:'e',kind:'any',req:['bates'],adv:1,c:'なりすましの防御で、捕食を防ぐ',ok:()=>rtStat('bates','blk')>0,now:()=>'',learn:'毒のない生き物が、毒のある生き物に姿を似せて身を守ること。ベイツがアマゾンのチョウの観察から提唱した。'},
  {id:'r41',n:'表現型可塑性',d:'m',kind:'any',req:['phase'],adv:1,c:'相変異の種が、群生相と孤独相の両方になる',ok:()=>S.sp.some(s=>s.phSeen&&s.phSeen.gre&&s.phSeen.sol),now:()=>'',learn:'同じ遺伝子をもっていても、育つ環境によって形や性質が変わること。トノサマバッタなどは、混み合った環境で育つと、体色や行動の違う「群生相」になる。'},
  {id:'r42',n:'求愛の合唱',d:'m',kind:'any',req:['song'],adv:1,c:'発音の種が2種以上いて、合唱で個体数が増える',ok:()=>S.tk.chorus,now:()=>`発音の種 ${rtSp(s=>has(s,'song')).length}／2`,learn:'コオロギやセミなどでは、多くのオスが同時に鳴いて合唱になる。合唱は、メスを呼ぶオスどうしの競争や協調から生まれると考えられている。'},
- {id:'r44',n:'生物発光',d:'h',kind:'clear',req:['lum'],adv:1,c:'発光の種が、クリア時に生き残っている',ok:()=>rtAny(s=>has(s,'lum')),now:()=>rtAny(s=>has(s,'lum'))?'発光の種が生きている':'発光の種がいない',learn:'ホタルの光は、異性への信号や、捕食者への警告として使われる。甲虫では、発光が複数回独立に進化したと考えられている。'},
- {id:'r45',n:'断続平衡説',d:'m',kind:'clear',c:'分岐で生まれた種が、生まれた時代に形質を2つ以上付け、そのあとクリアまで形質が変わらない',ok:()=>rtAny(s=>s.bornEra!=null&&((s.addE||{})[s.bornEra]||0)>=2&&!s.chgAfter),now:()=>rtAny(s=>s.bornEra!=null&&((s.addE||{})[s.bornEra]||0)>=2&&!s.chgAfter)?'条件を満たす種がいる':'',learn:'種は長いあいだほとんど変わらず、大きな変化は新しい種が分かれるときに短い期間で起こる、という考え方。'},
+ {id:'r44',n:'生物発光',d:'h',kind:'clear',req:['lum'],adv:1,c:'発光を付けた種が、そのあと1つ以上の時代を越えてクリア時に生き残っている（新生代に付けた発光は数えない）',ok:()=>rtAny(s=>has(s,'lum')&&s.lumE!=null&&s.lumE<S.era),now:()=>rtAny(s=>has(s,'lum')&&s.lumE!=null&&s.lumE<S.era)?'条件を満たす発光の種が生きている':(rtAny(s=>has(s,'lum'))?'発光の種はいるが、まだ時代を越えていない':'発光の種がいない'),learn:'ホタルの光は、異性への信号や、捕食者への警告として使われる。甲虫では、発光が複数回独立に進化したと考えられている。'},
+ {id:'r45',n:'断続平衡説',d:'m',kind:'clear',c:'分岐で生まれた種が、生まれた時代に形質を2つ以上付け、そのあと形質が変わらないまま1つ以上の時代を越えてクリアする（新生代に生まれた種は数えない）',ok:()=>rtAny(s=>s.bornEra!=null&&s.bornEra<S.era&&((s.addE||{})[s.bornEra]||0)>=2&&!s.chgAfter),now:()=>rtAny(s=>s.bornEra!=null&&((s.addE||{})[s.bornEra]||0)>=2&&!s.chgAfter)?'条件を満たす種がいる':'',learn:'種は長いあいだほとんど変わらず、大きな変化は新しい種が分かれるときに短い期間で起こる、という考え方。'},
  {id:'r46',n:'鍵革新',d:'m',kind:'clear',req:['wing'],c:'翅をもつ種が、クリア時に3種以上生き残っている',ok:()=>rtSp(s=>has(s,'wing')).length>=3,now:()=>`翅をもつ種 ${rtSp(s=>has(s,'wing')).length}／3`,learn:'新しい環境や資源を使えるようにし、その後の多様化のきっかけになった形質を鍵革新という。昆虫では、翅と完全変態がとくに大きな影響を与えたと考えられている。'},
  {id:'r47',n:'進化的軍拡競走',d:'h',grp:'B',kind:'any',c:'3回続けて前の捕食者フェイズより捕食数が多くなっても、その間1種も絶滅せず、防御の形質（鞘翅・複眼・擬態・警告色・毒）を1つ以上付ける',ok:()=>S.tk.a47,now:()=>'',learn:'捕食者と被食者が、たがいに相手に対抗する性質を進化させ続けること。'},
  {id:'r48',n:'多様性と安定性',d:'h',kind:'clear',c:'どの時代の終わりにも、種の数が前の時代より減らない',ok:()=>!S.tk.spDec,now:()=>S.tk.spDec?'種の数が減った時代がある':'ここまで減っていない',learn:'種の多い群集ほど安定するのかは、生態学で長く議論されてきた問題で、条件によって答えが変わると考えられている。'},
@@ -1181,7 +1180,7 @@ function useCard(id){
  if(!sp||why(act,t,sp))return;
  S.hand.splice(i,1);S.pick=null;
  if(act==='trait'){
-  sp.traits.push(t);if(S.used)S.used.add(t);sp.addN=(sp.addN||0)+1;if(S.tk){if(DEFT.includes(t))(S.tk.defE=S.tk.defE||{})[S.era]=1;S.tk.trE[S.era]=(S.tk.trE[S.era]||0)+1;(sp.addE=sp.addE||{})[S.era]=(sp.addE[S.era]||0)+1;if(sp.bornEra!=null&&S.era>sp.bornEra)sp.chgAfter=1;sp.maxTr=Math.max(sp.maxTr||0,sp.traits.length);}if(t==='wing')sp.wingEra=S.era;if(t==='aqua')sp.ateC=0;if(t==='song'&&has(sp,'wing')&&S.tk)S.tk.a29=1;if(t==='bates')fixModel(sp);G(`カード「${esc(TR[t].n)}」を使い、${esc(sp.name)}に形質「${esc(TR[t].n)}」を付けた。`);learnTrait(t);
+  sp.traits.push(t);if(S.used)S.used.add(t);sp.addN=(sp.addN||0)+1;if(S.tk){if(DEFT.includes(t))(S.tk.defE=S.tk.defE||{})[S.era]=1;S.tk.trE[S.era]=(S.tk.trE[S.era]||0)+1;(sp.addE=sp.addE||{})[S.era]=(sp.addE[S.era]||0)+1;if(sp.bornEra!=null&&S.era>sp.bornEra)sp.chgAfter=1;sp.maxTr=Math.max(sp.maxTr||0,sp.traits.length);}if(t==='wing')sp.wingEra=S.era;if(t==='lum')sp.lumE=S.era;if(t==='aqua')sp.ateC=0;if(t==='song'&&has(sp,'wing')&&S.tk)S.tk.a29=1;if(t==='bates')fixModel(sp);G(`カード「${esc(TR[t].n)}」を使い、${esc(sp.name)}に形質「${esc(TR[t].n)}」を付けた。`);learnTrait(t);
   if(t==='para'){S.hostFor=sp.id;S.undo={i,t,sp:sp.id};}
  }else if(act==='pop'){sp.pop++;if(isMic(t)&&S.tk)S.tk.micPop++;G(`カード「${esc(TR[t].n)}」を1枚使い、${esc(sp.name)}の個体数 +1（${sp.pop}）。`);}
  else if(act==='loss'){S.lossFor=sp.id;S.undo={i,t,sp:sp.id};G(`カード「${esc(TR[t].n)}」を1枚使い、${esc(sp.name)}の形質を1つ捨てる。`);}
@@ -1631,7 +1630,7 @@ function step(){
  else if(p==='massdone'){massBgmOff(false);kill();endEra();setTimeout(playBgm,2200);}
  else if(p==='end'){if(S.eraQ){const r=S.eraQ.run;clearTimeout(S.eraQ.t);S.eraQ=null;r(0,next);}else next();}
 }
-let PARAPT=2;const CARNPT=4,BIGPT=3,WEAPPT=10,WARNPT=7,WARNPT3=12,METAPT=5,RANK=[100,70];
+let PARAPT=3;const CARNPT=4,BIGPT=3,WEAPPT=10,WARNPT=7,WARNPT3=12,METAPT=5,RANK=[100,70];
 applyTestRules(false);
 function eraScore(){const a=alive(),r={pop:sum(a.map(s=>s.pop)),tr:sum(a.map(s=>s.traits.length)),sp:a.length,carn:nOf('carn')*CARNPT,para:nOf('para')*PARAPT,ex:testMode?(S.eraEx||0):0,nest:0};r.sub=r.pop+r.tr+r.sp+r.carn+r.para+r.ex;return r;}
 const cum=()=>sum(S.hist.map(h=>h.sub));
