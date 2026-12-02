@@ -2662,7 +2662,7 @@ const MPS={carn:'相手の捕食+1〜2（ねらう人を選ぶ）',para:'餌不�
 Object.assign(MPS,{lum:'残ったカードから1枚追加・先に捕食される',nest:'自分を1減らして巣の効果（相手の捕食+1も）',song:'自分の捕食+1・個体数+1（場に2種以上で+2）',bates:'場のモデルより少なければ2回防ぐ',phase:'自分の種で最多なら餌+1個・最少なら捕食−2'});
 const mpS=t=>MPS[t]||TR[t].s;
 function mpOverlay(){let o=document.getElementById('mp');if(!o){o=document.createElement('div');o.id='mp';document.body.appendChild(o);o.addEventListener('click',mpClick);o.addEventListener('input',mpInput);}return o;}
-function mpOpen(){mpFoundSet();MPU.me=mpMyId();MPU.name=mpLS.get(MPK.name)||'';$('#modal').classList.remove('show');document.body.classList.add('mpon');const o=mpOverlay();o.hidden=false;MPU.view='entry';MPU.msg='';try{bgm.pause();}catch(e){}mpRender();}
+function mpOpen(){mpFoundSet();MPU.me=mpMyId();MPU.name=mpLS.get(MPK.name)||'';$('#modal').classList.remove('show');document.body.classList.add('mpon');const o=mpOverlay();o.hidden=false;MPU.view='entry';MPU.msg='';try{massBgmOff(false);}catch(e){}playBgm();mpRender();}
 function mpClose(){mpStop();const o=mpOverlay();o.hidden=true;document.body.classList.remove('mpon');rules();}
 function mpStop(){if(MPU.unsub){try{MPU.unsub();}catch(e){}}MPU.unsub=null;clearInterval(MPU.iv);clearInterval(MPU.hbIv);clearInterval(MPU.cdIv);MPU.code=null;MPU.d=null;}
 const mpCodeGen=()=>String(Math.floor(Math.random()*10000)).padStart(4,'0');
@@ -2826,7 +2826,7 @@ function mpHandArea(g,P){
   else if(S0.act==='resist'&&S0.sp!=null){const s=mSp(g,S0.sp);acts=mParasOf(g,s).map(q=>`<button data-resist="${q.id}">${esc(g.P[q.o].name)}の${esc(q.name)}</button>`).join('')+'<span class="sep"></span><button data-mp="cancel">やめる</button>';}
   else acts='<span class="prompt">光っている種をタップ</span><span class="sep"></span><button data-mp="cancel">やめる</button>';
  }
- return `<div class="row" style="justify-content:space-between;margin-top:6px"><h2>手札</h2></div>${acts?`<div class="cacts">${acts}</div>`:''}<div class="hand">${P.hand.map((c,i)=>mpCard(c,playing?`data-hand="${i}"`:'',S0&&S0.h===i&&playing?'sel':playing?'pick':'nopick')).join('')}</div>${playing&&!S0?'<p class="mute">カードをタップして使い方をえらぶ。</p>':''}${micNote}`;
+ return `<div class="row" style="justify-content:space-between;margin-top:6px"><h2>手札</h2></div>${acts?`<div class="cacts">${acts}</div>`:''}<div class="hand">${P.hand.map((c,i)=>mpCard(c,playing?`data-hand="${i}"`:'',S0&&S0.h===i&&playing?'sel':playing?'pick':'nopick')).join('')}</div>${playing&&!S0?'<p class="mute">カードを種にドラッグすると形質になる。タップすると使い方をえらべる。</p>':''}${micNote}`;
 }
 function mpPickSet(g){
  const me=MPU.me,P=g.P[me];if(!P)return null;
@@ -2928,7 +2928,7 @@ function mpRulesHTML(){
 function mpRender(){
  const o=mpOverlay(),d=MPU.d;
  const inGame=d&&d.st!=='lobby'&&d.g&&MPU.view!=='entry';
- const hd=`<header class="hd"><div><h1>ドキドキ進化ゲーム</h1><div class="credit">みんなで遊ぶ${MPU.code?`・部屋 ${MPU.code}`:''}</div></div><div class="row"><button data-mp="rules">遊び方</button><button data-mp="cards">カードリスト</button>${inGame&&d.st==='play'&&d.g.P[MPU.me]&&!d.g.P[MPU.me].out?'<button data-mp="surr">降参</button>':''}${!inGame||d.st!=='play'?'<button data-mp="back">もどる</button>':''}</div></header>`;
+ const hd=`<header class="hd"><div><h1>ドキドキ進化ゲーム</h1><div class="credit">みんなで遊ぶ${MPU.code?`・部屋 ${MPU.code}`:''}</div></div><div class="row"><button data-mp="snd" aria-pressed="${soundOn}">${soundOn?'音：オン':'音：オフ'}</button><button data-mp="rules">遊び方</button><button data-mp="cards">カードリスト</button>${inGame&&d.st==='play'&&d.g.P[MPU.me]&&!d.g.P[MPU.me].out?'<button data-mp="surr">降参</button>':''}${!inGame||d.st!=='play'?'<button data-mp="back">もどる</button>':''}</div></header>`;
  const W=x=>`<div class="wrap">${hd}${x}</div>`;
  if(MPU.showRules){o.innerHTML=W(mpRulesHTML());return;}
  if(MPU.showCards){o.innerHTML=W(mpCardsHTML());o.querySelector('.wrap').scrollIntoView();return;}
@@ -2958,6 +2958,29 @@ function mpRender(){
   <div class="logs"><section class="card"><h3>学びの記録</h3><div class="log">${mpLearn(g)}</div></section><section class="card"><h3>ゲームの記録</h3><div class="log">${g.log.slice(-40).reverse().map(x=>`<p>${x}</p>`).join('')}</div></section></div>`);
  MPU.err='';mpCountdown();
  o.querySelectorAll('[data-ct]').forEach(el=>{try{bindCardTip(el);}catch(e){}});
+ if(g.ph==='play')o.querySelectorAll('.tc[data-hand]').forEach(mpBindDrag);
+}
+// 手札のカードを種にドラッグすると、形質として付ける（1人用と同じ）
+function mpBindDrag(el){
+ const i=+el.dataset.hand;let sx=0,sy=0,dragging=false,ghost=null,moved=false,ok=new Set();
+ const g=()=>MPU.d&&MPU.d.g;
+ el.onpointerdown=ev=>{const G=g();if(!G||G.ph!=='play')return;const c=G.P[MPU.me].hand[i];if(!c||mIsMic(c))return;ok=new Set(mUses(G,MPU.me,c).trait);sx=ev.clientX;sy=ev.clientY;dragging=true;moved=false;try{el.setPointerCapture(ev.pointerId);}catch(e){}};
+ el.onpointermove=ev=>{if(!dragging)return;
+  if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)>8){moved=true;try{hideTip();}catch(e){}const c=g().P[MPU.me].hand[i];ghost=document.createElement('div');ghost.className='ghost';ghost.innerHTML=icon(c,56)+`<b>${esc(TR[c].n)}</b>`;document.body.appendChild(ghost);
+   document.querySelectorAll('#mp .sp[data-sp]').forEach(x=>x.classList.toggle('drop',ok.has(+x.dataset.sp)));}
+  if(moved&&ghost){ghost.style.left=ev.clientX+'px';ghost.style.top=ev.clientY+'px';ghost.style.zIndex=80;
+   const t=document.elementFromPoint(ev.clientX,ev.clientY),sp=t&&t.closest&&t.closest('#mp .sp[data-sp]');
+   document.querySelectorAll('#mp .sp.over').forEach(x=>x.classList.remove('over'));if(sp&&ok.has(+sp.dataset.sp))sp.classList.add('over');}};
+ const end=ev=>{if(!dragging)return;dragging=false;
+  if(ghost){ghost.remove();ghost=null;}
+  document.querySelectorAll('#mp .sp.drop,#mp .sp.over').forEach(x=>x.classList.remove('drop','over'));
+  if(!moved)return;MPU.dragged=Date.now();
+  const t=document.elementFromPoint(ev.clientX,ev.clientY),sp=t&&t.closest&&t.closest('#mp .sp[data-sp]');if(!sp)return;const id=+sp.dataset.sp;if(!ok.has(id))return;
+  const c=g().P[MPU.me].hand[i];
+  if(c==='para'){MPU.sel={h:i,act:'trait',sp:id};mpRender();return;}
+  MPU.sel=null;mpSend({type:'use',h:i,act:'trait',sp:id});};
+ el.onpointerup=end;el.onpointercancel=ev=>{dragging=false;if(ghost){ghost.remove();ghost=null;}document.querySelectorAll('#mp .sp.drop,#mp .sp.over').forEach(x=>x.classList.remove('drop','over'));};
+ el.style.touchAction='none';
 }
 function mpInput(e){if(e.target.id==='mpcode')e.target.value=e.target.value.replace(/\D/g,'').slice(0,4);}
 function mpClick(e){
@@ -2965,6 +2988,7 @@ function mpClick(e){
  const k=b.dataset.mp;
  if(k){switch(k){
   case 'back':if(MPU.code&&d&&d.st==='lobby'){mpLeave();}else mpClose();return;
+  case 'snd':$('#snd').click();if(soundOn)playBgm();mpRender();return;
   case 'rules':MPU.showRules=true;MPU.showCards=false;mpRender();return;
   case 'rclose':MPU.showRules=false;mpRender();return;
   case 'cards':MPU.showCards=true;MPU.showRules=false;mpRender();return;
@@ -2993,7 +3017,7 @@ function mpClick(e){
  if(b.dataset.nest){MPU.nest=MPU.nest||{};if(b.dataset.e)MPU.nest[b.dataset.nest]=b.dataset.e;else delete MPU.nest[b.dataset.nest];mpRender();return;}
  if(b.dataset.cand!=null){mpSend({type:'cand',i:+b.dataset.cand});return;}
  if(b.dataset.draft!=null){mpSend({type:'draft',i:+b.dataset.draft});return;}
- if(b.dataset.hand!=null){MPU.sel={h:+b.dataset.hand};mpRender();return;}
+ if(b.dataset.hand!=null){if(MPU.dragged&&Date.now()-MPU.dragged<400)return;MPU.sel={h:+b.dataset.hand};mpRender();return;}
  if(b.dataset.act){const a=b.dataset.act;if(a==='split'||a==='discard'){mpSend({type:'use',h:MPU.sel.h,act:a});MPU.sel=null;return;}MPU.sel.act=a;mpRender();return;}
  if(b.dataset.host){mpSend({type:'use',h:MPU.sel.h,act:'trait',sp:MPU.sel.sp,host:+b.dataset.host});MPU.sel=null;return;}
  if(b.dataset.loss){mpSend({type:'use',h:MPU.sel.h,act:'loss',sp:MPU.sel.sp,t:b.dataset.loss});MPU.sel=null;return;}
