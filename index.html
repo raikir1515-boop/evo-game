@@ -2089,7 +2089,9 @@ function mDraw(g,n){if(g.deck.length<n)mRecycle(g);return g.deck.splice(0,n);}
 function mDrawUniq(g,n){if(g.deck.length<n*2)mRecycle(g);const r=[],back=[];while(r.length<n&&g.deck.length){const c=g.deck.shift();if(r.includes(c))back.push(c);else r.push(c);}g.deck.push(...back);return r;}
 function mAddSp(g,p,pop,how){const id=g.nextSp++;const s={id,o:p,name:mName(id),pop,traits:[],alive:true,host:null,noHost:[],born:g.era,first:how==='init',split:how==='split',wingEra:-1,ea:0,store:0,pa:0,sh:0,lost:0,blk:0,res:'',addN:0,addE:{},tE:{},maxTr:0,eatT:{}};g.sp.push(s);return s;}
 const mHostView=(g,q,h)=>{if(!h||g.ph!=='play'||!g.snap||h.o===q.o)return h;return g.snap.find(x=>x.id===h.id)||null;};
-const mHostOK=(g,q,h)=>{const v=mHostView(g,q,h);return !!h&&!!v&&h.alive&&!g.P[h.o].out&&h.id!==q.id&&!mHas(v,'para')&&!mHas(v,'poison')&&!(q.noHost||[]).includes(h.id);};
+// 寄生されている種は宿主にできない（ほかの人の種は、手札フェイズの最初の様子で判断）
+const mHostedView=(g,q,h)=>{const L=(g.ph==='play'&&g.snap&&h.o!==q.o)?g.snap:g.sp;return L.some(x=>x.id!==q.id&&x.alive&&mIsPara(x)&&x.host===h.id);};
+const mHostOK=(g,q,h)=>{const v=mHostView(g,q,h);return !!h&&!!v&&h.alive&&!g.P[h.o].out&&h.id!==q.id&&!mHas(v,'para')&&!mHas(v,'poison')&&!mHostedView(g,q,h)&&!(q.noHost||[]).includes(h.id);};
 const mHostCands=(g,q)=>mAl(g).filter(h=>mHostOK(g,q,h));
 // できごとの記録（ポップで知らせる）
 function mEv(g,o){if(g.evHold&&o.k!=='eco'){g.evHold.push(o);return;}g.ev=g.ev||[];g.evN=(g.evN||0)+1;g.ev.push({...o,n:g.evN});if(g.ev.length>40)g.ev=g.ev.slice(-40);}
@@ -2271,6 +2273,11 @@ function mAutoUse(g,p){
 function mPlayEnd(g){g.snap=null;
  for(const p of mA(g))if(mNeedUse(g.P[p]))mAutoUse(g,p);
  g.evHold=[];
+ // 二重寄生：同じ時代に2種以上が同じ宿主をえらんだら、その時代に付いた寄生はどれも失敗する
+ for(const h of mAl(g)){const qs=mParasOf(g,h).filter(q=>q.hostAt&&q.hostAt.e===g.era&&q.hostAt.id===h.id);if(qs.length<2)continue;
+  for(const q of qs){q.traits=q.traits.filter(t=>t!=='para');q.host=null;q.hostAt=null;}
+  mLog(g,`${qs.map(q=>mSN(g,q)).join('と')}：同じ${mSN(g,h)}に寄生しようとして、どれも失敗した。`);
+  for(const q of qs)mEv(g,{k:'parafail',to:q.o,sp:q.name,ho:h.o,hoN:g.P[h.o].name,hsp:h.name,others:qs.filter(x=>x!==q).map(x=>[x.o,g.P[x.o].name,x.name])});}
  // 寄生が重なった（寄生された種が、同じ時代に寄生の種になった）：どちらの寄生も起こらない
  for(const h of mAl(g))if(mIsPara(h))for(const q of mParasOf(g,h)){const un=x=>{x.traits=x.traits.filter(t=>t!=='para');x.host=null;x.hostAt=null;};un(q);un(h);
   mLog(g,`${mSN(g,q)}と${mSN(g,h)}：寄生が重なり、どちらの寄生も起こらなかった。`);
@@ -2327,7 +2334,7 @@ function mPhaseJudge(g,s){const o=mMine(g,s.o).filter(x=>x!==s);if(!o.length)ret
 function mStartFeed(g){
  const act=mA(g),f=MP_FOOD[Math.max(1,Math.min(4,act.length))][g.era>=3?1:0];
  g.fd=Array.from({length:f},()=>Math.floor(Math.random()*6));g.food=mpSum(g.fd);
- g.wet=2*mAl(g).filter(s=>mHas(s,'aqua')).length;g.wet0=g.wet;
+ g.wet=3*mAl(g).filter(s=>mHas(s,'aqua')).length; // 対人版の水生は+3g.wet0=g.wet;
  mLog(g,`餌のサイコロ ${g.fd.join('・')} → 共通の餌 ${g.food}${g.wet?`、水場の餌 ${g.wet}`:''}。`);
  for(const p of act){const P=g.P[p],mine=mMine(g,p);
   const soc=[];for(const s of mine)if(mHas(s,'social'))for(let k=0;k<Math.floor(s.pop/2);k++)soc.push(mpR6(MP_SOC));
@@ -2979,6 +2986,7 @@ function mpEvOne(g,e){const me=MPU.me;
  else if(e.k==='phero')h=`<div class="mpic" style="color:${COL.phero}">${icon('phero',44)}</div><h2>フェロモンによりつがいを見つけた！</h2><p>あなたの${esc(e.sp)}は、個体数1で生き残った。</p><p class="gain">+5点</p>`;
  else if(e.k==='carnnone')h=`<div class="mpic" style="color:${COL.carn}">${icon('carn',44)}</div><h2>肉食：ねらえる相手がいない</h2><p>あなたの${esc(e.sp)}（肉食）は、この時代はだれもねらえなかった。</p><p class="mute" style="font-size:14px">全種の個体数の合計が${MP_CARN_MIN-1}以下の人は、ねらえない。</p>`;
  else if(e.k==='carnhit')h=`<div class="mpic" style="color:${COL.carn}">${icon('carn',44)}</div><h2>肉食で相手をねらった</h2><p>あなたの${esc(e.sp)}（肉食）が<b style="color:${mpColOf(e.t)}">${esc(e.tN)}</b>をねらった。</p><p class="gain">${e.amt?`${esc(e.tN)}の捕食数 +${e.amt}`:`${esc(e.tN)}はほかの肉食ですでに+2なので、これ以上は増えない`}</p>`;
+ else if(e.k==='parafail')h=`<div class="mpic" style="color:${COL.para}">${icon('para',44)}</div><h2>寄生に失敗した！</h2><p>あなたの${esc(e.sp)}が寄生しようとした<b style="color:${mpColOf(e.ho)}">${e.ho===me?'あなた':esc(e.hoN)}</b>の${esc(e.hsp)}に、${e.others.map(([o,n,sp])=>`<b style="color:${mpColOf(o)}">${o===me?'あなた':esc(n)}</b>の${esc(sp)}`).join('・')}も同時に寄生しようとした。</p><p class="loss">どれも失敗した（「寄生」の形質はなくなる）</p>`;
  else if(e.k==='paradup'){const mineA=e.to===e.ao,my=mineA?e.asp:e.bsp,oN=mineA?e.boN:e.aoN,oo=mineA?e.bo:e.ao,osp=mineA?e.bsp:e.asp;
   h=`<div class="mpic" style="color:${COL.para}">${icon('para',44)}</div><h2>寄生が重なった！</h2><p>${mineA?`あなたの${esc(my)}が寄生しようとした<b style="color:${mpColOf(oo)}">${esc(oN)}</b>の${esc(osp)}も、寄生の種になった。`:`<b style="color:${mpColOf(oo)}">${esc(oN)}</b>の${esc(osp)}が、寄生の種になったあなたの${esc(my)}に寄生しようとした。`}</p><p class="loss">どちらの寄生も起こらなかった（「寄生」の形質はなくなる）</p>`;}
  else if(e.k==='parapoison')h=e.to===e.qo?`<div class="mpic" style="color:${COL.poison}">${icon('poison',44)}</div><h2>寄生したが、毒をもっていた！</h2><p>あなたの${esc(e.qsp)}が寄生した<b style="color:${mpColOf(e.ho)}">${esc(e.hoN)}</b>の${esc(e.hsp)}は、毒をもっていた。</p><p class="loss">あなたの${esc(e.qsp)}は絶滅</p>`
@@ -3097,7 +3105,7 @@ function mpPickSp(g,id){
 }
 function mpFeedPanel(g,P){
  const me=MPU.me,cur=g.tq[g.ti%g.tq.length],mine=cur===me,f=MPU.fp,n=f?f.c+f.w+f.stc+f.stw+(f.p||0):0;
- let h=`<h3 class="mph">給餌</h3>${g.fd?mpDice('food',g.fd,`餌の量 <span class="mute">サイコロ 0〜5 × ${g.fd.length}個</span>`,'f'+g.era):''}${g.wet0?`<div class="dgrp"><h3>水生の餌 <span class="mute">全員の水生の種で共有</span></h3><div class="dset"><span class="modb" style="color:var(--wet);border-color:var(--wet)"><span><small>水生 ${g.wet0/2}種</small>+${g.wet0}</span></span><span class="op">＝</span><span class="res w">${g.wet0}</span></div></div>`:''}<p class="mppool"><span>のこりの餌 <b>${g.food-(f?f.c+f.stc:0)}</b></span>${g.wet||mAl(g).some(s=>mHas(s,'aqua'))?`<span class="w">水生の餌 <b>${g.wet-(f?f.w+f.stw:0)}</b></span>`:''}</p>`;
+ let h=`<h3 class="mph">給餌</h3>${g.fd?mpDice('food',g.fd,`餌の量 <span class="mute">サイコロ 0〜5 × ${g.fd.length}個</span>`,'f'+g.era):''}${g.wet0?`<div class="dgrp"><h3>水生の餌 <span class="mute">全員の水生の種で共有</span></h3><div class="dset"><span class="modb" style="color:var(--wet);border-color:var(--wet)"><span><small>水生 ${g.wet0/3}種</small>+${g.wet0}</span></span><span class="op">＝</span><span class="res w">${g.wet0}</span></div></div>`:''}<p class="mppool"><span>のこりの餌 <b>${g.food-(f?f.c+f.stc:0)}</b></span>${g.wet||mAl(g).some(s=>mHas(s,'aqua'))?`<span class="w">水生の餌 <b>${g.wet-(f?f.w+f.stw:0)}</b></span>`:''}</p>`;
  if(P.persD&&P.pers){const D=P.persD,box=(l,v,c)=>`<span class="op">＋</span><span class="modb" style="color:${c};border-color:${c}"><span><small>${l}</small>+${v}</span></span>`,nd=mMine(g,me).filter(x=>mHas(x,'det')).length;
   let parts=mpRoll('s'+g.era,'soc',D.soc).v.map(v=>die('soc',v)).join('<span class="op">＋</span>');
   const bx=(D.store?box('たくわえ',D.store,'#8a5a1a'):'')+(D.det?box('腐食性',D.det+(nd>1?`（${P.predLast+1}×${nd}種）`:''),'#6e6556'):'')+(D.phase?box('相変異',D.phase,'#7a6a2a'):'')+(D.nest?box('営巣',D.nest,'#8a6d3b'):'');
@@ -3148,20 +3156,25 @@ function mpResult(g){
 }
 // 対人版のカードリスト（1人用と効果が違うカードは、対人用の説明に差し替える）
 const MPE={
+<<<<<<< HEAD
+ carn:'対人版では3枚。この種1種につき、捕食者フェイズで、えらんだ相手の捕食数が増える（ねらわないこともできる。この種の個体数が1〜2なら+1、3以上なら+2。1人が肉食で増える捕食数は合計+2まで）。合計個体数が3以下の相手はねらえない。ねらった相手が毒の種に捕食を割り当てると、この種の個体数が1減る。毎時代の追加点はない。',
+ para:'対人版では3枚。付けるときに、「寄生」「毒」をもたない種を1種「宿主」にえらぶ（ほかの人の種もえらべる）。この種は餌を食べない。給餌の後に宿主の個体数が1減る。宿主が絶滅すると、この種も絶滅する。時代を終えるたび、ほかの人の種に寄生していれば追加3点、自分の種なら追加1点。寄生された次の時代から、宿主の持ち主は手札1枚で「抵抗」でき、されると別の宿主に移る（移る先がなければ絶滅）。宿主に毒を付けられると絶滅する。寄生されている種は宿主にできない。同じ時代に2種以上が同じ種をえらぶと、どれも失敗する（「寄生」の形質はなくなる）。同じ時代に宿主も寄生の種になると、寄生が重なり、どちらの寄生も起こらない（「寄生」の形質はなくなる）。「大型化」「多産」「貯食」「腐食性」をもつ種には付けられない。',
+=======
  carn:'対人版では3枚。この種1種につき、捕食者フェイズで、えらんだ相手の捕食数が増える（ねらわないこともできる。この種の個体数が1〜2なら+1、3以上なら+2。1人が肉食で増える捕食数は合計+2まで）。合計個体数が3以下の相手はねらえない。ねらった相手が毒の種に捕食を割り当てると、この種の個体数が1減る。毎時代の追加点はない。',
  para:'対人版では3枚。付けるときに、「寄生」「毒」をもたない種を1種「宿主」にえらぶ（ほかの人の種もえらべる）。この種は餌を食べない。給餌の後に宿主の個体数が1減る。宿主が絶滅すると、この種も絶滅する。時代を終えるたび、ほかの人の種に寄生していれば追加3点、自分の種なら追加1点。寄生された次の時代から、宿主の持ち主は手札1枚で「抵抗」でき、されると別の宿主に移る（移る先がなければ絶滅）。宿主に毒を付けられると絶滅する。同じ時代に宿主も寄生の種になると、寄生が重なり、どちらの寄生も起こらない（「寄生」の形質はなくなる）。「大型化」「多産」「貯食」「腐食性」をもつ種には付けられない。',
+>>>>>>> c332f230448a21e3175cab5e66308597113b830b
  poison:'対人版では3枚。この種は寄生の宿主にえらばれない。寄生されている種に付けると、その種に寄生している種はすべて絶滅する。肉食でねらわれた時代に、この種に捕食を割り当てると（食べられても防いでも）、ねらった肉食の種の個体数が1減る。',
  poll:'給餌の前に、送粉サイコロ（1 2 3 3 4 5）を振り、出た数の送粉の餌を、送粉の種以外の種に配る（ほかの人の種にも配れる）。ほかの人の種に配った餌2つにつき1点。',
  warn:'場（全員）に警告色の種が2種以上いると、警告色の種への捕食をそれぞれ1回防ぐ。クリア時、自分の警告色の種1種につき、場の警告色の種が2種なら追加3点、3種以上なら追加4点。「擬態」をもつ種には付けられない。',
  det:'給餌の前に、（1つ前の時代に自分の種が捕食された個体数＋1）だけ、自分専用の餌が増える（種の数だけ重なる）。大量絶滅では生存率が10%上がり（最大85%）、生き残ると個体数6になる（休眠の種を除く）。「寄生」をもつ種には付けられない。',
  big:'必要な餌が2倍（個体数1につき2つ）。給餌では自分の種の中で最優先（この種が食べ終わるまで、自分のほかの種は食べられない）。足りない餌2つにつき個体数が1減る。クリア時、個体数1につき3点。「擬態」「寄生」をもつ種には付けられない。',
  social:'給餌の前に、この種の個体数2につき1個、社会性サイコロ（1 1 1 2 2 2）を振る。出た目の合計だけ、自分専用の餌が増える。',
- aqua:'給餌の前に、水場の餌が2つ増える（種の数だけ重なる）。水場の餌は、全員の水生の種で取り合う。',
+ aqua:'対人版では、給餌の前に、水場の餌が3つ増える（種の数だけ重なる）。水場の餌は、全員の水生の種で取り合う。',
  glut:'給餌の手番で、共通の餌（水生ももつなら水場の餌も）を3つまでたくわえられる。たくわえた餌は、次の時代に自分専用の餌になる。それまでにこの種が絶滅すると、なくなる。「寄生」をもつ種には付けられない。',
  fert:'給餌の後に餌が余っていれば、1つ使ってこの種の個体数が2増える（上限6）。自分だけの餌の残りを先に使い、なければ共通の餌を得点の低い順に使う。この種の餌が足りず個体数が減ったときも起こる。「寄生」をもつ種には付けられない。',
  mimic:'自分の捕食数が2減る（種の数だけ重なる）。捕食の割り当ては、自分のほかの種がいっぱいになってから。給餌も自分のほかの種のあと。「大型化」「警告色」をもつ種には付けられない。'
 };
-const MPS2={social:'個体数2ごとに社会性サイコロ（自分専用の餌）',aqua:'水場の餌+2（全員の水生で共有）',glut:'餌を3つまでたくわえ、次の時代に自分専用',fert:'餌（自分だけの餌・共通の餌）が余れば個体数+2',mimic:'自分の捕食数−2・割り当ては最後'};
+const MPS2={social:'個体数2ごとに社会性サイコロ（自分専用の餌）',aqua:'水場の餌+3（全員の水生で共有）',glut:'餌を3つまでたくわえ、次の時代に自分専用',fert:'餌（自分だけの餌・共通の餌）が余れば個体数+2',mimic:'自分の捕食数−2・割り当ては最後'};
 Object.assign(MPE,{
  lum:'カード選びのあと、残ったカード（誰もえらばなかった候補と、場に残ったカード）から1枚えらび、その時代に追加で使える（1時代に1回。2人以上なら得点の低い順）。使った時代は「喪失」で捨てられない。捕食は、発光の種から先に割り当てる。この種は鞘翅以外の防御を失う。「擬態」をもつ種には付けられない。',
  phase:'給餌の前に、この種の個体数が自分のほかのどの種よりも多い（または6の）とき、餌のサイコロを1個振り、出た目だけ自分専用の餌が増える。自分のほかのどの種よりも少ない（または1の）とき、この時代の自分の捕食数が2減る。「多産」「発音」「寄生」をもつ種には付けられない。',
