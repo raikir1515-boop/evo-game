@@ -2607,7 +2607,7 @@ function mRtEra(g){
   sl.by=ach;sl.era=g.era;for(const p of ach)g.P[p].rtPts=(g.P[p].rtPts||0)+RTPT[th.d];
   mLog(g,`<b>研究テーマ「${esc(th.n)}」</b>を${ach.map(p=>mPN(g,p)).join('・')}が達成した（+${RTPT[th.d]}点）。`);
   const nw=mRtDraw(g,th.d);if(nw)mLog(g,`新しい研究テーマ「${esc(mRtTh(nw.id).n)}」が加わった。`);
-  mEv(g,{k:'rt',id:th.id,by:ach.slice(),byN:ach.map(p=>g.P[p].name),nw:nw?nw.id:null});
+  mEv(g,{k:'rt',id:th.id,by:ach.slice(),byN:ach.map(p=>g.P[p].name),nw:null});if(nw)mEv(g,{k:'rtnew',id:nw.id,old:th.id});
  }
 }
 function mRtFinal(g){
@@ -2934,9 +2934,9 @@ function mpCarnSheet(g){
 }
 function mpEvPop(g){
  if(MPU.evSeen==null||MPU.evKey!==mpEvKey()){MPU.evKey=mpEvKey();let v=null;try{v=sessionStorage.getItem(mpEvKey());}catch(e){}MPU.evSeen=v!=null?+v:(g.evN||0);if(v==null)mpEvSeen(MPU.evSeen);}
- const me=MPU.me,ev=(g.ev||[]).filter(e=>e.n>MPU.evSeen&&(['mass','ext','eco','bonus','rt','refill','masswarn','start'].includes(e.k)||e.to===me));
+ const me=MPU.me,ev=(g.ev||[]).filter(e=>e.n>MPU.evSeen&&(['mass','ext','eco','bonus','rt','rtnew','refill','masswarn','start'].includes(e.k)||e.to===me));
  MPU.popOpen=!!ev.length;if(!ev.length)return '';
- const e=ev[0];if(MPU.evSnd!==e.n){MPU.evSnd=e.n;if(e.k==='mass')massBgmOn();else if(e.k==='masswarn')warnSound();else seWA(e.k==='ext'?'era.mp3':'bonus.mp3',.6);}
+ const e=ev[0];if(MPU.evSnd!==e.n){MPU.evSnd=e.n;if(e.k==='rtnew')seWA('bonus.mp3',.6);else if(e.k==='mass')massBgmOn();else if(e.k==='masswarn')warnSound();else seWA(e.k==='ext'?'era.mp3':'bonus.mp3',.6);}
  const you=p=>p===me?'あなた':esc(g.P[p]?g.P[p].name:'');let h='';
  if(e.k==='carn')h=`<div class="mpic" style="color:${COL.carn}">${icon('carn',44)}</div><h2>肉食にねらわれた！</h2><p><b style="color:${mpColOf(e.by)}">${esc(e.byN)}</b>の${esc(e.sp)}（肉食）が<b>あなた</b>をねらった。</p><p class="loss">あなたの捕食数 +${e.amt}</p>`;
  else if(e.k==='para')h=`<div class="mpic" style="color:${COL.para}">${icon('para',44)}</div><h2>寄生された！</h2><p><b style="color:${mpColOf(e.by)}">${esc(e.byN)}</b>の${esc(e.sp)}が、<b>あなたの${esc(e.host)}</b>に寄生した。</p><p class="mute">給餌の後、毎時代 個体数 −1。次の時代から、手札1枚で「抵抗」できる。</p>`;
@@ -2949,6 +2949,7 @@ function mpEvPop(g){
   h=`<h2>${mine?'研究テーマ達成！':'研究テーマが達成された'}</h2><div class="rt done" style="text-align:left;margin:10px 0"><div class="hd2"><b>${esc(th.n)}</b>${RTDIF(th.d)}<span class="pts">${RTPT[th.d]}点</span></div><div class="cond">${esc(mRtC(th))}</div><div class="ok">✓ ${e.by.map((p,i)=>p===me?'あなた':esc(e.byN[i])).join('・')}が達成</div></div>${th.learn?`<p class="rtlrn" style="text-align:left">${esc(th.learn)}</p>`:''}${nw?`<p class="mute" style="font-size:14px">新しい研究テーマ「${esc(nw.n)}」が加わった。</p>`:''}`;}
  else if(e.k==='pollgot')h=`<div class="mpic" style="color:${COL.poll}">${icon('poll',44)}</div><h2>送粉で餌が送られた！</h2><p><b style="color:${mpColOf(e.by)}">${esc(e.byN)}</b>から、送粉の餌が送られた。</p><p class="gain">${e.l.map(([n,k])=>`あなたの${esc(n)}に +${k}`).join('<br>')}</p>`;
  else if(e.k==='pollback')h=`<div class="mpic" style="color:${COL.poll}">${icon('poll',44)}</div><h2>送粉が重なった！</h2><p>ほかの人も同じ種に送粉したため、${e.sp.map(esc).join('・')}は必要な分がもう足りていた。</p><p class="loss">送粉の餌 ${e.cnt}つは受け取られず、なくなった</p><p class="mute" style="font-size:13px">点数は、実際に配れた分だけで数える。</p>`;
+ else if(e.k==='rtnew'){const th=mRtTh(e.id);h=`<h2>新しい研究テーマ！</h2><div class="rt" style="text-align:left;margin:10px 0"><div class="hd2"><b>${esc(th.n)}</b>${RTDIF(th.d)}<span class="pts">${RTPT[th.d]}点</span></div><div class="cond">${esc(mRtC(th))}</div><div class="now">${th.kind==='clear'?'クリア時に判定（条件を満たした全員）':'早い者勝ち'}</div></div>`;}
  else if(e.k==='refill')h=`<h2>山札をまぜ直した</h2><p>山札が少なくなったので、使い終わったカード <b>${e.cnt}枚</b> をまぜ直して山札にもどした。</p><p class="mute" style="font-size:13px">使い終わったカード：分岐・個体数+1・喪失・抵抗に使ったカードや、絶滅した種の形質のカード</p>`;
  else if(e.k==='bonus'){const msg=e.t==='big'?'石炭紀は大森林が広がり、大気中の酸素濃度が高かったと推定されている。':'白亜紀には被子植物が多様化し、花を訪れる昆虫との関係が広がった。';
   h=`<div style="display:inline-grid;place-items:center;width:120px;height:120px;border-radius:24px;background:${COL[e.t]}22">${icon(e.t,96)}</div><h2 style="margin-top:10px">「${esc(TR[e.t].n)}」のカードがもらえる！</h2><p>${esc(msg)}全員の手札に「${esc(TR[e.t].n)}」が1枚加わる。</p><p class="mute" style="font-size:14px">${esc(MPE[e.t]||TR[e.t].e)}</p>`;}
