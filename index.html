@@ -865,7 +865,7 @@ function advDeckPopup(next,label){
 function zkNA(nm){if(!advMode||testPlay||!S||!S.advTypes||S.waitStart)return false; // ゲームを始める前（山札を見せる前）は出さない
  const av=new Set([...S.advTypes,'big','poll']);return (LREQ[nm]||[]).some(x=>!av.has(x));}
 /* ===== 研究テーマ ===== */
-const RTPT={n:10,e:5,m:10,h:20},rtP=t=>t.pts||rtP(t),RTDL={n:'固定',e:'易',m:'中',h:'難'};
+const RTPT={n:10,e:5,m:10,h:20},rtP=t=>t.pts||RTPT[t.d],RTDL={n:'固定',e:'易',m:'中',h:'難'};
 const RTKEY='dokidoki-evo-rt-v1',RTONKEY='dokidoki-evo-rt-on';
 // 研究テーマは、はじめはオフ（「あり」にすると、その端末では次回も「あり」のまま）
 let rtOn=(()=>{try{return localStorage.getItem(RTONKEY)==='1';}catch(e){return false;}})();
