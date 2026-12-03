@@ -2061,7 +2061,7 @@ function mRecycle(g){
  for(const s of g.sp)if(s.alive&&!g.P[s.o].out)out.push(...s.traits);
  for(const t of out)if(cnt[t])cnt[t]--;
  const back=Object.entries(cnt).flatMap(([t,k])=>Array(Math.max(0,k)).fill(t));
- if(back.length){g.deck.push(...shuffle(back));mEv(g,{k:'refill',n:back.length});mLog(g,`山札が少なくなったので、使い終わったカード ${back.length}枚を混ぜ直した。`);}
+ if(back.length){g.deck.push(...shuffle(back));mEv(g,{k:'refill',cnt:back.length});mLog(g,`山札が少なくなったので、使い終わったカード ${back.length}枚を混ぜ直した。`);}
 }
 function mDraw(g,n){if(g.deck.length<n)mRecycle(g);return g.deck.splice(0,n);}
 function mAddSp(g,p,pop,how){const id=g.nextSp++;const s={id,o:p,name:mName(id),pop,traits:[],alive:true,host:null,noHost:[],born:g.era,first:how==='init',split:how==='split',wingEra:-1,ea:0,store:0,pa:0,sh:0,lost:0,blk:0,res:'',addN:0,addE:{},tE:{},maxTr:0,eatT:{}};g.sp.push(s);return s;}
@@ -2069,7 +2069,7 @@ const mHostView=(g,q,h)=>{if(!h||g.ph!=='play'||!g.snap||h.o===q.o)return h;retu
 const mHostOK=(g,q,h)=>{const v=mHostView(g,q,h);return !!h&&!!v&&h.alive&&!g.P[h.o].out&&h.id!==q.id&&!mHas(v,'para')&&!mHas(v,'poison')&&!(q.noHost||[]).includes(h.id);};
 const mHostCands=(g,q)=>mAl(g).filter(h=>mHostOK(g,q,h));
 // できごとの記録（ポップで知らせる）
-function mEv(g,o){if(g.evHold&&o.k!=='eco'){g.evHold.push(o);return;}g.ev=g.ev||[];g.evN=(g.evN||0)+1;g.ev.push({n:g.evN,...o});if(g.ev.length>40)g.ev=g.ev.slice(-40);}
+function mEv(g,o){if(g.evHold&&o.k!=='eco'){g.evHold.push(o);return;}g.ev=g.ev||[];g.evN=(g.evN||0)+1;g.ev.push({...o,n:g.evN});if(g.ev.length>40)g.ev=g.ev.slice(-40);}
 const mSetHost=(g,q,h)=>{q.host=h.id;q.hostAt={id:h.id,p:q.addN||0,h:h.addN||0,e:g.era};if(h.o!==q.o)(g.ph==='play'?(g.paraQ=g.paraQ||[]).push.bind(g.paraQ):o=>mEv(g,o))({k:'para',by:q.o,byN:g.P[q.o].name,sp:q.name,to:h.o,host:h.name});};
 const mTk=()=>({loss:0,blk:0,fertBorn:0,stored:0,detFood:0,micPop:0,nestKids:0,batesBlk:0,trE:{},defE:{},ext:{},spN:{},pc:[]});
 
@@ -2269,7 +2269,13 @@ function mStartPoll(g){
 }
 const mPollOK=(g,s)=>!!s&&s.alive&&!g.P[s.o].out&&!mHas(s,'poll')&&!mIsPara(s)&&s.ea<mNeed(s);
 function mPollGive(g,p,sid){const P=g.P[p],s=mSp(g,sid);if(g.ph!=='poll'||P.pf<=0||!mPollOK(g,s))return false;s.ea++;s.eatT.p=1;if(mHas(s,'aqua'))s.ateC=1;P.pf--;if(s.o!==p)P.given++;if(!P.pf)P.done=true;return true;}
-function mPollMap(g,p,map){if(g.ph!=='poll')return false;const P=g.P[p];for(const k in map||{}){let n=map[k]|0;while(n-->0)if(!mPollGive(g,p,+k))break;}P.pf=0;P.done=true;return true;}
+// 送粉：まとめて配る。ほかの人と重なって必要な数をこえた分は、なくなる（後から確定した人の分）
+function mPollMap(g,p,map){if(g.ph!=='poll')return false;const P=g.P[p];let back=0;const full=[],got={};
+ for(const k in map||{}){let n=map[k]|0;while(n-->0){if(P.pf<=0)break;if(mPollGive(g,p,+k)){const s=mSp(g,+k);if(s.o!==p)((got[s.o]=got[s.o]||{})[s.name]=(got[s.o][s.name]||0)+1);}else{back+=n+1;const s=mSp(g,+k);if(s)full.push(s.name);break;}}}
+ for(const o in got)mEv(g,{k:'pollgot',to:o,by:p,byN:P.name,l:Object.entries(got[o])});
+ if(back>0){mEv(g,{k:'pollback',to:p,cnt:back,sp:[...new Set(full)]});mLog(g,`${mPN(g,p)}：送粉が重なり、送粉の餌 ${back}つは受け取られずになくなった。`);}
+ P.pf=0;P.done=true;
+ return true;}
 function mPollEnd(g){
  for(const p of mA(g)){const P=g.P[p];let guard=30;while(P.pf>0&&guard--){const c=mMine(g,p).filter(s=>mPollOK(g,s)).sort((a,b)=>(mNeed(b)-b.ea)-(mNeed(a)-a.ea));if(!c.length)break;mPollGive(g,p,c[0].id);}
   if(P.given)mLog(g,`${mPN(g,p)}：ほかの人の種に送粉の餌を ${P.given} 配った。`);P.pf=0;}
@@ -2397,7 +2403,7 @@ function mStartAssign(g){
  for(const p of act){const pp=mPopOf(g,p),ex=tot?T*pp/tot:0;sh[p]=Math.floor(ex);given+=sh[p];rem.push([p,ex-sh[p],pp]);}
  rem.sort((a,b)=>b[1]-a[1]||b[2]-a[2]);for(let k=0;k<T-given&&k<rem.length;k++)sh[rem[k][0]]++;
  g.base={...sh};g.carnBy={};g.carnAdd={};
- for(const p of act){const P=g.P[p];for(const s of mMine(g,p))if(mHas(s,'carn')){let t=P.carnT[s.id];if(!t||!mCarnOK(g,p,t)){t=act.filter(o=>mCarnOK(g,p,o)).sort((a,b)=>mPopOf(g,b)-mPopOf(g,a))[0];}if(!t){mLog(g,`${mSN(g,s)}（肉食）：ねらえる相手がいなかった（合計個体数${MP_CARN_MIN-1}以下の相手はねらえない）。`);continue;}const k=mCarnAmt(s);sh[t]+=k;mEv(g,{k:'carn',by:p,byN:P.name,sp:s.name,to:t,n:k});g.carnAdd[t]=(g.carnAdd[t]||0)+k;(g.carnBy[t]=g.carnBy[t]||[]).push(s.id);mLog(g,`${mSN(g,s)}（肉食・個体数${s.pop}）が${mPN(g,t)}の種をねらった（捕食 +${k}）。`);}}
+ for(const p of act){const P=g.P[p];for(const s of mMine(g,p))if(mHas(s,'carn')){let t=P.carnT[s.id];if(!t||!mCarnOK(g,p,t)){t=act.filter(o=>mCarnOK(g,p,o)).sort((a,b)=>mPopOf(g,b)-mPopOf(g,a))[0];}if(!t){mLog(g,`${mSN(g,s)}（肉食）：ねらえる相手がいなかった（合計個体数${MP_CARN_MIN-1}以下の相手はねらえない）。`);continue;}const k=mCarnAmt(s);sh[t]+=k;mEv(g,{k:'carn',by:p,byN:P.name,sp:s.name,to:t,amt:k});g.carnAdd[t]=(g.carnAdd[t]||0)+k;(g.carnBy[t]=g.carnBy[t]||[]).push(s.id);mLog(g,`${mSN(g,s)}（肉食・個体数${s.pop}）が${mPN(g,t)}の種をねらった（捕食 +${k}）。`);}}
  // 上級：発音（+1）・営巣で追い払われた分（+1ずつ）
  g.extraAdd={};
  for(const p of act){let x=0;if(mMine(g,p).some(s=>mHas(s,'song')))x+=1;for(const q in g.nestPush)if(q!==p)x+=g.nestPush[q];if(x){sh[p]+=x;g.extraAdd[p]=x;}}
@@ -2831,7 +2837,7 @@ function mpSpHTML(g,s,mode){
   const n=mNeed(s),pend=g.ph==='feed'&&MPU.fp&&MPU.fp.sp===s.id?MPU.fp:null,pp=g.ph==='poll'&&MPU.pp?(MPU.pp[s.id]||0):0;
   const got=s.ea+(pend?pend.c+pend.w+(pend.p||0):0)+pp,short=Math.max(0,n-got),loss=mHas(s,'big')?Math.ceil(short/2):short;
   const kinds=[...Array(s.ea).fill(''),...Array(pend?(pend.p||0):0).fill('m'),...Array(pend?pend.c:0).fill(''),...Array(pend?pend.w:0).fill('w'),...Array(pp).fill('p')];
-  body+=`<span class="row" style="gap:6px"><span class="mute">必要 ${n}</span><span class="dots food">${Array.from({length:n},(_,k)=>`<i class="${k<got?kinds[k]||'':'o'}"></i>`).join('')}</span></span>${short?`<span class="loss">このままだと −${loss}</span>`:'<span class="gain">OK</span>'}`;
+  body+=`<span class="row" style="gap:6px"><span class="mute">必要 ${n}</span><span class="dots food">${Array.from({length:n},(_,k)=>`<i class="${k<got?kinds[k]||'':'o'}"></i>`).join('')}</span></span>${g.ph==='poll'?'':short?`<span class="loss">このままだと −${loss}</span>`:'<span class="gain">OK</span>'}`;
   if(mHas(s,'glut')){const st=(s.store||0)+(pend?pend.stc+pend.stw:0);body+=`<span class="row" style="gap:6px"><span class="mute">たくわえ</span><span class="dots food">${[0,1,2].map(k=>`<i class="${k<st?'st':'o'}"></i>`).join('')}</span></span>`;}
   if(mine&&g.ph==='feed'&&mMimicBlocked(g,s))body+='<span class="why">擬態：最後に</span>';
   if(mine&&g.ph==='feed'&&mBigBlocked(g,s))body+='<span class="why">大型化の種が先に食べる</span>';
@@ -2879,7 +2885,7 @@ function mpEvPop(g){
  MPU.popOpen=!!ev.length;if(!ev.length)return '';
  const e=ev[0];if(MPU.evSnd!==e.n){MPU.evSnd=e.n;if(e.k==='mass')massBgmOn();else if(e.k==='masswarn')warnSound();else seWA(e.k==='ext'?'era.mp3':'bonus.mp3',.6);}
  const you=p=>p===me?'あなた':esc(g.P[p]?g.P[p].name:'');let h='';
- if(e.k==='carn')h=`<div class="mpic" style="color:${COL.carn}">${icon('carn',44)}</div><h2>肉食にねらわれた！</h2><p><b style="color:${mpColOf(e.by)}">${esc(e.byN)}</b>の${esc(e.sp)}（肉食）が<b>あなた</b>をねらった。</p><p class="loss">あなたの捕食数 +${e.n}</p>`;
+ if(e.k==='carn')h=`<div class="mpic" style="color:${COL.carn}">${icon('carn',44)}</div><h2>肉食にねらわれた！</h2><p><b style="color:${mpColOf(e.by)}">${esc(e.byN)}</b>の${esc(e.sp)}（肉食）が<b>あなた</b>をねらった。</p><p class="loss">あなたの捕食数 +${e.amt}</p>`;
  else if(e.k==='para')h=`<div class="mpic" style="color:${COL.para}">${icon('para',44)}</div><h2>寄生された！</h2><p><b style="color:${mpColOf(e.by)}">${esc(e.byN)}</b>の${esc(e.sp)}が、<b>あなたの${esc(e.host)}</b>に寄生した。</p><p class="mute">給餌の後、毎時代 個体数 −1。次の時代から、手札1枚で「抵抗」できる。</p>`;
  else if(e.k==='eco')h=`<h2>現在の生態系</h2><div class="mpeco">${e.b.map(B=>`<div class="mpecb" style="--pc:${mpColOf(B.o)}"><b>${B.o===me?'あなた':esc(B.oN)}</b>${B.sp.map(x=>`<div class="mpecs"><span class="nm">${esc(x.n)}</span>${mpDots(x.pop,0)}<span class="tr">${x.t.map(t=>`<span class="chip" style="font-size:13px;padding:1px 8px">${icon(t,16)}${esc(TR[t].n)}</span>`).join('')||'<span class="mute">形質なし</span>'}</span>${x.h?`<span class="ptag" style="font-size:12px">寄生 → ${esc(x.h)}</span>`:''}</div>`).join('')||'<p class="mute">種がいない</p>'}</div>`).join('')}</div>`;
  else if(e.k==='masswarn')h=`<div class="warnic">${WARN}</div><h2 style="margin-top:10px;color:var(--pred)">この時代では大量絶滅が起こりそうだ…</h2><p>この時代の給餌の後に、捕食者のかわりに<b>大量絶滅</b>が起こる。<br>種ごとに生存サイコロを振り、形質が多いほど生き残りやすい（休眠の種は必ず生き残る）。</p>`;
@@ -2888,7 +2894,9 @@ function mpEvPop(g){
  else if(e.k==='mic')h=`<div class="mpic" style="color:${COL[e.c]||COL.symA}">${icon(e.c,44)}</div><h2>共生菌カードを得た！</h2><p>あなたの${esc(e.sp)}（共生器官）が、共生菌のカードを1枚得た。</p><p class="mute" style="font-size:13px">共生菌は、分岐・個体数+1・喪失に使える。使わずに残すと、クリア時に1枚2点。</p>`;
  else if(e.k==='rt'){const th=mRtTh(e.id),mine=e.by.includes(me),nw=e.nw?mRtTh(e.nw):null;
   h=`<h2>${mine?'研究テーマ達成！':'研究テーマが達成された'}</h2><div class="rt done" style="text-align:left;margin:10px 0"><div class="hd2"><b>${esc(th.n)}</b>${RTDIF(th.d)}<span class="pts">${RTPT[th.d]}点</span></div><div class="cond">${esc(mRtC(th))}</div><div class="ok">✓ ${e.by.map((p,i)=>p===me?'あなた':esc(e.byN[i])).join('・')}が達成</div></div>${th.learn?`<p class="rtlrn" style="text-align:left">${esc(th.learn)}</p>`:''}${nw?`<p class="mute" style="font-size:14px">新しい研究テーマ「${esc(nw.n)}」が加わった。</p>`:''}`;}
- else if(e.k==='refill')h=`<h2>山札をまぜ直した</h2><p>山札が少なくなったので、使い終わったカード <b>${e.n}枚</b> をまぜ直して山札にもどした。</p><p class="mute" style="font-size:13px">使い終わったカード：分岐・個体数+1・喪失・抵抗に使ったカードや、絶滅した種の形質のカード</p>`;
+ else if(e.k==='pollgot')h=`<div class="mpic" style="color:${COL.poll}">${icon('poll',44)}</div><h2>送粉で餌が送られた！</h2><p><b style="color:${mpColOf(e.by)}">${esc(e.byN)}</b>から、送粉の餌が送られた。</p><p class="gain">${e.l.map(([n,k])=>`あなたの${esc(n)}に +${k}`).join('<br>')}</p>`;
+ else if(e.k==='pollback')h=`<div class="mpic" style="color:${COL.poll}">${icon('poll',44)}</div><h2>送粉が重なった！</h2><p>ほかの人も同じ種に送粉したため、${e.sp.map(esc).join('・')}は必要な分がもう足りていた。</p><p class="loss">送粉の餌 ${e.cnt}つは受け取られず、なくなった</p><p class="mute" style="font-size:13px">点数は、実際に配れた分だけで数える。</p>`;
+ else if(e.k==='refill')h=`<h2>山札をまぜ直した</h2><p>山札が少なくなったので、使い終わったカード <b>${e.cnt}枚</b> をまぜ直して山札にもどした。</p><p class="mute" style="font-size:13px">使い終わったカード：分岐・個体数+1・喪失・抵抗に使ったカードや、絶滅した種の形質のカード</p>`;
  else if(e.k==='bonus'){const msg=e.t==='big'?'石炭紀は大森林が広がり、大気中の酸素濃度が高かったと推定されている。':'白亜紀には被子植物が多様化し、花を訪れる昆虫との関係が広がった。';
   h=`<div style="display:inline-grid;place-items:center;width:120px;height:120px;border-radius:24px;background:${COL[e.t]}22">${icon(e.t,96)}</div><h2 style="margin-top:10px">「${esc(TR[e.t].n)}」のカードがもらえる！</h2><p>${esc(msg)}全員の手札に「${esc(TR[e.t].n)}」が1枚加わる。</p><p class="mute" style="font-size:14px">${esc(MPE[e.t]||TR[e.t].e)}</p>`;}
  else if(e.k==='phero')h=`<div class="mpic" style="color:${COL.phero}">${icon('phero',44)}</div><h2>フェロモンによりつがいを見つけた！</h2><p>あなたの${esc(e.sp)}は、個体数1で生き残った。</p><p class="gain">+5点</p>`;
