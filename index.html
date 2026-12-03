@@ -532,7 +532,7 @@ const TR={
  aqua:{n:'水生',s:'水生専用の餌+2',k:2,g:'',req:null,e:'給餌の前に、「水生の餌」を2つ得る（種の数だけ重なる）。水生の餌は、水生の種だけが食べられる。',learn:'トンボやゲンゴロウなどの昆虫は、陸上とは異なる水中という新たなニッチ（生態的地位）を獲得し、陸上の生物とは別の資源を利用できるようになった。'},
  det:{n:'腐食性',s:'餌+（前の時代の捕食数+1）',k:2,g:'',req:null,e:'給餌の前に、（1つ前の時代に捕食された個体数の合計＋1）だけ、サイコロの餌が増える（種の数だけ重なる）。',learn:'死んだ生物の体や落ち葉（デトリタス）を食べる腐食性の生物は、分解者として生態系の中で栄養をめぐらせる。'},
  glut:{n:'貯食',s:'餌を3つまで次の時代へ',k:2,g:'',req:null,e:'給餌のときに、サイコロの餌を3つまで「たくわえ枠」にためられる。この種が「水生」ももつときは、水生の餌もためられる（2種類あわせて3つまで）。たくわえた餌は、水生の餌も含めて次の時代のサイコロの餌に加わり、どの種でも食べられる。次の時代までにこの種が絶滅すると、たくわえた餌はなくなる。「寄生」をもつ種には付けられない。',learn:'餌をたくわえられると、餌の少ない時期を乗り切りやすい。'},
- fert:{n:'多産',s:'餌が余れば個体数+2',k:2,g:'',req:null,e:'給餌の後に、サイコロの餌が余っていれば、それを1つ使ってこの種の個体数が2増える（個体数の上限は6）。「寄生」をもつ種には付けられない。',learn:'餌に余裕があると、多くの子を残せる。'},
+ fert:{n:'多産',s:'餌が余れば個体数+2',k:2,g:'',req:null,e:'給餌の後に、サイコロの餌が余っていれば、それを1つ使ってこの種の個体数が2増える（個体数の上限は6）。この種の餌が足りず個体数が減ったときも起こる。「寄生」をもつ種には付けられない。',learn:'餌に余裕があると、多くの子を残せる。'},
  carn:{n:'肉食',s:'毎時代+4点・捕食数+2',k:2,g:'',req:null,e:'この種が生き残った状態で時代を終えるたび、追加4点。この種がいると、捕食数が2増える（種の数だけ重なる）。',learn:'捕食者が増えると、周りの生物にかかる捕食の圧力も強まる。'},
  para:{n:'寄生',s:'餌不要・毎時代+3点・宿主の個体数−1',k:2,g:'',req:null,e:'付けるときに、「寄生」「毒」をもたないほかの種を1種「宿主」に選ぶ。この種は餌を食べない。そのかわり、給餌の後に宿主の個体数が1減る（同じ宿主に寄生の種が2種あれば2減る）。宿主が絶滅すると、この種も絶滅する。この種が生き残った状態で時代を終えるたび、追加3点。「大型化」「多産」「貯食」をもつ種には付けられない。',learn:'寄生者は宿主から栄養を得て生きる。宿主がいなくなれば、寄生者も生きられない。'},
  weapon:{n:'武器形質',s:'個体数4以上でクリア時+10',k:2,g:'',req:null,e:'新生代まで生き残ってクリアしたとき、個体数4以上の武器形質の種1種につき、追加10点。',learn:'クワガタムシの大あごやカブトムシの角のような武器形質は、同じ種のオスどうしがメスをめぐって争う中で発達したと考えられている（性選択）。'},
@@ -1549,9 +1549,9 @@ function endFeed(){
   if(sp.store.length){sp.carry=sp.store.length;G(`${esc(sp.name)}（貯食）：餌 ${sp.carry} をたくわえた。次の時代のサイコロの値に加わる。`);}
   const short=Math.max(0,n-got);
   if(short>0){const loss=has(sp,'big')?Math.ceil(short/2):short;sp.pop-=loss;sp.res=`餌不足 −${loss}`;G(`${esc(sp.name)}：餌が ${short} 足りず、個体数 −${loss}（${Math.max(0,sp.pop)}）。`);}
-  else{sp.res='餌は足りた';
-   if(has(sp,'fert')&&sp.pop<6&&S.food>0){S.food--;if(has(sp,'aqua'))sp.ateC=1;const g=Math.min(2,6-sp.pop);sp.pop+=g;addBorn(sp,'fert',g);st('fert','born',g);sp.fx='+'+g;G(`<b>${esc(sp.name)}（多産）：余った餌で子を増やし、個体数 +${g}</b>（${sp.pop}）。`);}
-  }
+  else sp.res='餌は足りた';
+  // 多産：餌が足りなかった種も、サイコロの餌が余っていれば子を増やす（餌不足で減ったあとに判定）
+  if(has(sp,'fert')&&sp.pop>0&&sp.pop<6&&S.food>0){S.food--;if(has(sp,'aqua'))sp.ateC=1;const g=Math.min(2,6-sp.pop);sp.pop+=g;addBorn(sp,'fert',g);st('fert','born',g);sp.fx='+'+g;G(`<b>${esc(sp.name)}（多産）：余った餌で子を増やし、個体数 +${g}</b>（${sp.pop}）。`);}
  }
  if(S.tk){S.tk.glut+=sum(alive().map(sp=>sp.store.length));
   const by=k=>alive().filter(sp=>sp.eaten.includes(k));const C=by('c'),W=by('w'),P=by('p');
@@ -2982,7 +2982,14 @@ function mpPhases(g){const k={seat:-1,cand:0,draft:0,lum:0,play:0,poll:1,nest:1,
  return `<div class="phases" style="margin-top:0">${L.map((l,i)=>`<span class="${i===k?'now':''}">${l}</span>`).join('<i>›</i>')}</div>`;}
 function mpEra(g){const e=ERAS[g.era];return `<div class="era"><div class="mute">${esc(e.t)}</div><h2>${esc(e.n)}</h2><div class="event"><b>${esc(e.ev)}</b>${esc(e.evt)}</div></div>`;}
 function mpLearn(g){return (g.rt?g.rt.slots.filter(sl=>sl.by&&sl.by.includes(MPU.me)&&mRtTh(sl.id).learn).map(sl=>{const t=mRtTh(sl.id);return `<p>${tg('evo')}研究テーマ「${esc(t.n)}」：${esc(t.learn)}</p>`;}).join(''):'')+ERAS.slice(0,g.era+1).reverse().map(e=>`<p><span class="tag tp">Topics</span>${esc(e.n)}：${esc(e.topic)}</p><p><span class="tag env">環境</span>${esc(e.n)}：${esc(e.env)}</p>`).join('');}
-function mpDice(k,arr,label){return `<div class="dgrp"><h3>${label}</h3><div class="dset">${arr.map(v=>die(k,v)).join('<span class="op">＋</span>')}<span class="op">＝</span><span class="res">${mpSum(arr)}</span></div></div>`;}
+// サイコロが回る描写（はじめて見たときに約0.8秒、1人用と同じ速さで目が変わる）
+const MP_DV={food:[0,1,2,3,4,5],soc:[1,2],poll:[0,1,2,3],pred:[0,1,2,3]};
+function mpRoll(key,k,arr){MPU.rollT=MPU.rollT||{};const now=Date.now();
+ if(MPU.rollT[key]==null&&MPU.popOpen)return {spin:true,v:arr.map(()=>'?')}; // ポップを閉じてから回す
+ if(MPU.rollT[key]==null){MPU.rollT[key]=reduce?0:now+800;if(!reduce){const tk=()=>{mpRender();if(Date.now()<MPU.rollT[key])setTimeout(tk,75);};setTimeout(tk,75);}}
+ if(now<MPU.rollT[key]){const V=MP_DV[k]||[1,2,3];return {spin:true,v:arr.map(()=>V[Math.floor(Math.random()*V.length)])};}
+ return {spin:false,v:arr};}
+function mpDice(k,arr,label,key){const R=key?mpRoll(key,k,arr):{spin:false,v:arr};return `<div class="dgrp"><h3>${label}</h3><div class="dset ${R.spin?'spin':''}">${R.v.map(v=>die(k,v)).join('<span class="op">＋</span>')}<span class="op">＝</span><span class="res">${R.spin?'?':mpSum(arr)}</span></div></div>`;}
 function mpPanel(g){
  const me=MPU.me,P=g.P[me];if(!P)return '';
  const H=t=>`<h3 class="mph">${t}</h3>`;
@@ -3002,7 +3009,7 @@ function mpPanel(g){
  case 'play':{const rh=(g.rh||[]).filter(r=>r.o===me);
   if(rh.length){const q=mSp(g,rh[0].q);if(q)return `${H(`${esc(q.name)}が追い払われた`)}<p class="prompt">移る先の宿主をえらぶ</p>`;}
   return `${H('カードを使う')}<p class="prompt">${mNeedUse(P)?mpPlayPrompt(g,P):'カードを使い終わりました。ほかの人を待っています。'}</p>`;}
- case 'poll':return `${H('送粉')}${g.prolls&&g.prolls[me]&&g.prolls[me].length?`<div class="dgrp"><h3>送粉サイコロ</h3><div class="dset">${g.prolls[me].map(v=>die('poll',v)).join('<span class="op">＋</span>')}<span class="op">＝</span><span class="res p">${mpSum(g.prolls[me])}</span></div></div>`:''}${P.pf&&!P.done?`<p class="prompt">送粉の餌 あと ${P.pf-Object.values(MPU.pp||{}).reduce((a,b)=>a+b,0)}：種の「＋送粉」で配る</p><p class="mute">ほかの人に配った2つにつき1点。</p><button class="pri step" data-mp="pollok">配り終えた（残りはなくなる）</button>`:'<p class="mute">ほかの人が送粉の餌を配っています。</p>'}`;
+ case 'poll':return `${H('送粉')}${g.prolls&&g.prolls[me]&&g.prolls[me].length?`<div class="dgrp"><h3>送粉サイコロ</h3><div class="dset">${mpRoll('p'+g.era,'poll',g.prolls[me]).v.map(v=>die('poll',v)).join('<span class="op">＋</span>')}<span class="op">＝</span><span class="res p">${mpSum(g.prolls[me])}</span></div></div>`:''}${P.pf&&!P.done?`<p class="prompt">送粉の餌 あと ${P.pf-Object.values(MPU.pp||{}).reduce((a,b)=>a+b,0)}：種の「＋送粉」で配る</p><p class="mute">ほかの人に配った2つにつき1点。</p><button class="pri step" data-mp="pollok">配り終えた（残りはなくなる）</button>`:'<p class="mute">ほかの人が送粉の餌を配っています。</p>'}`;
  case 'feed':return mpFeedPanel(g,P);
  case 'carn':{const cs=mMine(g,me).filter(s=>mHas(s,'carn')&&mA(g).some(t=>mCarnOK(g,me,t)));
   if(!cs.length||P.done)return `${H('肉食：ねらう相手')}<p class="mute">${cs.length?'えらびました。':''}肉食の種をもつ人が、ねらう相手をえらんでいます。</p>`;
@@ -3068,12 +3075,12 @@ function mpPickSp(g,id){
 }
 function mpFeedPanel(g,P){
  const me=MPU.me,cur=g.tq[g.ti%g.tq.length],mine=cur===me,f=MPU.fp,n=f?f.c+f.w+f.stc+f.stw+(f.p||0):0;
- let h=`<h3 class="mph">給餌</h3>${g.fd?mpDice('food',g.fd,`餌の量 <span class="mute">サイコロ 0〜5 × ${g.fd.length}個</span>`):''}${g.wet0?`<div class="dgrp"><h3>水生の餌 <span class="mute">全員の水生の種で共有</span></h3><div class="dset"><span class="modb" style="color:var(--wet);border-color:var(--wet)"><span><small>水生 ${g.wet0/2}種</small>+${g.wet0}</span></span><span class="op">＝</span><span class="res w">${g.wet0}</span></div></div>`:''}<p class="mppool"><span>のこりの餌 <b>${g.food-(f?f.c+f.stc:0)}</b></span>${g.wet||mAl(g).some(s=>mHas(s,'aqua'))?`<span class="w">水生の餌 <b>${g.wet-(f?f.w+f.stw:0)}</b></span>`:''}</p>`;
+ let h=`<h3 class="mph">給餌</h3>${g.fd?mpDice('food',g.fd,`餌の量 <span class="mute">サイコロ 0〜5 × ${g.fd.length}個</span>`,'f'+g.era):''}${g.wet0?`<div class="dgrp"><h3>水生の餌 <span class="mute">全員の水生の種で共有</span></h3><div class="dset"><span class="modb" style="color:var(--wet);border-color:var(--wet)"><span><small>水生 ${g.wet0/2}種</small>+${g.wet0}</span></span><span class="op">＝</span><span class="res w">${g.wet0}</span></div></div>`:''}<p class="mppool"><span>のこりの餌 <b>${g.food-(f?f.c+f.stc:0)}</b></span>${g.wet||mAl(g).some(s=>mHas(s,'aqua'))?`<span class="w">水生の餌 <b>${g.wet-(f?f.w+f.stw:0)}</b></span>`:''}</p>`;
  if(P.persD&&P.pers){const D=P.persD,box=(l,v,c)=>`<span class="op">＋</span><span class="modb" style="color:${c};border-color:${c}"><span><small>${l}</small>+${v}</span></span>`,nd=mMine(g,me).filter(x=>mHas(x,'det')).length;
-  let parts=D.soc.map(v=>die('soc',v)).join('<span class="op">＋</span>');
+  let parts=mpRoll('s'+g.era,'soc',D.soc).v.map(v=>die('soc',v)).join('<span class="op">＋</span>');
   const bx=(D.store?box('たくわえ',D.store,'#8a5a1a'):'')+(D.det?box('腐食性',D.det+(nd>1?`（${P.predLast+1}×${nd}種）`:''),'#6e6556'):'')+(D.phase?box('相変異',D.phase,'#7a6a2a'):'')+(D.nest?box('営巣',D.nest,'#8a6d3b'):'');
   if(!parts)bx&&(parts=bx.replace('<span class="op">＋</span>',''));else parts+=bx;
-  h+=`<div class="dgrp"><h3>自分だけの餌 <span class="mute">自分の種にだけ配れる</span></h3><div class="dset">${parts}<span class="op">＝</span><span class="res">${P.pers}</span></div>${D.soc.length?'<div class="mute">茶色：社会性サイコロ（1〜2）</div>':''}</div><p class="mppool"><span class="m">のこりの自分だけの餌 <b>${(P.own||0)-(f?f.p||0:0)}</b></span></p>`;}
+  h+=`<div class="dgrp"><h3>自分だけの餌 <span class="mute">自分の種にだけ配れる</span></h3><div class="dset">${parts}<span class="op">＝</span><span class="res">${D.soc.length&&Date.now()<((MPU.rollT||{})['s'+g.era]||0)?'?':P.pers}</span></div>${D.soc.length?'<div class="mute">茶色：社会性サイコロ（1〜2）</div>':''}</div><p class="mppool"><span class="m">のこりの自分だけの餌 <b>${(P.own||0)-(f?f.p||0:0)}</b></span></p>`;}
  if(!mine)return h+`<p class="prompt">${esc(g.P[cur].name)}の番</p>`;
  return h+`<p class="prompt"><b>あなたの番</b>：餌を配る（1回の番で1種だけ）</p><button class="pri step" data-mp="feedok" ${n?'':'disabled'}>${n?`${esc(mSp(g,f.sp).name)}に配って番を終える`:'種の「＋餌」を押して配る'}</button><div class="cacts"><button data-mp="pass">パス（配らない）</button></div>`;
 }
@@ -3081,8 +3088,8 @@ function mpAssignPanel(g,P){
  const me=MPU.me,base=g.base[me]||0,cb=(g.carnAdd||{})[me]||0,tot=Object.values(MPU.amap).reduce((a,b)=>a+b,0);
  const ok=P.need===0||mAssignValid(g,me,MPU.amap);
  const T=g.pd?mpSum(g.pd):0,ex=(g.extraAdd||{})[me]||0;
- let h=`<h3 class="mph">捕食者</h3>${g.pd?`<div class="dgrp"><h3>捕食者サイコロ <span class="mute">${g.pd.length}個（全員の個体数÷3）</span></h3><div class="pd">${g.pd.map(v=>die('pred',v,44)).join('')}</div><p class="mute" style="margin:6px 0 0">合計 ${T} を、全員の個体数の割合で分ける</p></div>`:''}
- <div class="predbig"><div class="pl">あなたの捕食数</div><div class="pn">${P.share}</div><div class="pf">個体数の割合 ${base}${cb?` ＋ 肉食にねらわれた ${cb}`:''}${ex?` ＋ 発音・営巣 ${ex}`:''}${P.mim?` − 擬態・相変異 ${P.mim}`:''}${P.need<P.share?`<br>（自分の種で受けられるのは ${P.need} まで）`:''}</div><div class="pr">${P.done?'確定しました':!P.need?'割り当てる捕食はありません':tot<P.need?`あと <b>${P.need-tot}</b> 匹を種に割り当てる`:'割り当て完了'}</div></div>
+ let h=`<h3 class="mph">捕食者</h3>${g.pd?`<div class="dgrp"><h3>捕食者サイコロ <span class="mute">${g.pd.length}個（全員の個体数÷3）</span></h3><div class="pd">${mpRoll('d'+g.era,'pred',g.pd).v.map(v=>die('pred',v,44)).join('')}</div><p class="mute" style="margin:6px 0 0">合計 ${Date.now()<((MPU.rollT||{})['d'+g.era]||0)?'?':T} を、全員の個体数の割合で分ける</p></div>`:''}
+ <div class="predbig"><div class="pl">あなたの捕食数</div><div class="pn">${Date.now()<((MPU.rollT||{})['d'+g.era]||0)?'?':P.share}</div><div class="pf">個体数の割合 ${base}${cb?` ＋ 肉食にねらわれた ${cb}`:''}${ex?` ＋ 発音・営巣 ${ex}`:''}${P.mim?` − 擬態・相変異 ${P.mim}`:''}${P.need<P.share?`<br>（自分の種で受けられるのは ${P.need} まで）`:''}</div><div class="pr">${P.done?'確定しました':!P.need?'割り当てる捕食はありません':tot<P.need?`あと <b>${P.need-tot}</b> 匹を種に割り当てる`:'割り当て完了'}</div></div>
  <p class="mute" style="font-size:14px">ほかの人の捕食数：${g.order.filter(p=>p!==me&&!g.P[p].out).map(p=>`<b style="color:${mpColOf(p)}">${esc(g.P[p].name)}</b> ${g.P[p].share}`).join('　')}</p>`;
  if(P.done)return h+'<p class="mute">ほかの人を待っています。</p>';
  if(!P.need)return h;
