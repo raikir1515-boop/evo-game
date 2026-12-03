@@ -2083,6 +2083,7 @@ function mpNewGame(players,opts){
  if(g.adv)mLog(g,`上級モード：今回の山札は ${g.types.map(t=>t==='sym'?'共生器官':TR[t].n).join('・')}。`);
  if(g.rtOn)mRtInit(g);
  mLog(g,`くじで親が決まった：${mPN(g,seq[0])}。親から順に、手番の順番をえらぶ（1番手は0点、2番手は1点、3番手は2点…を最初にもらう）。`);
+ mEv(g,{k:'start'});
  g.ph='seat';g.dl=Date.now()+mpSec('seat');return g;
 }
 // デボン紀：手番の順番をえらぶ
@@ -2122,6 +2123,7 @@ function mStartEra(g){
  }
  for(const s of mAl(g))if(mHas(s,'bates'))mBatesModel(g,s);
  if(E.bonus)mEv(g,{k:'bonus',t:E.bonus});
+ if(E.mass)mEv(g,{k:'masswarn'});
  if(E.bonus)mLog(g,`全員に「${esc(TR[E.bonus].n)}」のカードが配られた。`);
  g.cand=mDraw(g,mA(g).length+1);if(!g.cand.length){g.cand=[];mCandEnd(g);return;}g.ph='cand';g.dl=Date.now()+mpSec('cand');
 }
@@ -2467,12 +2469,13 @@ function mEndEra(g){
  for(const s of mAl(g)){
   if(s.nestKids&&s.pop<6){const k=Math.min(s.nestKids,6-s.pop);s.pop+=k;mFx(s,k);s.res=(s.res?s.res+'・':'')+`巣の子 +${k}`;}
   if(mHas(s,'song')&&s.pop>=2&&s.pop<6){const k=Math.min(songN>=2?2:1,6-s.pop);s.pop+=k;mFx(s,k);if(songN>=2)g.P[s.o].tk.chorus=1;s.res=(s.res?s.res+'・':'')+`${songN>=2?'合唱':'発音'} +${k}`;}
-  for(const [o,m] of [['symA','micA'],['symB','micB']])if(mHas(s,o)){g.P[s.o].hand.push(m);mLog(g,`${mSN(g,s)}（共生器官）：共生菌のカードを1枚得た。`);}
+  for(const [o,m] of [['symA','micA'],['symB','micB']])if(mHas(s,o)){g.P[s.o].hand.push(m);mEv(g,{k:'mic',to:s.o,sp:s.name,c:m});mLog(g,`${mSN(g,s)}（共生器官）：共生菌のカードを1枚得た。`);}
  }
  for(const p of mA(g)){const P=g.P[p],a=mMine(g,p);
   let r;if(a.length){const pop=mpSum(a.map(s=>s.pop)),tr=mpSum(a.map(s=>s.traits.length)),para=mpSum(a.filter(mIsPara).map(s=>{const h=mSp(g,s.host);return h&&h.o!==p?3:1;})),poll=Math.floor(P.given/2),ex=P.eraEx||0;r={pop,tr,n:a.length,para,poll,ex,sc:pop+tr+a.length+para+poll+ex};}
   else{r={pop:0,tr:0,n:0,para:0,poll:0,ex:0,sc:0,wiped:true};if(g.era<ERAS.length-1){P.wiped=true;}}
   P.hist.push({era:g.era,...r});P.cum+=r.sc;g.endR[p]=r;P.done=false;
+  if(r.para||r.poll)mEv(g,{k:'erabonus',to:p,era:g.era,para:r.para,poll:r.poll,paraN:a.filter(mIsPara).map(s=>{const h=mSp(g,s.host);return [s.name,h&&h.o!==p?3:1];})});
   mTrackEnd(g,p);
  }
  mLog(g,`<b>${esc(ERAS[g.era].n)}の得点</b>：`+mA(g).map(p=>`${mPN(g,p)} +${g.endR[p].sc}`).join('／'));
@@ -2872,13 +2875,17 @@ function mpEvKey(){return 'mpev:'+MPU.code+':'+MPU.me;}
 function mpEvSeen(n){try{sessionStorage.setItem(mpEvKey(),String(n));}catch(e){}MPU.evSeen=n;}
 function mpEvPop(g){
  if(MPU.evSeen==null||MPU.evKey!==mpEvKey()){MPU.evKey=mpEvKey();let v=null;try{v=sessionStorage.getItem(mpEvKey());}catch(e){}MPU.evSeen=v!=null?+v:(g.evN||0);if(v==null)mpEvSeen(MPU.evSeen);}
- const me=MPU.me,ev=(g.ev||[]).filter(e=>e.n>MPU.evSeen&&(['mass','ext','eco','bonus','rt','refill'].includes(e.k)||e.to===me));
+ const me=MPU.me,ev=(g.ev||[]).filter(e=>e.n>MPU.evSeen&&(['mass','ext','eco','bonus','rt','refill','masswarn','start'].includes(e.k)||e.to===me));
  MPU.popOpen=!!ev.length;if(!ev.length)return '';
- const e=ev[0];if(MPU.evSnd!==e.n){MPU.evSnd=e.n;if(e.k==='mass')massBgmOn();else seWA(e.k==='ext'?'era.mp3':'bonus.mp3',.6);}
+ const e=ev[0];if(MPU.evSnd!==e.n){MPU.evSnd=e.n;if(e.k==='mass')massBgmOn();else if(e.k==='masswarn')warnSound();else seWA(e.k==='ext'?'era.mp3':'bonus.mp3',.6);}
  const you=p=>p===me?'あなた':esc(g.P[p]?g.P[p].name:'');let h='';
  if(e.k==='carn')h=`<div class="mpic" style="color:${COL.carn}">${icon('carn',44)}</div><h2>肉食にねらわれた！</h2><p><b style="color:${mpColOf(e.by)}">${esc(e.byN)}</b>の${esc(e.sp)}（肉食）が<b>あなた</b>をねらった。</p><p class="loss">あなたの捕食数 +${e.n}</p>`;
  else if(e.k==='para')h=`<div class="mpic" style="color:${COL.para}">${icon('para',44)}</div><h2>寄生された！</h2><p><b style="color:${mpColOf(e.by)}">${esc(e.byN)}</b>の${esc(e.sp)}が、<b>あなたの${esc(e.host)}</b>に寄生した。</p><p class="mute">給餌の後、毎時代 個体数 −1。次の時代から、手札1枚で「抵抗」できる。</p>`;
  else if(e.k==='eco')h=`<h2>現在の生態系</h2><div class="mpeco">${e.b.map(B=>`<div class="mpecb" style="--pc:${mpColOf(B.o)}"><b>${B.o===me?'あなた':esc(B.oN)}</b>${B.sp.map(x=>`<div class="mpecs"><span class="nm">${esc(x.n)}</span>${mpDots(x.pop,0)}<span class="tr">${x.t.map(t=>`<span class="chip" style="font-size:13px;padding:1px 8px">${icon(t,16)}${esc(TR[t].n)}</span>`).join('')||'<span class="mute">形質なし</span>'}</span>${x.h?`<span class="ptag" style="font-size:12px">寄生 → ${esc(x.h)}</span>`:''}</div>`).join('')||'<p class="mute">種がいない</p>'}</div>`).join('')}</div>`;
+ else if(e.k==='masswarn')h=`<div class="warnic">${WARN}</div><h2 style="margin-top:10px;color:var(--pred)">この時代では大量絶滅が起こりそうだ…</h2><p>この時代の給餌の後に、捕食者のかわりに<b>大量絶滅</b>が起こる。<br>種ごとに生存サイコロを振り、形質が多いほど生き残りやすい（休眠の種は必ず生き残る）。</p>`;
+ else if(e.k==='start'){const cards=[...new Set(mFull(g))];h=`<h2>${g.adv?'今回の山札と研究テーマ':g.rt?'今回の研究テーマ':'ゲームを始める'}</h2>${g.adv?`<div class="chips" style="justify-content:center;margin:8px 0">${cards.map(t=>`<span class="chip">${icon(t,18)}${esc(TR[t].n)}</span>`).join('')}</div>`:''}${g.rt?`<div class="rtgrid" style="text-align:left;margin-top:8px">${g.rt.slots.map(sl=>{const th=mRtTh(sl.id);return `<div class="rt"><div class="hd2"><b>${esc(th.n)}</b>${RTDIF(th.d)}<span class="pts">${RTPT[th.d]}点</span></div><div class="cond">${esc(mRtC(th))}</div></div>`;}).join('')}</div><p class="mute" style="font-size:13px">研究テーマは、画面上の欄でいつでも確かめられる。</p>`:'<p>2〜4人で、6つの時代を生きのびる。新生代の終わりに点がいちばん高い人の勝ち。</p>'}<p class="mute" style="font-size:13px">「大型化」と「送粉」は石炭紀・白亜紀にもらえる。</p>`;}
+ else if(e.k==='erabonus')h=`<h2>${esc(ERAS[e.era].n)}の時代ボーナス！</h2>${e.para?`<p><span style="color:${COL.para}">${icon('para',22)}</span> 寄生：${e.paraN.map(([n,v])=>`${esc(n)} +${v}`).join('・')}（合計 +${e.para}点）</p>`:''}${e.poll?`<p><span style="color:${COL.poll}">${icon('poll',22)}</span> 送粉：ほかの人に配った餌 → +${e.poll}点</p>`:''}<p class="mute">この時代の得点に含まれています。</p>`;
+ else if(e.k==='mic')h=`<div class="mpic" style="color:${COL[e.c]||COL.symA}">${icon(e.c,44)}</div><h2>共生菌カードを得た！</h2><p>あなたの${esc(e.sp)}（共生器官）が、共生菌のカードを1枚得た。</p><p class="mute" style="font-size:13px">共生菌は、分岐・個体数+1・喪失に使える。使わずに残すと、クリア時に1枚2点。</p>`;
  else if(e.k==='rt'){const th=mRtTh(e.id),mine=e.by.includes(me),nw=e.nw?mRtTh(e.nw):null;
   h=`<h2>${mine?'研究テーマ達成！':'研究テーマが達成された'}</h2><div class="rt done" style="text-align:left;margin:10px 0"><div class="hd2"><b>${esc(th.n)}</b>${RTDIF(th.d)}<span class="pts">${RTPT[th.d]}点</span></div><div class="cond">${esc(mRtC(th))}</div><div class="ok">✓ ${e.by.map((p,i)=>p===me?'あなた':esc(e.byN[i])).join('・')}が達成</div></div>${th.learn?`<p class="rtlrn" style="text-align:left">${esc(th.learn)}</p>`:''}${nw?`<p class="mute" style="font-size:14px">新しい研究テーマ「${esc(nw.n)}」が加わった。</p>`:''}`;}
  else if(e.k==='refill')h=`<h2>山札をまぜ直した</h2><p>山札が少なくなったので、使い終わったカード <b>${e.n}枚</b> をまぜ直して山札にもどした。</p><p class="mute" style="font-size:13px">使い終わったカード：分岐・個体数+1・喪失・抵抗に使ったカードや、絶滅した種の形質のカード</p>`;
