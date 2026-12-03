@@ -375,6 +375,16 @@ body.mpon{overflow:hidden}
 #mp .mpch{background:#c8a24a;color:#3a2416}
 #mp .cacts button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 /* 隠し入口のアリ */
+.mpnestw{display:flex;justify-content:flex-end;margin-top:6px;pointer-events:none}
+.mpnestw .mpnest{width:72%;max-width:300px;height:auto;opacity:.15}
+.mpantlay{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:2}
+.mpantlay svg{position:absolute;left:0;top:0;overflow:visible}
+.mpantlay .a{position:absolute;left:0;top:0;opacity:0;transform-origin:50% 50%;line-height:0}
+.mpantlay .a svg{position:static}
+.mpantlay svg .lg1{animation:antleg .3s steps(2) infinite}.mpantlay svg .lg2{animation:antleg .3s steps(2) infinite reverse}
+.mpgo2{height:64px;position:relative;margin-top:8px}
+.mpgo2 .mpgo{position:static;animation:none;opacity:0;transition:opacity 1s,transform 1s;transform:translateY(6px)}
+.mpgo2.on .mpgo{opacity:1;transform:none}
 .mpant2{display:flex;justify-content:flex-end;padding:2px 6px 4px}
 .mpant2 .ant1{border:0;background:none;min-height:0;padding:10px 8px;opacity:.42;animation:antpeek 10s ease-in-out infinite;transform:scaleX(-1)}
 .mpant2 .ant1 svg{display:block}
@@ -3231,39 +3241,85 @@ async function mpRejoin(c){const net=await mpNet();if(!net){MPU.msg='通信で�
 // --- 隠し入口：ランキング画面のアリ ---
 const MP_ANT='<svg viewBox="0 0 40 24" width="%W" height="%H" aria-hidden="true"><g stroke="#3a2416" stroke-width="1.6" fill="none" stroke-linecap="round"><path class="lg1" d="M18 12 L13 5 M21 12 L21 20 M24 12 L28 5"/><path class="lg2" d="M18 12 L12 19 M21 12 L20 4 M24 12 L29 19"/><path d="M33 10 Q37 4 39 5 M33 12 Q38 9 40 11"/></g><g fill="#3a2416"><ellipse cx="9" cy="12" rx="8" ry="5.2"/><ellipse cx="21" cy="12" rx="4.5" ry="3"/><circle cx="31" cy="11.5" r="4.2"/></g></svg>';
 const mpAnt=w=>MP_ANT.replace('%W',w).replace('%H',Math.round(w*.6));
+// 「もどる」の下にある、うすいアリの巣（ヒント）
+const MPN_C='#7a6248',MPN_D='#5a4632';
+const mpnMini=(x,y,r,s=.4,id='')=>`<g ${id?`id="${id}"`:''} transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><g stroke="${MPN_D}" stroke-width="2" fill="none" stroke-linecap="round"><path d="M-2 0 L-6 -5 M1 0 L1 5 M4 0 L7 -5 M-2 0 L-7 5 M1 0 L1 -5 M4 0 L8 5"/></g><ellipse cx="-6" cy="0" rx="4.2" ry="3" fill="${MPN_D}"/><ellipse cx="1" cy="0" rx="2.6" ry="2" fill="${MPN_D}"/><circle cx="7" cy="0" r="2.4" fill="${MPN_D}"/></g>`;
+function mpNestSVG(){
+ const tn=d=>`<path d="${d}" stroke="${MPN_C}" stroke-width="4.4" stroke-linecap="round" fill="none"/><path d="${d}" stroke="var(--card)" stroke-width="2.8" stroke-linecap="round" fill="none"/>`;
+ const rm=(x,y,rx,ry)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="var(--card)" stroke="${MPN_C}" stroke-width="1"/>`;
+ const eg=(x,y)=>[[0,0],[5,1],[10,-.5],[3,-3]].map(([a,b])=>`<ellipse cx="${x+a}" cy="${y+b}" rx="2" ry="1.4" fill="none" stroke="${MPN_C}" stroke-width=".7"/>`).join('');
+ const W='M206 48 C 226 44, 248 46, 268 42 C 286 38, 299 34, 300 22 L 300 4';
+ return `<svg class="mpnest" viewBox="0 0 320 84" aria-hidden="true"><path d="M262 22 Q 300 16 316 22" stroke="${MPN_C}" stroke-width=".8" fill="none" stroke-dasharray="1.5 3"/><path d="M293 22 q7 -6 14 0" stroke="${MPN_C}" stroke-width="1" fill="none"/>
+ ${tn('M300 22 C 299 34, 286 38, 268 42 C 248 46, 226 44, 206 48')}${tn('M268 42 C 270 54, 262 62, 246 66')}${tn('M206 48 C 196 50, 186 58, 176 64')}
+ ${rm(194,47,13,6.5)}${rm(236,67,14,7)}${rm(168,66,11,5.5)}${eg(230,67)}${mpnMini(194,47,8)}
+ <g opacity="0">${mpnMini(0,0,0,.36)}<animateMotion id="mpnwm" begin="indefinite" dur="7s" path="${W}" rotate="auto" fill="freeze"/><animate attributeName="opacity" begin="mpnwm.begin" dur="7s" values="0;1;1;1;0" keyTimes="0;.08;.7;.85;1" fill="freeze"/></g></svg>`;
+}
 function mpAntHook(){
  if(document.getElementById('mpant'))return;
  const back=document.querySelector('#mbox #rkback');if(!back)return;
+ const mbox=document.getElementById('mbox'),brow=back.parentNode;
  const sc=document.querySelector('#rkv .rtab[data-p="s"] .rkscroll');
+ // 巣：「もどる」の下に、うすく小さく。中のアリが、ときどき入口から出ていく
+ if(!document.getElementById('mpnestw')){const nw=document.createElement('div');nw.id='mpnestw';nw.className='mpnestw';nw.innerHTML=mpNestSVG();brow.parentNode.insertBefore(nw,brow.nextSibling);
+  const tick=()=>{if(!nw.isConnected)return;const m=nw.querySelector('#mpnwm');if(m&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.hidden)try{m.beginElement();}catch(e){}setTimeout(tick,18000+Math.random()*6000);};
+  setTimeout(tick,4000+Math.random()*4000);
+  // 「もどる」はいつもの場所のまま。その下に巣があり、ポップの高さを少し短くして、巣は少しスクロールしないと全部は見えない
+  const fit=()=>{if(!nw.isConnected)return;mbox.style.maxHeight='';
+   const cs=getComputedStyle(mbox),pb=parseFloat(cs.paddingBottom),maxH=Math.round(window.innerHeight*.88);
+   const top=mbox.getBoundingClientRect().top-mbox.scrollTop,bb=brow.getBoundingClientRect().bottom-top,nh=nw.offsetHeight;
+   const h=Math.min(maxH,Math.round(bb+12+nh*.35));if(h<mbox.scrollHeight)mbox.style.maxHeight=h+'px';};
+  fit();setTimeout(fit,60);
+  document.getElementById('rkv').addEventListener('click',()=>setTimeout(fit,60));
+  window.addEventListener('resize',()=>setTimeout(fit,60));
+  if(!mbox._mpnObs){mbox._mpnObs=new MutationObserver(()=>{if(!document.getElementById('mpnestw'))mbox.style.maxHeight='';});mbox._mpnObs.observe(mbox,{childList:true});}}
  const reveal=()=>{
-  const old=document.getElementById('mpant');if(old&&old.classList.contains('go'))return;
-  const small=document.getElementById('mpant2');if(small)small.remove();
-  const host=document.createElement('div');host.id='mpant';host.className='mpant go';
-  const D='M300 14 Q 275 0 250 30 Q 225 50 200 16 Q 175 0 150 34 Q 125 50 100 22 Q 80 10 60 40 Q 50 55 40 62';
-  host.innerHTML=`<svg class="trail" viewBox="0 0 330 70" preserveAspectRatio="none"><defs><mask id="mptm" maskUnits="userSpaceOnUse" x="0" y="0" width="330" height="70"><path id="mptmp" d="${D}" fill="none" stroke="#fff" stroke-width="12"/></mask></defs><path id="mptp" d="${D}" fill="none" stroke="#c8a24a" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" mask="url(#mptm)"/></svg><span class="a">${mpAnt(18)}</span><span class="a">${mpAnt(16)}</span><span class="a">${mpAnt(16)}</span><div class="mpgo"><button class="mpgob">${mpAnt(24)}みんなで遊ぶ</button><small>仲間といっしょに</small></div>`;
-  back.parentNode.parentNode.insertBefore(host,back.parentNode);
+  if(document.getElementById('mpant'))return;
+  const ant=document.querySelector('#mpant2 .ant1'),nest=document.querySelector('#mpnestw svg');if(!ant||!nest)return;
+  ant.style.animation='none';ant.style.visibility='hidden';
+  // ボタンの場所：枠と「もどる」の間
+  const go=document.createElement('div');go.id='mpant';go.className='mpgo2';go.innerHTML=`<div class="mpgo"><button class="mpgob">${mpAnt(24)}みんなで遊ぶ</button><small>仲間といっしょに</small></div>`;
+  brow.parentNode.insertBefore(go,brow);
+  go.querySelector('.mpgob').onclick=()=>{mpOpen();};
   try{se('se.mp3',.5);}catch(e){}
-  host.querySelector('.mpgob').onclick=()=>{mpOpen();};
-  // アリは道の上を歩く。先頭のアリが通ったあとに、においの道が残る。
-  const svg=host.querySelector('svg'),path=host.querySelector('#mptp'),mp=host.querySelector('#mptmp'),L=path.getTotalLength();
-  mp.setAttribute('stroke-dasharray',`${L} ${L}`);mp.setAttribute('stroke-dashoffset',L);
-  const ants=[...host.querySelectorAll('.a')],T0=performance.now(),DLY=600,DUR=4600,LAG=[0,800,1600],END=[1,.86,.72];
-  const red=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const place=(el,f)=>{const d=Math.max(0,Math.min(L,f*L)),p=path.getPointAtLength(d),q=path.getPointAtLength(Math.min(L,d+1)),pp=path.getPointAtLength(Math.max(0,d-1)),m=svg.getScreenCTM(),hr=host.getBoundingClientRect();
-   const sc=pt=>{const o=svg.createSVGPoint();o.x=pt.x;o.y=pt.y;return o.matrixTransform(m);};const a=sc(p),b=sc(q),c=sc(pp);
-   const ang=Math.atan2(b.y-c.y,b.x-c.x)*180/Math.PI,w=el.offsetWidth,h=el.offsetHeight;
-   el.style.left=(a.x-hr.left-w/2)+'px';el.style.top=(a.y-hr.top-h/2)+'px';el.style.transform=`rotate(${ang}deg)`;};
-  const frame=now=>{if(!host.isConnected)return;const t=red?1e9:now-T0-DLY;let lead=0;
-   ants.forEach((el,i)=>{const f=Math.min(END[i],Math.max(0,(t-LAG[i])/DUR));el.style.opacity=t-LAG[i]>0?1:0;place(el,f);if(i===0)lead=f;});
-   mp.setAttribute('stroke-dashoffset',L*(1-lead));
-   if(t<LAG[2]+DUR*END[2]+50)requestAnimationFrame(frame);};
-  requestAnimationFrame(frame);
-  setTimeout(()=>{try{host.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}},300);
+  if(getComputedStyle(mbox).position==='static')mbox.style.position='relative';
+  requestAnimationFrame(()=>{
+   const R=mbox.getBoundingClientRect(),ox=-R.left+mbox.scrollLeft,oy=-R.top+mbox.scrollTop;
+   const m=nest.getScreenCTM(),pt=nest.createSVGPoint();pt.x=300;pt.y=22;const e0=pt.matrixTransform(m);
+   const x0=e0.x+ox,y0=e0.y+oy,gb=go.querySelector('.mpgob').getBoundingClientRect(),x1=gb.right+14+ox,y1=gb.top+gb.height/2+oy;
+   const br=back.getBoundingClientRect(),free=br.right+ox+10<x0-6;
+   // 「もどる」が左にあるときは、入口からまっすぐ上へ。重なるときは、ボタンの右をよけて通る
+   const lane=free?x0:Math.min(R.right-10,br.right+8)+ox,bt=br.top+oy-8,bb=br.bottom+oy+8;
+   const D=free?`M${x0} ${y0} C ${x0} ${y0-(y0-y1)*.5}, ${x0} ${y1}, ${Math.max(x1,x0-40)} ${y1} L ${x1} ${y1}`
+    :`M${x0} ${y0} C ${x0} ${y0-14}, ${lane} ${Math.min(y0-6,bb+14)}, ${lane} ${bb} L ${lane} ${y1+20} C ${lane} ${y1}, ${lane} ${y1}, ${lane-20} ${y1} L ${x1} ${y1}`;
+   const ar=ant.getBoundingClientRect(),xa=ar.left+ar.width/2+ox,ya=ar.top+ar.height/2+oy;
+   const lay=document.createElement('div');lay.className='mpantlay';lay.style.height=mbox.scrollHeight+'px';
+   lay.innerHTML=`<svg width="100%" height="100%"><defs><mask id="mptm" maskUnits="userSpaceOnUse" x="0" y="0" width="4000" height="4000"><path id="mptmp" d="${D}" fill="none" stroke="#fff" stroke-width="12"/></mask></defs><path id="mptp" d="${D}" fill="none" stroke="#c8a24a" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" mask="url(#mptm)"/><path id="mptt" d="M0 0" fill="none" stroke="none"/></svg><span class="a">${mpAnt(16)}</span><span class="a">${mpAnt(16)}</span><span class="a">${mpAnt(16)}</span><span class="a t">${mpAnt(16)}</span>`;
+   mbox.appendChild(lay);
+   const svg=lay.querySelector('svg'),path=lay.querySelector('#mptp'),mp=lay.querySelector('#mptmp'),L=path.getTotalLength();
+   mp.setAttribute('stroke-dasharray',`${L} ${L}`);mp.setAttribute('stroke-dashoffset',L);
+   const GAP=24,slot=path.getPointAtLength(Math.max(0,L-3*GAP)),slot2=path.getPointAtLength(Math.max(0,L-3*GAP-10));
+   const tp=lay.querySelector('#mptt');// タップしたアリ：少しまっすぐ歩き、においの道に合流して、その上をたどって最後尾へ
+   let hs=L;for(let d=L;d>0;d-=2){if(Math.abs(path.getPointAtLength(d).y-y1)>1.5)break;hs=d;}
+   const J=Math.min(L-3*GAP-4,hs+12),pj=path.getPointAtLength(J),pj2=path.getPointAtLength(J+2),ux=(pj2.x-pj.x)/2,uy=(pj2.y-pj.y)/2;
+   const sx=Math.max(pj.x+8,xa-30);tp.setAttribute('d',`M${xa} ${ya} L ${sx} ${ya} C ${sx-14} ${ya}, ${pj.x-ux*22} ${pj.y-uy*22-2}, ${pj.x} ${pj.y}`);
+   const ants=[...lay.querySelectorAll('.a:not(.t)')],ta=lay.querySelector('.a.t'),TL=tp.getTotalLength(),T0=performance.now(),DLY=400,DUR=5200,TJ=(J+3*GAP)/L*DUR,TD=Math.max(2600,1.5*TL/(L/DUR)),TS=TJ-TD;
+   const red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+   const place=(el,f,P=path,LL=L)=>{const d=Math.max(0,Math.min(LL,f*LL)),p=P.getPointAtLength(d),q=P.getPointAtLength(Math.min(LL,d+1)),pp=P.getPointAtLength(Math.max(0,d-1));
+    const ang=Math.atan2(q.y-pp.y,q.x-pp.x)*180/Math.PI;el.style.left=(p.x-el.offsetWidth/2)+'px';el.style.top=(p.y-el.offsetHeight/2)+'px';el.style.transform=`rotate(${ang}deg)`;};
+   const frame=now=>{if(!lay.isConnected)return;const t=red?1e9:now-T0-DLY;let lead=0;
+    const ld=Math.min(L,Math.max(0,t/DUR*L));lead=ld/L;
+    {const f=Math.min(1,Math.max(0,(t-TS)/TD));ta.style.opacity=f>0?1:.42;if(f<1)place(ta,f,tp,TL);else place(ta,Math.max(J,ld-3*GAP)/L);}
+    ants.forEach((el,i)=>{const d=ld-i*GAP;el.style.opacity=d>0?1:0;place(el,Math.max(0,d)/L);});
+    mp.setAttribute('stroke-dashoffset',L*(1-lead));
+    if(t<DUR+50)requestAnimationFrame(frame);else go.classList.add('on');};
+   requestAnimationFrame(frame);
+   setTimeout(()=>{try{document.getElementById('mpnestw').scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}},100);
+  });
  };
  // 一覧のいちばん下の端に、小さく薄い色のアリがとまっている（ときどき少し歩く）
  const w=document.createElement('div');w.id='mpant2';w.className='mpant2';
  w.innerHTML=`<button class="ant1" aria-label="アリ">${mpAnt(14)}</button>`;
- if(sc)sc.appendChild(w);else back.parentNode.parentNode.insertBefore(w,back.parentNode);
+ if(sc)sc.appendChild(w);else brow.parentNode.insertBefore(w,brow);
  w.querySelector('.ant1').onclick=reveal;
 }
 if(MPMOCK)window.__mp={mNestSp,MP_NEST,mRtTh,MOK,mNeedUse,mIsMic,mpNewGame,mpApply,mpTick,mUses,mFeedOpts,mHostCands,mMine,mA,mSp,mAl,mPollOK,mCarnOK,mAssignAuto,mAssignValid,mWhyTrait,mNeed,mIsPara,mParasOf,mCap,mHas,get MPU(){return MPU;},mpSend,mpTx,mpProcess};
