@@ -3345,7 +3345,8 @@ function mpNestSVG(){
  <g opacity="0">${mpnMini(0,0,0,.36)}<animateMotion id="mpnwm" begin="indefinite" dur="7s" path="${W}" rotate="auto" fill="freeze"/><animate attributeName="opacity" begin="mpnwm.begin" dur="7s" values="0;1;1;1;0" keyTimes="0;.08;.7;.85;1" fill="freeze"/></g></svg>`;
 }
 // タイトルの「ランキング」ボタンの上を、ときどき小さなアリが歩く（ヒント）
-function mpRkHint(){const b=document.getElementById('rk2');if(!b||b.querySelector('.rkhint'))return;if(getComputedStyle(b).position==='static')b.style.position='relative';
+function mpRkHint(){const b=document.getElementById('rk2');if(!b||b.querySelector('.rkhint')||mpFoundGet())return; // みんなで遊ぶを見つけたら、もう歩かない
+if(getComputedStyle(b).position==='static')b.style.position='relative';
  const a=document.createElement('span');a.className='rkhint';a.innerHTML=mpAnt(20);a.setAttribute('aria-hidden','true');b.appendChild(a);
  requestAnimationFrame(()=>a.style.setProperty('--rkw',Math.max(20,b.offsetWidth-26)+'px'));a.style.animationDelay=(-Math.random()*6).toFixed(1)+'s';}
 function mpAntHook(){
