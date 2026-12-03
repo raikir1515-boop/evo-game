@@ -2405,7 +2405,7 @@ function mFeedEnd(g){
  if(ERAS[g.era].mass){mMass(g);return;}
  const al=mAl(g);if(!al.length){mEndEra(g);return;}
  const hasT=p=>mA(g).some(o=>mCarnOK(g,p,o));
- if(mA(g).length>2&&mA(g).some(p=>mMine(g,p).some(s=>mHas(s,'carn'))&&hasT(p))){g.ph='carn';for(const p of mA(g)){const P=g.P[p];P.carnT={};P.done=!(mMine(g,p).some(s=>mHas(s,'carn'))&&hasT(p));}g.dl=Date.now()+mpSec('carn');}
+ if(mA(g).some(p=>mMine(g,p).some(s=>mHas(s,'carn'))&&hasT(p))){g.ph='carn';for(const p of mA(g)){const P=g.P[p];P.carnT={};P.done=!(mMine(g,p).some(s=>mHas(s,'carn'))&&hasT(p));}g.dl=Date.now()+mpSec('carn');}
  else mStartAssign(g);
 }
 // ⑤ 捕食者
@@ -2413,7 +2413,7 @@ function mFeedEnd(g){
 const MP_CARN_MIN=4;
 const mCarnOK=(g,p,t)=>t!==p&&!!g.P[t]&&!g.P[t].out&&mMine(g,t).length>0&&mPopOf(g,t)>=MP_CARN_MIN;
 const mCarnAmt=s=>s.pop>=3?2:1;
-function mCarnSet(g,p,a){if(g.ph!=='carn')return false;const s=mSp(g,a.sp);if(!s||s.o!==p||!s.alive||!mHas(s,'carn')||!mCarnOK(g,p,a.t))return false;g.P[p].carnT[s.id]=a.t;g.P[p].done=mMine(g,p).filter(x=>mHas(x,'carn')).every(x=>g.P[p].carnT[x.id]);return true;}
+function mCarnSet(g,p,a){if(g.ph!=='carn')return false;const s=mSp(g,a.sp);if(!s||s.o!==p||!s.alive||!mHas(s,'carn')||(a.t!=='none'&&!mCarnOK(g,p,a.t)))return false;g.P[p].carnT[s.id]=a.t;g.P[p].done=mMine(g,p).filter(x=>mHas(x,'carn')).every(x=>g.P[p].carnT[x.id]);return true;}
 function mShield(g,s,fw){
  if(mHas(s,'lum'))return mHas(s,'shell')?2:0; // 発光の種は鞘翅以外の防御を失う
  let k=(mHas(s,'shell')?2:0)+(mHas(s,'eye')?1:0)+(mHas(s,'warn')&&fw>=2?1:0)+(s.nestSh||0);
@@ -2427,7 +2427,7 @@ function mStartAssign(g){
  for(const p of act){const pp=mPopOf(g,p),ex=tot?T*pp/tot:0;sh[p]=Math.floor(ex);given+=sh[p];rem.push([p,ex-sh[p],pp]);}
  rem.sort((a,b)=>b[1]-a[1]||b[2]-a[2]);for(let k=0;k<T-given&&k<rem.length;k++)sh[rem[k][0]]++;
  g.base={...sh};g.carnBy={};g.carnAdd={};
- for(const p of act){const P=g.P[p];for(const s of mMine(g,p))if(mHas(s,'carn')){let t=P.carnT[s.id];if(!t||!mCarnOK(g,p,t)){t=act.filter(o=>mCarnOK(g,p,o)).sort((a,b)=>mPopOf(g,b)-mPopOf(g,a))[0];}if(!t){mLog(g,`${mSN(g,s)}（肉食）：ねらえる相手がいなかった（合計個体数${MP_CARN_MIN-1}以下の相手はねらえない）。`);mEv(g,{k:'carnnone',to:p,sp:s.name});continue;}const MAXC=2,k0=mCarnAmt(s),k=Math.max(0,Math.min(k0,MAXC-(g.carnAdd[t]||0))); // 肉食で増える捕食数は、1人につき合計+2まで
+ for(const p of act){const P=g.P[p];for(const s of mMine(g,p))if(mHas(s,'carn')){let t=P.carnT[s.id];if(t==='none'){mLog(g,`${mSN(g,s)}（肉食）：だれもねらわなかった。`);continue;}if(!t||!mCarnOK(g,p,t)){t=act.filter(o=>mCarnOK(g,p,o)).sort((a,b)=>mPopOf(g,b)-mPopOf(g,a))[0];}if(!t){mLog(g,`${mSN(g,s)}（肉食）：ねらえる相手がいなかった（合計個体数${MP_CARN_MIN-1}以下の相手はねらえない）。`);mEv(g,{k:'carnnone',to:p,sp:s.name});continue;}const MAXC=2,k0=mCarnAmt(s),k=Math.max(0,Math.min(k0,MAXC-(g.carnAdd[t]||0))); // 肉食で増える捕食数は、1人につき合計+2まで
 sh[t]+=k;mEv(g,{k:'carn',by:p,byN:P.name,sp:s.name,to:t,amt:k});mEv(g,{k:'carnhit',to:p,sp:s.name,t,tN:g.P[t].name,amt:k});g.carnAdd[t]=(g.carnAdd[t]||0)+k;(g.carnBy[t]=g.carnBy[t]||[]).push(s.id);mLog(g,`${mSN(g,s)}（肉食・個体数${s.pop}）が${mPN(g,t)}の種をねらった（捕食 +${k}）。`);}}
  // 上級：発音（+1）・営巣で追い払われた分（+1ずつ）
  g.extraAdd={};
@@ -2767,7 +2767,7 @@ function mpMemNet(){
 const MPU={me:null,name:'',code:null,d:null,recvAt:0,unsub:null,iv:null,hbIv:null,busy:false,sel:null,view:'entry',msg:'',amap:{},fsel:null,lastPh:'',err:''};
 const mpPCol=['#c0392b','#2e6fbf','#3f7d3a','#9a5b2e'];
 const mpColOf=p=>{const d=MPU.d;const i=d?d.players.findIndex(x=>x.id===p):0;return mpPCol[(i<0?0:i)%4];};
-const MPS={carn:'相手の捕食+1〜2（ねらう人を選ぶ。2人なら相手）',para:'餌不要・相手の種に寄生+3点（自分の種なら+1）',poison:'寄生されない・肉食に反撃',poll:'送粉の餌を配る・他人に2つで1点',warn:'場に2種以上で防ぐ・クリア時+3/+4',det:'餌+（自分の種が捕食された数+1）',big:'自分の種の中で最優先・餌2倍・クリア時 個体数×3'};
+const MPS={carn:'相手の捕食+1〜2（ねらう人を選ぶ。ねらわないこともできる）',para:'餌不要・相手の種に寄生+3点（自分の種なら+1）',poison:'寄生されない・肉食に反撃',poll:'送粉の餌を配る・他人に2つで1点',warn:'場に2種以上で防ぐ・クリア時+3/+4',det:'餌+（自分の種が捕食された数+1）',big:'自分の種の中で最優先・餌2倍・クリア時 個体数×3'};
 Object.assign(MPS,{lum:'残ったカードから1枚追加・先に捕食される',nest:'自分を1減らして巣の効果（相手の捕食+1も）',song:'自分の捕食+1・個体数+1（場に2種以上で+2）',bates:'場のモデルより少なければ2回防ぐ',phase:'自分の種で最多なら餌+1個・最少なら捕食−2'});
 const mpS=t=>MPS[t]||TR[t].s;
 function mpOverlay(){let o=document.getElementById('mp');if(!o){o=document.createElement('div');o.id='mp';document.body.appendChild(o);o.addEventListener('click',mpClick);o.addEventListener('input',mpInput);}return o;}
@@ -2946,9 +2946,9 @@ function mpCarnSheet(g){
  const me=MPU.me,P=g.P[me];if(g.ph!=='carn'||!P||P.done||P.out)return '';
  const cs=mMine(g,me).filter(s=>mHas(s,'carn')&&!P.carnT[s.id]);if(!cs.length)return '';
  const s=cs[0],ts=mA(g).filter(t=>t!==me);MPU.cpick=MPU.cpick||{};const sel=MPU.cpick[s.id];
- return mpSheetWrap('',`<div style="display:inline-grid;place-items:center;width:84px;height:84px;border-radius:20px;background:${COL.carn}22">${icon('carn',66)}</div><h2 style="margin-top:6px">${esc(s.name)}（肉食）</h2><p>ねらう相手をえらぶ。この種の個体数は${s.pop}なので、ねらった相手の捕食数が <b>+${mCarnAmt(s)}</b>。</p>
+ return mpSheetWrap('',`<div style="display:inline-grid;place-items:center;width:84px;height:84px;border-radius:20px;background:${COL.carn}22">${icon('carn',66)}</div><h2 style="margin-top:6px">${esc(s.name)}（肉食）</h2><p>ねらう相手をえらぶ（ねらわないこともできる）。この種の個体数は${s.pop}なので、ねらった相手の捕食数が <b>+${mCarnAmt(s)}</b>。</p>
   <div class="nestopts">${ts.map(t=>{const ok=mCarnOK(g,me,t),n=mPopOf(g,t);return ok?`<button data-cpick="${s.id}" data-t="${t}" class="${sel===t?'pri':''}" style="border-color:${mpColOf(t)}"><b style="color:${sel===t?'#fff':mpColOf(t)}">${esc(g.P[t].name)}</b><span>全種の個体数 合計${n}</span></button>`:`<button disabled><b>${esc(g.P[t].name)}</b><span>全種の個体数 合計${n}</span><small>合計${MP_CARN_MIN-1}以下なので、ねらえない</small></button>`;}).join('')}</div>
-  <div class="row" style="justify-content:center;margin-top:14px"><button class="pri" data-mp="cpickok" data-sp="${s.id}" ${sel?'':'disabled'}>これにする</button></div>${cs.length>1?`<p class="mute" style="font-size:13px">肉食の種があと${cs.length-1}種ある。</p>`:''}`,'肉食：ねらう相手をえらぶ');
+  <div class="nestopts" style="margin-top:8px"><button data-cpick="${s.id}" data-t="none" class="${sel==='none'?'pri':''}"><b>ねらわない</b><span>だれの捕食数も増やさない</span></button></div><div class="row" style="justify-content:center;margin-top:14px"><button class="pri" data-mp="cpickok" data-sp="${s.id}" ${sel?'':'disabled'}>これにする</button></div>${cs.length>1?`<p class="mute" style="font-size:13px">肉食の種があと${cs.length-1}種ある。</p>`:''}`,'肉食：ねらう相手をえらぶ');
 }
 function mpEvPop(g){
  if(MPU.evSeen==null||MPU.evKey!==mpEvKey()){MPU.evKey=mpEvKey();let v=null;try{v=sessionStorage.getItem(mpEvKey());}catch(e){}MPU.evSeen=v!=null?+v:(g.evN||0);if(v==null)mpEvSeen(MPU.evSeen);}
@@ -3148,7 +3148,7 @@ function mpResult(g){
 }
 // 対人版のカードリスト（1人用と効果が違うカードは、対人用の説明に差し替える）
 const MPE={
- carn:'対人版では3枚。この種1種につき、捕食者フェイズで、えらんだ相手の捕食数が増える（この種の個体数が1〜2なら+1、3以上なら+2。1人が肉食で増える捕食数は合計+2まで）。2人プレイでは、自動で相手をねらう。合計個体数が3以下の相手はねらえない。ねらった相手が毒の種に捕食を割り当てると、この種の個体数が1減る。毎時代の追加点はない。',
+ carn:'対人版では3枚。この種1種につき、捕食者フェイズで、えらんだ相手の捕食数が増える（ねらわないこともできる。この種の個体数が1〜2なら+1、3以上なら+2。1人が肉食で増える捕食数は合計+2まで）。合計個体数が3以下の相手はねらえない。ねらった相手が毒の種に捕食を割り当てると、この種の個体数が1減る。毎時代の追加点はない。',
  para:'対人版では3枚。付けるときに、「寄生」「毒」をもたない種を1種「宿主」にえらぶ（ほかの人の種もえらべる）。この種は餌を食べない。給餌の後に宿主の個体数が1減る。宿主が絶滅すると、この種も絶滅する。時代を終えるたび、ほかの人の種に寄生していれば追加3点、自分の種なら追加1点。寄生された次の時代から、宿主の持ち主は手札1枚で「抵抗」でき、されると別の宿主に移る（移る先がなければ絶滅）。宿主に毒を付けられると絶滅する。同じ時代に宿主も寄生の種になると、寄生が重なり、どちらの寄生も起こらない（「寄生」の形質はなくなる）。「大型化」「多産」「貯食」「腐食性」をもつ種には付けられない。',
  poison:'対人版では3枚。この種は寄生の宿主にえらばれない。寄生されている種に付けると、その種に寄生している種はすべて絶滅する。肉食でねらわれた時代に、この種に捕食を割り当てると（食べられても防いでも）、ねらった肉食の種の個体数が1減る。',
  poll:'給餌の前に、送粉サイコロ（1 2 3 3 4 5）を振り、出た数の送粉の餌を、送粉の種以外の種に配る（ほかの人の種にも配れる）。ほかの人の種に配った餌2つにつき1点。',
