@@ -256,7 +256,7 @@ button.chip{min-height:32px;cursor:pointer;border-color:var(--acc)}
 .ghost{position:fixed;z-index:30;pointer-events:none;transform:translate(-50%,-60%);background:var(--card);border:2px solid var(--acc);border-radius:16px;padding:6px 10px;display:flex;align-items:center;gap:6px;box-shadow:0 8px 20px rgba(0,0,0,.2)}
 .sp.drop{border-color:var(--evo);border-style:dashed}
 .sp.over{background:light-dark(#e6f4e6,#24382a);border-style:solid}
-.tip{position:fixed;z-index:25;max-width:320px;background:#3a2f26;color:#fff6e8;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.6;display:none;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.tip{position:fixed;z-index:25;}body.mpon .tip{z-index:300}.tip{max-width:320px;background:#3a2f26;color:#fff6e8;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.6;display:none;box-shadow:0 8px 20px rgba(0,0,0,.25)}
 .tip b{display:block;font-size:15px;margin-bottom:2px}
 .strata small span{cursor:help}
 .prompt{font-weight:700;color:var(--acc);min-height:1.6em}
@@ -600,7 +600,7 @@ const TIPS={
  'ph:end':['時代の終わり','この時代の得点を累計に足す：生き残った種の個体数＋形質の数＋種の数（1種につき1点）＋肉食の種1種につき4点＋寄生の種1種につき3点。'],
  '!白亜紀':['白亜紀末の大量絶滅（約6600万年前）','巨大隕石の衝突による大量絶滅。鳥類以外の恐竜などが姿を消した。<br><b>ゲームでは</b>時代の最後に、捕食者フェイズのかわりに大量絶滅フェイズ。生存率はペルム紀末と同じ（形質0：30%／1：45%／2：60%／3以上：75%）。休眠の種は必ず生き残る。']
 };
-function cardTip(t){const v=TR[t];if(!v)return null;return [v.n,`${esc(v.e)}${v.req?`<br><span style="opacity:.8">条件：${esc(TR[v.req].n)}</span>`:''}`];}
+function cardTip(t){const v=TR[t];if(!v)return null;const mp=document.body.classList.contains('mpon')&&typeof MPE!=='undefined';return [v.n,`${esc(mp&&MPE[t]?MPE[t]:v.e)}${v.req?`<br><span style="opacity:.8">条件：${esc(TR[v.req].n)}</span>`:''}`];}
 function bindCardTip(el){
  const t=el.dataset.ct;if(!t)return;el.dataset.tip='card:'+t;let lp=null,sx=0,sy=0;
  el.addEventListener('pointerenter',ev=>{if(ev.pointerType==='mouse'&&!document.querySelector('.ghost'))showTip(el);});
@@ -2777,7 +2777,13 @@ const mpColOf=p=>{const d=MPU.d;const i=d?d.players.findIndex(x=>x.id===p):0;ret
 const MPS={carn:'相手の捕食+1〜2（ねらう人を選ぶ。ねらわないこともできる）',para:'餌不要・相手の種に寄生+3点（自分の種なら+1）',poison:'寄生されない・肉食に反撃',poll:'送粉の餌を配る・他人に2つで1点',warn:'場に2種以上で防ぐ・クリア時+3/+4',det:'餌+（自分の種が捕食された数+1）',big:'自分の種の中で最優先・餌2倍・クリア時 個体数×3'};
 Object.assign(MPS,{lum:'残ったカードから1枚追加・先に捕食される',nest:'自分を1減らして巣の効果（相手の捕食+1も）',song:'自分の捕食+1・個体数+1（場に2種以上で+2）',bates:'場のモデルより少なければ2回防ぐ',phase:'自分の種で最多なら餌+1個・最少なら捕食−2'});
 const mpS=t=>MPS[t]||TR[t].s;
-function mpOverlay(){let o=document.getElementById('mp');if(!o){o=document.createElement('div');o.id='mp';document.body.appendChild(o);o.addEventListener('click',mpClick);o.addEventListener('input',mpInput);}return o;}
+// カーソルを合わせると、カードの効果（対人版の効果）を表示（1人用と同じ吹き出し）
+function mpBindTip(o){
+ o.addEventListener('pointerover',ev=>{if(ev.pointerType!=='mouse'||MPU.dragging)return;const el=ev.target.closest('[data-ct]');if(!el||!o.contains(el))return;el.dataset.tip='card:'+el.dataset.ct;showTip(el);});
+ o.addEventListener('pointerout',ev=>{if(ev.pointerType!=='mouse')return;const el=ev.target.closest('[data-ct]');if(el&&!el.contains(ev.relatedTarget))hideTip();});
+ o.addEventListener('pointerdown',()=>hideTip());
+}
+function mpOverlay(){let o=document.getElementById('mp');if(!o){o=document.createElement('div');o.id='mp';document.body.appendChild(o);o.addEventListener('click',mpClick);mpBindTip(o);o.addEventListener('input',mpInput);}return o;}
 function mpOpen(){mpFoundSet();MPU.me=mpMyId();MPU.name=mpLS.get(MPK.name)||'';$('#modal').classList.remove('show');document.body.classList.add('mpon');const o=mpOverlay();o.hidden=false;MPU.view='entry';MPU.msg='';try{massBgmOff(false);}catch(e){}playBgm();mpRender();}
 function mpClose(){mpStop();try{massBgmOff(false);}catch(e){}const o=mpOverlay();o.hidden=true;document.body.classList.remove('mpon');rules();}
 function mpStop(){if(MPU.unsub){try{MPU.unsub();}catch(e){}}MPU.unsub=null;clearInterval(MPU.iv);clearInterval(MPU.hbIv);clearInterval(MPU.cdIv);MPU.code=null;MPU.d=null;}
@@ -2868,7 +2874,7 @@ function mpShields(s,used){if(!s.sh)return '';const k=s.sh;return `<span class="
 function mpSpHTML(g,s,mode){
  const me=MPU.me,mine=s.o===me,h=mIsPara(s)?((s._snap&&g.snap.find(x=>x.id===s.host))||mSp(g,s.host)):null,pr=s._snap?g.snap.filter(q=>mIsPara(q)&&q.host===s.id):mParasOf(g,s).filter(q=>!(g.ph==='play'&&q.o!==me&&q.hostAt&&q.hostAt.e===g.era));
  const lossFor=MPU.sel&&MPU.sel.act==='lossT'&&MPU.sel.sp===s.id;
- const chips=s.traits.map(t=>lossFor?`<button class="chip" data-loss="${t}" ${mCanDrop(s,t)?'':'disabled'}>${icon(t,18)}${esc(TR[t].n)} ✕</button>`:`<span class="chip" data-ct="${t}" title="${esc(mpS(t))}">${icon(t,18)}${esc(TR[t].n)}</span>`).join('')||'<span class="mute">形質なし</span>';
+ const chips=s.traits.map(t=>lossFor?`<button class="chip" data-loss="${t}" ${mCanDrop(s,t)?'':'disabled'}>${icon(t,18)}${esc(TR[t].n)} ✕</button>`:`<span class="chip" data-ct="${t}">${icon(t,18)}${esc(TR[t].n)}</span>`).join('')||'<span class="mute">形質なし</span>';
  let body='',dots=mpDots(s.pop,0,['feedend','carn','assign','end','over'].includes(g.ph)||g.ph==='feed'?Math.min(s.bornE||0,s.pop):0),cls=mode&&mode.has(s.id)?' ok':'';
  const myTurn=g.ph==='feed'&&g.tq[g.ti%g.tq.length]===me;
  if((g.ph==='feed'||g.ph==='poll')&&!mIsPara(s)){
