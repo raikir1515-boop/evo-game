@@ -2384,8 +2384,9 @@ function mFeedAuto(g,p){
 function mFeedEnd(g){
  g.ph='feedend';
  for(const p of mA(g)){const ms=mMine(g,p),c=ms.filter(s=>s.eatT.c),w=ms.filter(s=>s.eatT.w),pp=ms.filter(s=>s.eatT.p);if(c.some(a=>w.some(b=>b!==a&&pp.some(x=>x!==a&&x!==b))))g.P[p].tk.a50=1;}
- for(const p of mA(g))for(const s of mMine(g,p))if(mHas(s,'fert')&&!mIsPara(s)&&s.ea>=mNeed(s)&&s.pop<6&&g.food>0){g.food--;if(mHas(s,'aqua'))s.ateC=1;const k=Math.min(2,6-s.pop);s.pop+=k;mFx(s,k);s.res=(s.res?s.res+'・':'')+`多産 +${k}`;g.P[p].tk.fertBorn+=k;mLog(g,`${mSN(g,s)}（多産）：余った餌で個体数 +${k}。`);}
  for(const s of mAl(g)){if(mIsPara(s))continue;const sh=mNeed(s)-s.ea;if(sh>0){const l=mHas(s,'big')?Math.ceil(sh/2):sh;s.pop-=l;mFx(s,-l);s.res=`餌不足 −${l}`;mLog(g,`${mSN(g,s)}：餌が ${sh} 足りず、個体数 −${l}。`);}}
+ // 対人版：餌が足りなかった多産の種も、共通の餌が余っていれば子を増やす（餌不足で減ったあとに判定）
+ for(const p of mA(g))for(const s of mMine(g,p))if(mHas(s,'fert')&&!mIsPara(s)&&s.pop>0&&s.pop<6&&g.food>0){g.food--;if(mHas(s,'aqua'))s.ateC=1;const k=Math.min(2,6-s.pop);s.pop+=k;mFx(s,k);s.res=(s.res?s.res+'・':'')+`多産 +${k}`;g.P[p].tk.fertBorn+=k;mLog(g,`${mSN(g,s)}（多産）：余った餌で個体数 +${k}。`);}
  mKill(g);
  for(const q of mAl(g))if(mIsPara(q)){const h=mSp(g,q.host);if(h&&h.alive&&!g.P[h.o].out){h.pop--;mFx(h,-1);h.res=(h.res?h.res+'・':'')+'寄生 −1';mLog(g,`${mSN(g,q)}（寄生）：宿主の${mSN(g,h)}の個体数 −1。`);}}
  for(const p of mA(g)){const P=g.P[p];if(P.own){mLog(g,`${mPN(g,p)}：自分だけの餌 ${P.own} は使わずになくなった。`);P.own=0;}}
@@ -3033,7 +3034,7 @@ function mpHandArea(g,P){
  let acts='',bar='';
  if(playing){
   const canSplit=mine.length<mCap(g),canLoss=mine.some(s=>s.traits.some(t=>mCanDrop(s,t))),canRes=mine.some(s=>mParasOld(g,s).length);
-  acts=`<div class="cacts"><span class="mute">カードを1枚使って：</span><button data-mmode="split" class="${M==='split'?'on':''}" ${busy||!canSplit?'disabled':''}>分岐</button><button data-mmode="pop" class="${M==='pop'?'on':''}" ${busy?'disabled':''}>個体数+1</button><button data-mmode="loss" class="${M==='loss'?'on':''}" ${busy||!canLoss?'disabled':''}>喪失</button>${canRes?`<button data-mmode="resist" class="${M==='resist'?'on':''}" ${busy?'disabled':''}>抵抗</button>`:''}</div>`;
+  acts=`<div class="cacts"><span class="mute">カードを1枚使って：</span><button data-mmode="split" class="${M==='split'||(S0&&S0.act==='split')?'on':''}" ${busy||!canSplit?'disabled':''}>分岐</button><button data-mmode="pop" class="${M==='pop'||(S0&&S0.act==='pop')?'on':''}" ${busy?'disabled':''}>個体数+1</button><button data-mmode="loss" class="${M==='loss'||(S0&&S0.act==='loss')?'on':''}" ${busy||!canLoss?'disabled':''}>喪失</button>${canRes?`<button data-mmode="resist" class="${M==='resist'||(S0&&S0.act==='resist')?'on':''}" ${busy?'disabled':''}>抵抗</button>`:''}</div>`;
   const c=S0?P.hand[S0.h]:null;
   if(S0&&S0.act==='host'){const s=mSp(g,S0.sp);bar=`<div class="actbar"><b>寄生の宿主にする種をえらぶ</b>${mHostCands(g,s).map(h=>`<button class="pri" data-host="${h.id}">${esc(g.P[h.o].name)}の${esc(h.name)}</button>`).join('')}<button data-mp="cancel">やめる（カードを手札に戻す）</button></div><p class="mute">ほかの人の種なら毎時代+3点、自分の種なら+1点。</p>`;}
   else if(S0&&S0.act==='lossT')bar=`<div class="actbar"><b>捨てる形質をえらぶ（種の形質の ✕ を押す）</b><button data-mp="cancel">やめる（カードを手札に戻す）</button></div>`;
@@ -3128,7 +3129,7 @@ const MPE={
  social:'給餌の前に、この種の個体数2につき1個、社会性サイコロ（1 1 1 2 2 2）を振る。出た目の合計だけ、自分専用の餌が増える。',
  aqua:'給餌の前に、水場の餌が2つ増える（種の数だけ重なる）。水場の餌は、全員の水生の種で取り合う。',
  glut:'給餌の手番で、共通の餌（水生ももつなら水場の餌も）を3つまでたくわえられる。たくわえた餌は、次の時代に自分専用の餌になる。それまでにこの種が絶滅すると、なくなる。「寄生」をもつ種には付けられない。',
- fert:'給餌の後に共通の餌が余っていれば、得点の低い順に1つ使って、この種の個体数が2増える（上限6）。「寄生」をもつ種には付けられない。',
+ fert:'給餌の後に共通の餌が余っていれば、得点の低い順に1つ使って、この種の個体数が2増える（上限6）。この種の餌が足りず個体数が減ったときも起こる。「寄生」をもつ種には付けられない。',
  mimic:'自分の捕食数が2減る（種の数だけ重なる）。捕食の割り当ては、自分のほかの種がいっぱいになってから。給餌も自分のほかの種のあと。「大型化」「警告色」をもつ種には付けられない。'
 };
 const MPS2={social:'個体数2ごとに社会性サイコロ（自分専用の餌）',aqua:'水場の餌+2（全員の水生で共有）',glut:'餌を3つまでたくわえ、次の時代に自分専用',fert:'共通の餌が余れば個体数+2',mimic:'自分の捕食数−2・割り当ては最後'};
@@ -3258,7 +3259,11 @@ function mpClick(e){
  if(b.dataset.nest){MPU.nest=MPU.nest||{};if(b.dataset.e)MPU.nest[b.dataset.nest]=b.dataset.e;else delete MPU.nest[b.dataset.nest];mpRender();return;}
  if(b.dataset.cand!=null){mpSend({type:'cand',i:+b.dataset.cand});return;}
  if(b.dataset.draft!=null){mpSend({type:'draft',i:+b.dataset.draft});return;}
- if(b.dataset.mmode){MPU.mode=MPU.mode===b.dataset.mmode?null:b.dataset.mmode;MPU.sel=null;mpRender();return;}
+ if(b.dataset.mmode){const M=b.dataset.mmode,S0=MPU.sel;
+  // カードを先にえらんでいたら、そのカードでそのまま使う（1人用と同じ）
+  if(S0&&S0.act==='trait'&&S0.h!=null){MPU.mode=null;if(M==='split'){mpSend({type:'use',h:S0.h,act:'split'});MPU.sel=null;mpRender();return;}MPU.sel={h:S0.h,act:M};mpRender();return;}
+  if(S0&&S0.act===M){MPU.sel=null;mpRender();return;}
+  MPU.mode=MPU.mode===M?null:M;MPU.sel=null;mpRender();return;}
  if(b.dataset.to){mpPickSp(g,+b.dataset.to);return;}
  if(b.dataset.hand!=null){if(MPU.dragged&&Date.now()-MPU.dragged<400)return;const h=+b.dataset.hand,c=g.P[me].hand[h],M=MPU.mode;if(MPU.sel&&['host','lossT','resistQ'].includes(MPU.sel.act))return;
   if(M){MPU.mode=null;if(M==='split'){mpSend({type:'use',h,act:'split'});MPU.sel=null;mpRender();return;}MPU.sel={h,act:M};mpRender();return;}
