@@ -2774,7 +2774,7 @@ function mpMemNet(){
 const MPU={me:null,name:'',code:null,d:null,recvAt:0,unsub:null,iv:null,hbIv:null,busy:false,sel:null,view:'entry',msg:'',amap:{},fsel:null,lastPh:'',err:''};
 const mpPCol=['#c0392b','#2e6fbf','#3f7d3a','#9a5b2e'];
 const mpColOf=p=>{const d=MPU.d;const i=d?d.players.findIndex(x=>x.id===p):0;return mpPCol[(i<0?0:i)%4];};
-const MPS={carn:'相手の捕食+1〜2（ねらう人を選ぶ。ねらわないこともできる）',para:'餌不要・相手の種に寄生+3点（自分の種なら+1）',poison:'寄生されない・肉食に反撃',poll:'送粉の餌を配る・他人に2つで1点',warn:'場に2種以上で防ぐ・クリア時+3/+4',det:'餌+（自分の種が捕食された数+1）',big:'自分の種の中で最優先・餌2倍・クリア時 個体数×3'};
+const MPS={aqua:'水生専用の餌+3',carn:'相手の捕食+1〜2（ねらう人を選ぶ。ねらわないこともできる）',para:'餌不要・相手の種に寄生+3点（自分の種なら+1）',poison:'寄生されない・肉食に反撃',poll:'送粉の餌を配る・他人に2つで1点',warn:'場に2種以上で防ぐ・クリア時+3/+4',det:'餌+（自分の種が捕食された数+1）',big:'自分の種の中で最優先・餌2倍・クリア時 個体数×3'};
 Object.assign(MPS,{lum:'残ったカードから1枚追加・先に捕食される',nest:'自分を1減らして巣の効果（相手の捕食+1も）',song:'自分の捕食+1・個体数+1（場に2種以上で+2）',bates:'場のモデルより少なければ2回防ぐ',phase:'自分の種で最多なら餌+1個・最少なら捕食−2'});
 const mpS=t=>MPS[t]||TR[t].s;
 // カーソルを合わせると、カードの効果（対人版の効果）を表示（1人用と同じ吹き出し）
