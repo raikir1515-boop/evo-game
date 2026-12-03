@@ -2036,6 +2036,7 @@ const mSp=(g,id)=>g.sp.find(s=>s.id===id);
 const mAl=g=>g.sp.filter(s=>s.alive&&!g.P[s.o].out);
 const mMine=(g,p)=>mAl(g).filter(s=>s.o===p);
 const mIsPara=s=>mHas(s,'para')&&s.host!=null;
+const mFx=(s,d)=>{if(!d)return;s.fxN=(s.fxN||0)+1;s.fx=(d>0?'+':'−')+Math.abs(d);if(d>0)s.bornE=(s.bornE||0)+d;};
 const mParasOf=(g,h)=>mAl(g).filter(s=>mIsPara(s)&&s.host===h.id);
 // 抵抗できる寄生：前の時代までに付いたもの（その時代に付いた寄生は、次の時代から抵抗できる）
 const mParasOld=(g,h)=>mParasOf(g,h).filter(q=>!(q.hostAt&&q.hostAt.e===g.era&&q.hostAt.id===h.id));
@@ -2060,7 +2061,7 @@ function mRecycle(g){
  for(const s of g.sp)if(s.alive&&!g.P[s.o].out)out.push(...s.traits);
  for(const t of out)if(cnt[t])cnt[t]--;
  const back=Object.entries(cnt).flatMap(([t,k])=>Array(Math.max(0,k)).fill(t));
- if(back.length){g.deck.push(...shuffle(back));mLog(g,`山札が少なくなったので、使い終わったカード ${back.length}枚を混ぜ直した。`);}
+ if(back.length){g.deck.push(...shuffle(back));mEv(g,{k:'refill',n:back.length});mLog(g,`山札が少なくなったので、使い終わったカード ${back.length}枚を混ぜ直した。`);}
 }
 function mDraw(g,n){if(g.deck.length<n)mRecycle(g);return g.deck.splice(0,n);}
 function mAddSp(g,p,pop,how){const id=g.nextSp++;const s={id,o:p,name:mName(id),pop,traits:[],alive:true,host:null,noHost:[],born:g.era,first:how==='init',split:how==='split',wingEra:-1,ea:0,store:0,pa:0,sh:0,lost:0,blk:0,res:'',addN:0,addE:{},tE:{},maxTr:0,eatT:{}};g.sp.push(s);return s;}
@@ -2111,7 +2112,7 @@ function mOrder(g){
 function mBatesModel(g,s){const c=mAl(g).filter(o=>o.id!==s.id&&(mHas(o,'poison')||mHas(o,'warn')));if(!c.length){s.bm=null;return;}const mx=Math.max(...c.map(o=>o.pop)),t=c.filter(o=>o.pop===mx);s.bm=t[Math.floor(Math.random()*t.length)].id;}
 function mStartEra(g){
  const E=ERAS[g.era];
- for(const s of g.sp){s.ea=0;s.pa=0;s.res='';s.lost=0;s.blk=0;s.eatT={};s.nestSh=0;s.nestKids=0;s.lumLock=false;}
+ for(const s of g.sp){s.bornE=0;s.fx='';s.ea=0;s.pa=0;s.res='';s.lost=0;s.blk=0;s.eatT={};s.nestSh=0;s.nestKids=0;s.lumLock=false;}
  g.rh=[];g.fd=null;g.pd=null;g.carnBy={};g.massR=null;g.endR=null;g.nestPush={};g.pool=[];
  mLog(g,`<b>${esc(E.n)}</b>が始まった。`);
  for(const p of mA(g)){const P=g.P[p];P.hand=P.hand.filter(mIsMic);P.done=false;P.given=0;P.carnT={};P.amap=null;P.share=0;P.cp=null;P.cres=null;P.pf=0;P.predLast=P.predThis;P.predThis=0;P.eraEx=0;P.phaseCut=0;P.nestFood=0;P.nestSel=null;P.songAdd=0;
@@ -2120,6 +2121,7 @@ function mStartEra(g){
   if(E.bonus)P.hand.push(E.bonus);
  }
  for(const s of mAl(g))if(mHas(s,'bates'))mBatesModel(g,s);
+ if(E.bonus)mEv(g,{k:'bonus',t:E.bonus});
  if(E.bonus)mLog(g,`全員に「${esc(TR[E.bonus].n)}」のカードが配られた。`);
  g.cand=mDraw(g,mA(g).length+1);if(!g.cand.length){g.cand=[];mCandEnd(g);return;}g.ph='cand';g.dl=Date.now()+mpSec('cand');
 }
@@ -2361,10 +2363,10 @@ function mFeedAuto(g,p){
 function mFeedEnd(g){
  g.ph='feedend';
  for(const p of mA(g)){const ms=mMine(g,p),c=ms.filter(s=>s.eatT.c),w=ms.filter(s=>s.eatT.w),pp=ms.filter(s=>s.eatT.p);if(c.some(a=>w.some(b=>b!==a&&pp.some(x=>x!==a&&x!==b))))g.P[p].tk.a50=1;}
- for(const p of mA(g))for(const s of mMine(g,p))if(mHas(s,'fert')&&!mIsPara(s)&&s.ea>=mNeed(s)&&s.pop<6&&g.food>0){g.food--;if(mHas(s,'aqua'))s.ateC=1;const k=Math.min(2,6-s.pop);s.pop+=k;g.P[p].tk.fertBorn+=k;mLog(g,`${mSN(g,s)}（多産）：余った餌で個体数 +${k}。`);}
- for(const s of mAl(g)){if(mIsPara(s))continue;const sh=mNeed(s)-s.ea;if(sh>0){const l=mHas(s,'big')?Math.ceil(sh/2):sh;s.pop-=l;s.res=`餌不足 −${l}`;mLog(g,`${mSN(g,s)}：餌が ${sh} 足りず、個体数 −${l}。`);}}
+ for(const p of mA(g))for(const s of mMine(g,p))if(mHas(s,'fert')&&!mIsPara(s)&&s.ea>=mNeed(s)&&s.pop<6&&g.food>0){g.food--;if(mHas(s,'aqua'))s.ateC=1;const k=Math.min(2,6-s.pop);s.pop+=k;mFx(s,k);s.res=(s.res?s.res+'・':'')+`多産 +${k}`;g.P[p].tk.fertBorn+=k;mLog(g,`${mSN(g,s)}（多産）：余った餌で個体数 +${k}。`);}
+ for(const s of mAl(g)){if(mIsPara(s))continue;const sh=mNeed(s)-s.ea;if(sh>0){const l=mHas(s,'big')?Math.ceil(sh/2):sh;s.pop-=l;mFx(s,-l);s.res=`餌不足 −${l}`;mLog(g,`${mSN(g,s)}：餌が ${sh} 足りず、個体数 −${l}。`);}}
  mKill(g);
- for(const q of mAl(g))if(mIsPara(q)){const h=mSp(g,q.host);if(h&&h.alive&&!g.P[h.o].out){h.pop--;h.res=(h.res?h.res+'・':'')+'寄生 −1';mLog(g,`${mSN(g,q)}（寄生）：宿主の${mSN(g,h)}の個体数 −1。`);}}
+ for(const q of mAl(g))if(mIsPara(q)){const h=mSp(g,q.host);if(h&&h.alive&&!g.P[h.o].out){h.pop--;mFx(h,-1);h.res=(h.res?h.res+'・':'')+'寄生 −1';mLog(g,`${mSN(g,q)}（寄生）：宿主の${mSN(g,h)}の個体数 −1。`);}}
  for(const p of mA(g)){const P=g.P[p];if(P.own){mLog(g,`${mPN(g,p)}：自分だけの餌 ${P.own} は使わずになくなった。`);P.own=0;}}
  if(g.food||g.wet)mLog(g,`残った餌（${g.food}${g.wet?`・水場 ${g.wet}`:''}）はなくなった。`);
  g.food=0;g.wet=0;mKill(g);
@@ -2425,12 +2427,12 @@ function mAssignAuto(g,p){
 }
 function mAssignEnd(g){
  for(const p of mA(g)){const P=g.P[p];if(!P.amap||!mAssignValid(g,p,P.amap))mAssignAuto(g,p);}
- for(const p of mA(g)){const P=g.P[p];for(const s of mMine(g,p)){const pa=P.amap[s.id]||0;s.pa=pa;if(!pa)continue;const b=Math.min(pa,s.sh),l=pa-b;s.blk=b;s.lost=l;s.pop-=l;P.predThis+=l;P.tk.blk+=b;if(b&&mHas(s,'bates'))P.tk.batesBlk++;s.res=`捕食 ${pa}${b?`（${b}防いだ）`:''}`;}
+ for(const p of mA(g)){const P=g.P[p];for(const s of mMine(g,p)){const pa=P.amap[s.id]||0;s.pa=pa;if(!pa)continue;const b=Math.min(pa,s.sh),l=pa-b;s.blk=b;s.lost=l;s.pop-=l;mFx(s,-l);P.predThis+=l;P.tk.blk+=b;if(b&&mHas(s,'bates'))P.tk.batesBlk++;s.res=`捕食 ${pa}${b?`（${b}防いだ）`:''}`;}
   P.tk.pc.push({e:g.era,v:P.share});
   const ls=mMine(g,p).filter(s=>s.pa);if(ls.length)mLog(g,`${mPN(g,p)}：`+ls.map(s=>`${esc(s.name)} 捕食${s.pa}${s.blk?`・${s.blk}防いだ`:''}→ −${s.lost}`).join('、'));}
  // 毒の反撃
  for(const t in g.carnBy){if(!g.P[t]||g.P[t].out)continue;const hit=g.sp.some(s=>s.o===t&&mHas(s,'poison')&&s.pa>0);if(!hit)continue;
-  for(const cid of g.carnBy[t]){const c=mSp(g,cid);if(c&&c.alive){c.pop--;c.res=(c.res?c.res+'・':'')+'毒の反撃 −1';{const ps=g.sp.filter(s=>s.o===t&&mHas(s,'poison')&&s.pa>0).map(s=>s.name);const ev={k:'poison',co:c.o,coN:g.P[c.o].name,csp:c.name,po:t,poN:g.P[t].name,psp:ps.join('・'),dead:c.pop<=0};mEv(g,{...ev,to:c.o});mEv(g,{...ev,to:t});}mLog(g,`${mSN(g,c)}（肉食）：毒の種にかみつき、個体数 −1。`);}}}
+  for(const cid of g.carnBy[t]){const c=mSp(g,cid);if(c&&c.alive){c.pop--;mFx(c,-1);c.res=(c.res?c.res+'・':'')+'毒の反撃 −1';{const ps=g.sp.filter(s=>s.o===t&&mHas(s,'poison')&&s.pa>0).map(s=>s.name);const ev={k:'poison',co:c.o,coN:g.P[c.o].name,csp:c.name,po:t,poN:g.P[t].name,psp:ps.join('・'),dead:c.pop<=0};mEv(g,{...ev,to:c.o});mEv(g,{...ev,to:t});}mLog(g,`${mSN(g,c)}（肉食）：毒の種にかみつき、個体数 −1。`);}}}
  mKill(g);mEndEra(g);
 }
 // 大量絶滅
@@ -2451,7 +2453,7 @@ function mKill(g){
  let ch=true;while(ch){ch=false;
   for(const s of g.sp){if(!s.alive)continue;
    if(g.P[s.o].out){s.alive=false;ch=true;continue;}
-   if(s.pop<=0&&mHas(s,'phero')&&!s.pheroUsed&&!g.inMass){s.pop=1;s.pheroUsed=1;g.P[s.o].eraEx=(g.P[s.o].eraEx||0)+5;s.res=(s.res?s.res+'・':'')+'フェロモンで1生き残った +5点';mLog(g,`${mSN(g,s)}（フェロモン）：絶滅をまぬがれ、個体数1で生き残った（+5点）。`);}
+   if(s.pop<=0&&mHas(s,'phero')&&!s.pheroUsed&&!g.inMass){s.pop=1;s.pheroUsed=1;mFx(s,1);mEv(g,{k:'phero',to:s.o,sp:s.name});g.P[s.o].eraEx=(g.P[s.o].eraEx||0)+5;s.res=(s.res?s.res+'・':'')+'フェロモンで1生き残った +5点';mLog(g,`${mSN(g,s)}（フェロモン）：絶滅をまぬがれ、個体数1で生き残った（+5点）。`);}
    if(s.pop<=0){s.alive=false;s.pop=0;g.P[s.o].tk.ext[g.era]=1;if(!g.inMass)mEv(g,{k:'ext',o:s.o,oN:g.P[s.o].name,sp:s.name,why:mExtWhy(g,s)});mLog(g,`${mSN(g,s)}は<b>絶滅</b>した。`);if(mHas(s,'symA'))mMicLost(g,s,'symA');if(mHas(s,'symB'))mMicLost(g,s,'symB');ch=true;}
    else if(mHas(s,'para')&&s.host!=null){const h=mSp(g,s.host);if(!h||!h.alive||g.P[h.o].out){s.alive=false;s.pop=0;g.P[s.o].tk.ext[g.era]=1;mLog(g,`${mSN(g,s)}は宿主を失い、<b>絶滅</b>した。`);mEv(g,{k:'ext',o:s.o,oN:g.P[s.o].name,sp:s.name,why:'宿主を失った'});ch=true;}}
    if(s.alive&&s.pop===1)s.w1=1;
@@ -2463,8 +2465,8 @@ function mEndEra(g){
  // 上級：営巣の子・発音・共生器官
  const songN=mAl(g).filter(s=>mHas(s,'song')).length;
  for(const s of mAl(g)){
-  if(s.nestKids&&s.pop<6){const k=Math.min(s.nestKids,6-s.pop);s.pop+=k;s.res=(s.res?s.res+'・':'')+`巣の子 +${k}`;}
-  if(mHas(s,'song')&&s.pop>=2&&s.pop<6){const k=Math.min(songN>=2?2:1,6-s.pop);s.pop+=k;if(songN>=2)g.P[s.o].tk.chorus=1;s.res=(s.res?s.res+'・':'')+`${songN>=2?'合唱':'発音'} +${k}`;}
+  if(s.nestKids&&s.pop<6){const k=Math.min(s.nestKids,6-s.pop);s.pop+=k;mFx(s,k);s.res=(s.res?s.res+'・':'')+`巣の子 +${k}`;}
+  if(mHas(s,'song')&&s.pop>=2&&s.pop<6){const k=Math.min(songN>=2?2:1,6-s.pop);s.pop+=k;mFx(s,k);if(songN>=2)g.P[s.o].tk.chorus=1;s.res=(s.res?s.res+'・':'')+`${songN>=2?'合唱':'発音'} +${k}`;}
   for(const [o,m] of [['symA','micA'],['symB','micB']])if(mHas(s,o)){g.P[s.o].hand.push(m);mLog(g,`${mSN(g,s)}（共生器官）：共生菌のカードを1枚得た。`);}
  }
  for(const p of mA(g)){const P=g.P[p],a=mMine(g,p);
@@ -2583,6 +2585,7 @@ function mRtEra(g){
   sl.by=ach;sl.era=g.era;for(const p of ach)g.P[p].rtPts=(g.P[p].rtPts||0)+RTPT[th.d];
   mLog(g,`<b>研究テーマ「${esc(th.n)}」</b>を${ach.map(p=>mPN(g,p)).join('・')}が達成した（+${RTPT[th.d]}点）。`);
   const nw=mRtDraw(g,th.d);if(nw)mLog(g,`新しい研究テーマ「${esc(mRtTh(nw.id).n)}」が加わった。`);
+  mEv(g,{k:'rt',id:th.id,by:ach.slice(),byN:ach.map(p=>g.P[p].name),nw:nw?nw.id:null});
  }
 }
 function mRtFinal(g){
@@ -2808,7 +2811,7 @@ function mpCountdown(){const el=document.getElementById('mpcd');if(!el)return;co
 const PHL={lum:'発光',nest:'営巣',seat:'手番の順番',cand:'自分だけの1枚',draft:'場のカード',play:'カードを使う',poll:'送粉',feed:'給餌',carn:'肉食：ねらう相手',assign:'捕食者',end:'時代の終わり',over:'結果'};
 // 1人用と同じ見た目の部品
 function mpCard(t,attrs='',cls=''){return `<div class="tc ${cls}" data-ct="${t}" style="--cc:${COL[t]}" ${attrs}><div class="nm">${esc(TR[t].n)}</div><div class="art">${icon(t)}</div><div class="eff">${esc(mpS(t))}</div>${TR[t].req?`<div class="req">条件：${esc(TR[TR[t].req].n)}</div>`:''}</div>`;}
-const mpDots=(n,eat=0)=>`<span class="dots">${Array.from({length:Math.max(6,n)},(_,i)=>`<i class="${i<n-eat?'':i<n?'eat':'o'}"></i>`).join('')}</span>`;
+const mpDots=(n,eat=0,born=0)=>`<span class="dots">${Array.from({length:Math.max(6,n)},(_,i)=>`<i class="${i<n-eat?(i>=n-eat-born?'born':''):i<n?'eat':'o'}"></i>`).join('')}</span>`;
 // 給餌：自分の番で、1種にまとめて配る（1人用と同じ「＋餌」「＋水生」「たくわえ」「−」）
 function mpFeedLimits(g,s){const o=mFeedOpts(g,MPU.me).find(x=>x.id===s.id);const f=MPU.fp&&MPU.fp.sp===s.id?MPU.fp:{c:0,w:0,stc:0,stw:0,p:0};
  if(!o)return {f,c:false,w:false,stc:false,stw:false,p:false};
@@ -2819,7 +2822,7 @@ function mpSpHTML(g,s,mode){
  const me=MPU.me,mine=s.o===me,h=mIsPara(s)?((s._snap&&g.snap.find(x=>x.id===s.host))||mSp(g,s.host)):null,pr=s._snap?g.snap.filter(q=>mIsPara(q)&&q.host===s.id):mParasOf(g,s).filter(q=>!(g.ph==='play'&&q.o!==me&&q.hostAt&&q.hostAt.e===g.era));
  const lossFor=MPU.sel&&MPU.sel.act==='lossT'&&MPU.sel.sp===s.id;
  const chips=s.traits.map(t=>lossFor?`<button class="chip" data-loss="${t}" ${mCanDrop(s,t)?'':'disabled'}>${icon(t,18)}${esc(TR[t].n)} ✕</button>`:`<span class="chip" data-ct="${t}" title="${esc(mpS(t))}">${icon(t,18)}${esc(TR[t].n)}</span>`).join('')||'<span class="mute">形質なし</span>';
- let body='',dots=mpDots(s.pop,0),cls=mode&&mode.has(s.id)?' ok':'';
+ let body='',dots=mpDots(s.pop,0,['feedend','carn','assign','end','over'].includes(g.ph)||g.ph==='feed'?Math.min(s.bornE||0,s.pop):0),cls=mode&&mode.has(s.id)?' ok':'';
  const myTurn=g.ph==='feed'&&g.tq[g.ti%g.tq.length]===me;
  if((g.ph==='feed'||g.ph==='poll')&&!mIsPara(s)){
   const n=mNeed(s),pend=g.ph==='feed'&&MPU.fp&&MPU.fp.sp===s.id?MPU.fp:null,pp=g.ph==='poll'&&MPU.pp?(MPU.pp[s.id]||0):0;
@@ -2846,7 +2849,8 @@ function mpSpHTML(g,s,mode){
    body+=`${mHas(s,'mimic')&&!mpCanTake(g,s)?'<span class="why">擬態：最後に選ぶ</span>':''}${!mHas(s,'lum')&&mMine(g,me).some(o=>mHas(o,'lum')&&(MPU.amap[o.id]||0)<o.pop+o.sh)?'<span class="why">発光の種が先</span>':''}<span class="mini"><button data-am="${s.id}" data-d="-1" ${n?'':'disabled'} aria-label="取り消す">−</button><button data-am="${s.id}" data-d="1" ${canAdd?'':'disabled'}>＋捕食</button></span>`;}
  }
  if(g.ph==='end'&&s.res)body+=`<span class="${/−|×|絶滅|不足/.test(s.res)?'loss':'gain'}">${esc(s.res)}</span>`;
- return `<div class="sp${cls}" data-sp="${s.id}" role="button" tabindex="0"><b>${esc(s.name)}</b>${dots}<span class="chips">${chips}</span>${body}</div>`;
+ let fx='';if(s.fx&&!s._snap&&!MPU.popOpen){MPU.fxSeen=MPU.fxSeen||{};const k=s.id+':'+s.fxN;if(!MPU.fxSeen[k]){MPU.fxSeen[k]=1;fx=`<span class="fx${s.fx[0]==='−'?' neg':''}">${s.fx}</span>`;}}
+ return `<div class="sp${cls}" data-sp="${s.id}" role="button" tabindex="0">${fx}<b>${esc(s.name)}</b>${dots}<span class="chips">${chips}</span>${body}</div>`;
 }
 // 捕食：発光の種が先、擬態の種は最後（1人用と同じ）
 function mpCanTake(g,s){const me=MPU.me,mine=mMine(g,me),room=o=>(MPU.amap[o.id]||0)<o.pop+o.sh;
@@ -2868,13 +2872,19 @@ function mpEvKey(){return 'mpev:'+MPU.code+':'+MPU.me;}
 function mpEvSeen(n){try{sessionStorage.setItem(mpEvKey(),String(n));}catch(e){}MPU.evSeen=n;}
 function mpEvPop(g){
  if(MPU.evSeen==null||MPU.evKey!==mpEvKey()){MPU.evKey=mpEvKey();let v=null;try{v=sessionStorage.getItem(mpEvKey());}catch(e){}MPU.evSeen=v!=null?+v:(g.evN||0);if(v==null)mpEvSeen(MPU.evSeen);}
- const me=MPU.me,ev=(g.ev||[]).filter(e=>e.n>MPU.evSeen&&(e.k==='mass'||e.k==='ext'||e.k==='eco'||e.to===me));
- if(!ev.length)return '';
+ const me=MPU.me,ev=(g.ev||[]).filter(e=>e.n>MPU.evSeen&&(['mass','ext','eco','bonus','rt','refill'].includes(e.k)||e.to===me));
+ MPU.popOpen=!!ev.length;if(!ev.length)return '';
  const e=ev[0];if(MPU.evSnd!==e.n){MPU.evSnd=e.n;if(e.k==='mass')massBgmOn();else seWA(e.k==='ext'?'era.mp3':'bonus.mp3',.6);}
  const you=p=>p===me?'あなた':esc(g.P[p]?g.P[p].name:'');let h='';
  if(e.k==='carn')h=`<div class="mpic" style="color:${COL.carn}">${icon('carn',44)}</div><h2>肉食にねらわれた！</h2><p><b style="color:${mpColOf(e.by)}">${esc(e.byN)}</b>の${esc(e.sp)}（肉食）が<b>あなた</b>をねらった。</p><p class="loss">あなたの捕食数 +${e.n}</p>`;
  else if(e.k==='para')h=`<div class="mpic" style="color:${COL.para}">${icon('para',44)}</div><h2>寄生された！</h2><p><b style="color:${mpColOf(e.by)}">${esc(e.byN)}</b>の${esc(e.sp)}が、<b>あなたの${esc(e.host)}</b>に寄生した。</p><p class="mute">給餌の後、毎時代 個体数 −1。次の時代から、手札1枚で「抵抗」できる。</p>`;
  else if(e.k==='eco')h=`<h2>現在の生態系</h2><div class="mpeco">${e.b.map(B=>`<div class="mpecb" style="--pc:${mpColOf(B.o)}"><b>${B.o===me?'あなた':esc(B.oN)}</b>${B.sp.map(x=>`<div class="mpecs"><span class="nm">${esc(x.n)}</span>${mpDots(x.pop,0)}<span class="tr">${x.t.map(t=>`<span class="chip" style="font-size:13px;padding:1px 8px">${icon(t,16)}${esc(TR[t].n)}</span>`).join('')||'<span class="mute">形質なし</span>'}</span>${x.h?`<span class="ptag" style="font-size:12px">寄生 → ${esc(x.h)}</span>`:''}</div>`).join('')||'<p class="mute">種がいない</p>'}</div>`).join('')}</div>`;
+ else if(e.k==='rt'){const th=mRtTh(e.id),mine=e.by.includes(me),nw=e.nw?mRtTh(e.nw):null;
+  h=`<h2>${mine?'研究テーマ達成！':'研究テーマが達成された'}</h2><div class="rt done" style="text-align:left;margin:10px 0"><div class="hd2"><b>${esc(th.n)}</b>${RTDIF(th.d)}<span class="pts">${RTPT[th.d]}点</span></div><div class="cond">${esc(mRtC(th))}</div><div class="ok">✓ ${e.by.map((p,i)=>p===me?'あなた':esc(e.byN[i])).join('・')}が達成</div></div>${th.learn?`<p class="rtlrn" style="text-align:left">${esc(th.learn)}</p>`:''}${nw?`<p class="mute" style="font-size:14px">新しい研究テーマ「${esc(nw.n)}」が加わった。</p>`:''}`;}
+ else if(e.k==='refill')h=`<h2>山札をまぜ直した</h2><p>山札が少なくなったので、使い終わったカード <b>${e.n}枚</b> をまぜ直して山札にもどした。</p><p class="mute" style="font-size:13px">使い終わったカード：分岐・個体数+1・喪失・抵抗に使ったカードや、絶滅した種の形質のカード</p>`;
+ else if(e.k==='bonus'){const msg=e.t==='big'?'石炭紀は大森林が広がり、大気中の酸素濃度が高かったと推定されている。':'白亜紀には被子植物が多様化し、花を訪れる昆虫との関係が広がった。';
+  h=`<div style="display:inline-grid;place-items:center;width:120px;height:120px;border-radius:24px;background:${COL[e.t]}22">${icon(e.t,96)}</div><h2 style="margin-top:10px">「${esc(TR[e.t].n)}」のカードがもらえる！</h2><p>${esc(msg)}全員の手札に「${esc(TR[e.t].n)}」が1枚加わる。</p><p class="mute" style="font-size:14px">${esc(MPE[e.t]||TR[e.t].e)}</p>`;}
+ else if(e.k==='phero')h=`<div class="mpic" style="color:${COL.phero}">${icon('phero',44)}</div><h2>フェロモンによりつがいを見つけた！</h2><p>あなたの${esc(e.sp)}は、個体数1で生き残った。</p><p class="gain">+5点</p>`;
  else if(e.k==='paradup'){const mineA=e.to===e.ao,my=mineA?e.asp:e.bsp,oN=mineA?e.boN:e.aoN,oo=mineA?e.bo:e.ao,osp=mineA?e.bsp:e.asp;
   h=`<div class="mpic" style="color:${COL.para}">${icon('para',44)}</div><h2>寄生が重なった！</h2><p>${mineA?`あなたの${esc(my)}が寄生しようとした<b style="color:${mpColOf(oo)}">${esc(oN)}</b>の${esc(osp)}も、寄生の種になった。`:`<b style="color:${mpColOf(oo)}">${esc(oN)}</b>の${esc(osp)}が、寄生の種になったあなたの${esc(my)}に寄生しようとした。`}</p><p class="loss">どちらの寄生も起こらなかった（「寄生」の形質はなくなる）</p>`;}
  else if(e.k==='parapoison')h=e.to===e.qo?`<div class="mpic" style="color:${COL.poison}">${icon('poison',44)}</div><h2>寄生したが、毒をもっていた！</h2><p>あなたの${esc(e.qsp)}が寄生した<b style="color:${mpColOf(e.ho)}">${esc(e.hoN)}</b>の${esc(e.hsp)}は、毒をもっていた。</p><p class="loss">あなたの${esc(e.qsp)}は絶滅</p>`
@@ -2899,7 +2909,7 @@ function mpStrata(g){return `<div class="strata">${ERAS.map((e,i)=>`<div style="
 function mpPhases(g){const k={seat:-1,cand:0,draft:0,lum:0,play:0,poll:1,nest:1,feed:1,carn:2,assign:2,end:3,over:3}[g.ph];const L=['① カード',g.era>=5?'② 送粉・給餌':'② 給餌',ERAS[g.era].mass?'③ 大量絶滅':'③ 捕食者','④ 時代の終わり'];
  return `<div class="phases" style="margin-top:0">${L.map((l,i)=>`<span class="${i===k?'now':''}">${l}</span>`).join('<i>›</i>')}</div>`;}
 function mpEra(g){const e=ERAS[g.era];return `<div class="era"><div class="mute">${esc(e.t)}</div><h2>${esc(e.n)}</h2><div class="event"><b>${esc(e.ev)}</b>${esc(e.evt)}</div></div>`;}
-function mpLearn(g){return ERAS.slice(0,g.era+1).reverse().map(e=>`<p><span class="tag tp">Topics</span>${esc(e.n)}：${esc(e.topic)}</p><p><span class="tag env">環境</span>${esc(e.n)}：${esc(e.env)}</p>`).join('');}
+function mpLearn(g){return (g.rt?g.rt.slots.filter(sl=>sl.by&&sl.by.includes(MPU.me)&&mRtTh(sl.id).learn).map(sl=>{const t=mRtTh(sl.id);return `<p>${tg('evo')}研究テーマ「${esc(t.n)}」：${esc(t.learn)}</p>`;}).join(''):'')+ERAS.slice(0,g.era+1).reverse().map(e=>`<p><span class="tag tp">Topics</span>${esc(e.n)}：${esc(e.topic)}</p><p><span class="tag env">環境</span>${esc(e.n)}：${esc(e.env)}</p>`).join('');}
 function mpDice(k,arr,label){return `<div class="dgrp"><h3>${label}</h3><div class="dset">${arr.map(v=>die(k,v)).join('<span class="op">＋</span>')}<span class="op">＝</span><span class="res">${mpSum(arr)}</span></div></div>`;}
 function mpPanel(g){
  const me=MPU.me,P=g.P[me];if(!P)return '';
@@ -3067,8 +3077,8 @@ function mpCardsHTML(){
 function mpRulesHTML(){
  return `<section class="card"><h2>遊び方</h2><ul class="mprl">
  <li><b>順番</b>：デボン紀は親から順に手番をえらぶ（2番手+1点、3番手+2点…）。石炭紀からは点の低い順。</li>
- <li><b>① カード</b>：候補から1枚を同時にえらぶ（被ったら残りから）。場から蛇行順に2枚ずつ取る。手札はすべて使う。</li>
- <li><b>② 給餌</b>：共通の餌を順番に取り合う。社会性・腐食性・貯食の餌は自分専用。</li>
+ <li><b>① カード</b>：候補から1枚を同時にえらぶ（被ったら残りから）。場から蛇行順に2枚ずつ取る。手札はすべて使う。ほかの人の結果は、全員が使い終わってから見える。</li>
+ <li><b>② 給餌</b>：自分の番に1種をえらび、共通の餌と自分だけの餌（社会性・腐食性・貯食など）を配る。</li>
  <li><b>③ 捕食者</b>：全員で振り、個体数の割合で分ける。肉食は相手の捕食数を増やせる。</li>
  <li><b>種と山札</b>：種は2人なら4種、3〜4人なら3種まで。山札は2人1組、3〜4人2組。</li>
  <li><b>全滅</b>：次の時代に新しい種とカード1枚で再出発。</li>
