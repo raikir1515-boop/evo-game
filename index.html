@@ -3170,8 +3170,10 @@ function mpRender(){
  const inGame=d&&d.st!=='lobby'&&d.g&&MPU.view!=='entry';
  const hd=`<header class="hd"><div><h1>ドキドキ進化ゲーム</h1><div class="credit">みんなで遊ぶ${MPU.code?`・部屋 ${MPU.code}`:''}</div></div><div class="row"><button data-mp="snd" aria-pressed="${soundOn}">${soundOn?'音：オン':'音：オフ'}</button><button data-mp="rules">遊び方</button><button data-mp="cards">カードリスト</button>${inGame&&d.st==='play'&&d.g.P[MPU.me]&&!d.g.P[MPU.me].out?'<button data-mp="surr">降参</button>':''}${!inGame||d.st!=='play'?'<button data-mp="back">もどる</button>':''}${inGame&&d.st==='play'&&d.g.P[MPU.me]&&d.g.P[MPU.me].out?'<button data-mp="exit">部屋から出る</button>':''}</div></header>`;
  const W=x=>`<div class="wrap">${hd}${x}</div>`;
- if(MPU.showRules){o.innerHTML=W(mpRulesHTML());return;}
- if(MPU.showCards){o.innerHTML=W(mpCardsHTML());o.querySelector('.wrap').scrollIntoView();return;}
+ // 遊び方・カードリストを開いている間は描き直さない（スクロールが上にもどらないように）
+ if(MPU.showRules){if(o.dataset.view!=='rules'){o.dataset.view='rules';o.innerHTML=W(mpRulesHTML());o.scrollTop=0;}return;}
+ if(MPU.showCards){if(o.dataset.view!=='cards'){o.dataset.view='cards';o.innerHTML=W(mpCardsHTML());o.scrollTop=0;}return;}
+ o.dataset.view='game';
  if(MPU.view==='entry'||!d){
   const saved=mpLS.get(MPK.room);
   o.innerHTML=W(`<section class="card mpentry"><h2>みんなで遊ぶ</h2><p class="mute">2〜4人で、それぞれのスマホから遊ぶ。</p>
@@ -3228,7 +3230,7 @@ function mpClick(e){
  const k=b.dataset.mp;
  if(k){switch(k){
   case 'back':if(MPU.code&&d&&d.st==='lobby'){mpLeave();}else mpClose();return;
-  case 'snd':$('#snd').click();if(soundOn)playBgm();mpRender();return;
+  case 'snd':$('#snd').click();if(soundOn)playBgm();if(MPU.showCards||MPU.showRules){b.textContent=b.textContent.replace(/オン|オフ/,soundOn?'オン':'オフ');return;}mpRender();return;
   case 'rt':MPU.rtOpen=!MPU.rtOpen;mpRender();return;
   case 'sheet':MPU.sheetMini=!MPU.sheetMini;mpRender();return;
   case 'cpickok':{const sp=+b.dataset.sp,t=MPU.cpick&&MPU.cpick[sp];if(t)mpSend({type:'carn',sp,t});return;}
