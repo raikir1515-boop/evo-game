@@ -154,7 +154,7 @@ button.advc{font:inherit;background:none;cursor:pointer}button.advc.off{opacity:
 .rt b{font-size:15px}.rt .cond{font-size:13px;line-height:1.55}.rt .now{font-size:12px;color:var(--mute)}.rt .ok{font-size:13px;color:#2e8b57;font-weight:700}
 .rt.big{padding:12px 14px}.rt.big b{font-size:17px}.rt.big .cond{font-size:14px}
 .dif{font-size:11px;font-weight:700;color:#fff;border-radius:8px;padding:0 7px}
-.dif.e{background:#3f8f5a}.dif.m{background:#c07a12}.dif.h{background:#b42318}.dif.n{background:#5a4a8a}
+.dif.e{background:#3f8f5a}.dif.m{background:#c07a12}.dif.h{background:#b42318}.dif.x{background:#6b0f1a}.dif.n{background:#5a4a8a}
 .pts{margin-left:auto;font-weight:700;font-size:13px}
 .tg{display:inline-flex;align-items:center;gap:3px;border:1.5px solid var(--cc);color:var(--cc);border-radius:8px;padding:0 6px;font-size:12px;font-weight:700;background:var(--card);vertical-align:middle}
 .sec{margin:14px 0 6px;font-size:16px;text-align:left;border-bottom:1px solid var(--line);padding-bottom:2px}.sec .mute{font-size:12px;font-weight:500}
@@ -865,7 +865,7 @@ function advDeckPopup(next,label){
 function zkNA(nm){if(!advMode||testPlay||!S||!S.advTypes||S.waitStart)return false; // ゲームを始める前（山札を見せる前）は出さない
  const av=new Set([...S.advTypes,'big','poll']);return (LREQ[nm]||[]).some(x=>!av.has(x));}
 /* ===== 研究テーマ ===== */
-const RTPT={n:10,e:5,m:10,h:20},rtP=t=>t.pts||RTPT[t.d],RTDL={n:'固定',e:'易',m:'中',h:'難'};
+const RTPT={n:10,e:5,m:10,h:20},rtP=t=>t.pts||RTPT[t.d],RTDL={n:'固定',e:'易',m:'中',h:'難',x:'超難'},rtDk=t=>t.d==='h'&&t.pts===30?'x':t.d,rtDL=t=>RTDL[rtDk(t)];
 const RTKEY='dokidoki-evo-rt-v1',RTONKEY='dokidoki-evo-rt-on';
 // 研究テーマは、はじめはオフ（「あり」にすると、その端末では次回も「あり」のまま）
 let rtOn=(()=>{try{return localStorage.getItem(RTONKEY)==='1';}catch(e){return false;}})();
@@ -902,12 +902,13 @@ const RTH=[
  {id:'r14',n:'個体群の安定',d:'e',kind:'any',c:'ある種が、3つの時代続けて個体数を減らさない',ok:()=>S.tk.a14,now:()=>`減らさなかった時代（続けて） ${Math.max(0,...rtAl().map(s=>s.nd||0))}／3`,learn:'個体数の変動が小さい個体群ほど、絶滅の危険は低いと考えられている。'},
  {id:'r15',n:'捕食圧に耐える',d:'m',grp:'B',kind:'any',c:'捕食数6以上の時代を、1種も絶滅させずに乗り切る',ok:()=>S.tk.a15,now:()=>'',learn:'捕食は、被食者の数を減らすだけでなく、身を守る性質を進化させる力（選択圧）にもなる。'},
  {id:'r16',n:'対捕食者適応',d:'m',kind:'any',c:'ゲームを通して、防御で合計10回以上捕食を防ぐ',ok:()=>S.tk.blk>=10,now:()=>`防いだ回数 ${S.tk.blk}／10`,learn:'昆虫は、隠れる、硬い体をもつ、毒をもつ、目立つ色で警告するなど、さまざまな方法で捕食者から身を守っている。'},
- {id:'r17',n:'赤の女王',d:'h',kind:'clear',c:'すべての時代で、形質を2つ以上付ける',ok:()=>ERAS.every((e,i)=>(S.tk.trE[i]||0)>=2),now:()=>ERAS.slice(0,S.era).some((e,i)=>(S.tk.trE[i]||0)<2)?'2つ付けなかった時代がある':`この時代に付けた形質 ${S.tk.trE[S.era]||0}／2`,learn:'競争相手や捕食者・寄生者も進化し続けるため、進化が止まった系統は相対的に不利になり、絶滅しやすくなる、という仮説。名前は『鏡の国のアリス』の赤の女王のせりふに由来する。'},
+ {id:'r17',n:'赤の女王',d:'h',pts:30,kind:'clear',c:'すべての時代で、形質を2つ以上付ける',ok:()=>ERAS.every((e,i)=>(S.tk.trE[i]||0)>=2),now:()=>ERAS.slice(0,S.era).some((e,i)=>(S.tk.trE[i]||0)<2)?'2つ付けなかった時代がある':`この時代に付けた形質 ${S.tk.trE[S.era]||0}／2`,learn:'競争相手や捕食者・寄生者も進化し続けるため、進化が止まった系統は相対的に不利になり、絶滅しやすくなる、という仮説。名前は『鏡の国のアリス』の赤の女王のせりふに由来する。'},
  {id:'r18',n:'送粉共生',d:'m',kind:'clear',req:['poll'],c:'送粉の種が、個体数4以上でクリアする',ok:()=>rtAny(s=>has(s,'poll')&&s.pop>=4),now:()=>{const p=rtSp(s=>has(s,'poll'));return p.length?`送粉の種の個体数 ${Math.max(...p.map(s=>s.pop))}／4`:'送粉の種がいない';},learn:'花を咲かせる植物の多くは、昆虫などの動物に花粉を運んでもらう。花と送粉者は、たがいに利益を得る関係にある。'},
  {id:'r19',n:'共進化',d:'h',kind:'clear',req:['para'],c:'寄生が始まったあと、寄生の種とその宿主の両方が形質を1つ以上付け、どちらもクリア時に生き残っている（新生代に始まった寄生は数えない）',ok:()=>rtAny(rtCoev),now:()=>{const p=rtSp(s=>has(s,'para')&&s.host&&byId(s.host)&&byId(s.host).alive&&s.hostAt);if(!p.length)return '寄生の種と宿主がいない';const s=p[0],h=byId(s.host);if(s.hostAt.e>=S.era&&S.era===ERAS.length-1)return '新生代に始まった寄生は数えない';return `寄生の種 ${(s.addN||0)>s.hostAt.p?'✓':'×'}・宿主 ${(h.addN||0)>s.hostAt.h?'✓':'×'}（寄生後に形質を付けた）`;},learn:'寄生者と宿主のように強く関わり合う生き物どうしが、たがいに影響し合いながら進化すること。'},
  {id:'r20',n:'すみ場所の分割',d:'e',kind:'clear',req:['aqua'],c:'水生の種と水生でない種が、両方クリア時に生き残っている',ok:()=>rtAny(s=>has(s,'aqua'))&&rtAny(s=>!has(s,'aqua')),now:()=>`水生の種 ${rtSp(s=>has(s,'aqua')).length}・水生でない種 ${rtSp(s=>!has(s,'aqua')).length}`,learn:'似た生き物どうしでも、すむ場所や食べ物を分け合うことで、同じ地域で共存できる。'},
  {id:'r21',n:'性選択',d:'m',kind:'clear',req:['weapon'],c:'武器形質の種が2種以上、クリア時に生き残っている',ok:()=>rtSp(s=>has(s,'weapon')).length>=2,now:()=>`武器形質の種 ${rtSp(s=>has(s,'weapon')).length}／2`,learn:'異性をめぐる競争で有利な性質が進化すること。クワガタムシの大あごやカブトムシの角は、オスどうしの争いに使われる武器である。'},
- {id:'r22',n:'社会性の群れ',d:'m',kind:'any',req:['social'],c:'社会性の種が、個体数6になる',ok:()=>rtAny(s=>has(s,'social')&&s.pop>=6),now:()=>{const p=rtSp(s=>has(s,'social'));return p.length?`社会性の種の個体数 ${Math.max(...p.map(s=>s.pop))}／6`:'社会性の種がいない';},learn:'集団で暮らす昆虫の中でも、アリやミツバチなどの真社会性昆虫では、繁殖する個体と働く個体が分業し、大きな集団をつくる。'},
+ {id:'r22',n:'社会性の群れ',d:'m',kind:'clear',req:['social'],c:'社会性の種が、個体数6でクリアする',ok:()=>rtAny(s=>has(s,'social')&&s.pop>=6),now:()=>{const p=rtSp(s=>has(s,'social'));return p.length?`社会性の種の個体数 ${Math.max(...p.map(s=>s.pop))}／6`:'社会性の種がいない';},learn:'集団で暮らす昆虫の中でも、アリやミツバチなどの真社会性昆虫では、繁殖する個体と働く個体が分業し、大きな集団をつくる。'},
+
  {id:'r23',n:'休眠戦略',d:'m',grp:'C',kind:'clear',req:['dorm'],c:'休眠の種が、個体数4以上でクリアする（新生代に付けた休眠は数えない）',ok:()=>rtAny(s=>hd(s,'dorm')&&s.pop>=4),now:()=>{const _m=rtNewMsg(['dorm']);if(_m)return _m;const p=rtSp(s=>hd(s,'dorm'));return p.length?`休眠の種の個体数 ${Math.max(...p.map(s=>s.pop))}／4`:'休眠の種がいない';},learn:'多くの昆虫は、冬や乾季などの厳しい時期を、成長や活動を止める「休眠」でやりすごす。'},
  {id:'r24',n:'巨大昆虫',d:'m',kind:'clear',req:['big'],c:'大型化の種が、形質3つ以下でクリアする（新生代に付けた大型化は数えない）',ok:()=>rtAny(s=>hd(s,'big')&&s.traits.length<=3),now:()=>{const _m=rtNewMsg(['big']);if(_m)return _m;const p=rtSp(s=>hd(s,'big'));return p.length?`大型化の種の形質 ${Math.min(...p.map(s=>s.traits.length))}（3つ以下）`:'大型化の種がいない';},learn:'酸素濃度の高かった時代には巨大な昆虫がいたが、鳥が現れてからは、酸素濃度が上がっても昆虫は大きくならなかったと考えられている。'},
  {id:'r25',n:'指数関数的増殖',d:'m',kind:'any',c:'ある種が2つの時代続けて個体数を増やし、2回目の増加数が1回目より大きい',ok:()=>S.tk.a25,now:()=>'',learn:'餌などが十分にあると、個体数は一定の割合でくり返し増え、急速にふくらむ（指数関数的増殖）。'},
@@ -918,11 +919,11 @@ const RTH=[
  {id:'r30',n:'多重防御',d:'m',kind:'any',c:'防御の形質（鞘翅・複眼・擬態・警告色・毒）を3つ以上もつ種がいる',ok:()=>rtAny(s=>DEFT.filter(t=>has(s,t)).length>=3),now:()=>`いちばん多い防御の形質 ${Math.max(0,...rtAl().map(s=>DEFT.filter(t=>has(s,t)).length))}／3`,learn:'多くの昆虫は、1つではなく複数の防御をあわせもち、捕食者の「見つける・襲う・食べる」のそれぞれの段階で、食べられにくくなっている。'},
  {id:'r31',n:'警告信号',d:'m',kind:'clear',req:['poison','warn'],c:'毒と警告色を両方もつ種が、クリア時に生き残っている',ok:()=>rtAny(s=>has(s,'poison')&&has(s,'warn')),now:()=>rtAny(s=>has(s,'poison')&&has(s,'warn'))?'毒と警告色を両方もつ種がいる':'',learn:'毒をもつ生き物の目立つ色は、捕食者に「食べるとまずい」と知らせる信号になる（警告色）。'},
  {id:'r32',n:'上位捕食者',d:'h',kind:'clear',req:['carn'],c:'肉食の種が、個体数4以上でクリアする（新生代に付けた肉食は数えない）',ok:()=>rtAny(s=>hd(s,'carn')&&s.pop>=4),now:()=>{const _m=rtNewMsg(['carn']);if(_m)return _m;const p=rtSp(s=>hd(s,'carn'));return p.length?`肉食の種の個体数 ${Math.max(...p.map(s=>s.pop))}／4`:'肉食の種がいない';},learn:'食物連鎖の上位にいる捕食者は、数は少なくても、群集全体のつり合いに大きな影響を与えることがある。'},
- {id:'r33',n:'r戦略',d:'m',kind:'any',req:['fert'],c:'多産で生まれた個体が、ゲームを通して合計8以上',ok:()=>rtStat('fert','born')>=8,now:()=>`多産で生まれた個体 ${rtStat('fert','born')}／8`,learn:'子を多く産んで早く増える生き方を「r戦略」と呼ぶことがある。ただし、今ではこの考え方は単純すぎるとされることも多い。'},
+ {id:'r33',n:'r戦略',d:'m',kind:'any',req:['fert'],c:'多産で生まれた個体が、ゲームを通して合計6以上',ok:()=>rtStat('fert','born')>=6,now:()=>`多産で生まれた個体 ${rtStat('fert','born')}／6`,learn:'子を多く産んで早く増える生き方を「r戦略」と呼ぶことがある。ただし、今ではこの考え方は単純すぎるとされることも多い。'},
  {id:'r34',n:'K戦略',d:'m',grp:'D',kind:'clear',c:'多産をもたない種が、個体数6でクリアする',ok:()=>rtAny(s=>!has(s,'fert')&&s.pop>=6),now:()=>{const p=rtSp(s=>!has(s,'fert'));return p.length?`多産のない種の個体数 ${Math.max(...p.map(s=>s.pop))}／6`:'';},learn:'子は少なくても、環境収容力に近い混み合った環境で競争に強い生き方を「K戦略」と呼ぶことがある。r戦略と同じく、考え方の一つとして扱われる。'},
  {id:'r35',n:'水中への進出',d:'m',kind:'clear',req:['aqua'],c:'翅と水生を両方もつ種が、クリア時に生き残っている（新生代に付けた翅・水生は数えない）',ok:()=>rtAny(s=>hd(s,'wing')&&hd(s,'aqua')),now:()=>rtNewMsg(['wing','aqua'])||(rtAny(s=>hd(s,'wing')&&hd(s,'aqua'))?'翅と水生をもつ種がいる':''),learn:'昆虫は陸で進化したが、12の目で、あわせて50回以上、水中の生活へ進出したと考えられている。'},
  {id:'r36',n:'貯食行動',d:'m',kind:'any',req:['glut'],c:'貯食でたくわえた餌が、ゲームを通して合計8以上',ok:()=>S.tk.glut>=8,now:()=>`たくわえた餌 ${S.tk.glut}／8`,learn:'餌をたくわえる行動は、餌の少ない時期を乗り切るのに役立つ。ミツバチは花の蜜を蜂蜜にしてためる。'},
- {id:'r37',n:'分解者',d:'m',kind:'any',req:['det'],c:'腐食性による餌が、ゲームを通して合計10以上',ok:()=>rtStat('det','food')>=10,now:()=>`腐食性による餌 ${rtStat('det','food')}／10`,learn:'死がいや落ち葉、ふんなどを食べる生き物は、栄養を土にもどし、生態系の物質の循環を支えている。'},
+ {id:'r37',n:'分解者',d:'m',kind:'any',req:['det'],c:'腐食性による餌が、ゲームを通して合計8以上',ok:()=>rtStat('det','food')>=8,now:()=>`腐食性による餌 ${rtStat('det','food')}／8`,learn:'死がいや落ち葉、ふんなどを食べる生き物は、栄養を土にもどし、生態系の物質の循環を支えている。'},
  {id:'r38',n:'子の保護',d:'m',kind:'any',req:['nest'],adv:1,c:'営巣の「巣で子を育てる」を、ゲームを通して3回以上選ぶ',ok:()=>S.tk.nestKids>=3,now:()=>`巣で子を育てた回数 ${S.tk.nestKids}／3`,learn:'卵や幼虫を守ったり、餌を与えたりする親の世話は、昆虫ではいくつもの系統で独立に進化している。ジガバチは、幼虫の餌になる獲物を巣に運ぶ。'},
  {id:'r39',n:'相利共生',d:'h',kind:'any',req:['sym'],adv:1,c:'共生菌カードを「個体数+1」に3回使う',ok:()=>S.tk.micPop>=3,now:()=>`共生菌で個体数+1 ${S.tk.micPop}／3`,learn:'昆虫の体の中や表面にいる微生物は、宿主の昆虫が餌から十分に得られない栄養（必須アミノ酸やビタミンなど）を補うことがある。'},
  {id:'r40',n:'ベイツ型擬態',d:'e',kind:'any',req:['bates'],adv:1,c:'なりすましの防御で、捕食を防ぐ',ok:()=>rtStat('bates','blk')>0,now:()=>'',learn:'毒のない生き物が、毒のある生き物に姿が似ていることで、捕食されにくくなること。ベイツがアマゾンのチョウの観察から提唱した。'},
@@ -930,14 +931,14 @@ const RTH=[
  {id:'r42',n:'求愛の合唱',d:'m',kind:'any',req:['song'],adv:1,c:'発音の種が2種以上いて、合唱で個体数が増える',ok:()=>S.tk.chorus,now:()=>`発音の種 ${rtSp(s=>has(s,'song')).length}／2`,learn:'コオロギやセミなどでは、多くのオスが同時に鳴いて合唱になる。合唱は、メスを呼ぶオスどうしの競争や協調から生まれると考えられている。'},
  {id:'r44',n:'生物発光',d:'h',kind:'clear',req:['lum'],adv:1,c:'発光を付けた種が、そのあと1つ以上の時代を越えてクリア時に生き残っている（新生代に付けた発光は数えない）',ok:()=>rtAny(s=>has(s,'lum')&&s.lumE!=null&&s.lumE<S.era),now:()=>rtAny(s=>has(s,'lum')&&s.lumE!=null&&s.lumE<S.era)?'条件を満たす発光の種が生きている':(rtAny(s=>has(s,'lum'))?'発光の種はいるが、まだ時代を越えていない':'発光の種がいない'),learn:'ホタルの光は、異性への信号や、捕食者への警告として使われる。甲虫では、発光が複数回独立に進化したと考えられている。'},
  {id:'r45',n:'断続平衡説',d:'m',kind:'clear',c:'分岐で生まれた種が、生まれた時代に形質を2つ以上付け、そのあと形質が変わらないまま1つ以上の時代を越えてクリアする（新生代に生まれた種は数えない）',ok:()=>rtAny(s=>s.bornEra!=null&&s.bornEra<S.era&&((s.addE||{})[s.bornEra]||0)>=2&&!s.chgAfter),now:()=>rtAny(s=>s.bornEra!=null&&((s.addE||{})[s.bornEra]||0)>=2&&!s.chgAfter)?'条件を満たす種がいる':'',learn:'種は長いあいだほとんど変わらず、大きな変化は新しい種が分かれるときに短い期間で起こる、という考え方。'},
- {id:'r46',n:'鍵革新',d:'m',kind:'clear',req:['wing'],c:'翅をもつ種が、クリア時に3種以上生き残っている',ok:()=>rtSp(s=>has(s,'wing')).length>=3,now:()=>`翅をもつ種 ${rtSp(s=>has(s,'wing')).length}／3`,learn:'新しい環境や資源を使えるようにし、その後の多様化のきっかけになった形質を鍵革新という。昆虫では、翅と完全変態がとくに大きな影響を与えたと考えられている。'},
+ {id:'r46',n:'鍵革新',d:'h',kind:'clear',req:['wing'],c:'翅をもつ種が、クリア時に3種以上生き残っている',ok:()=>rtSp(s=>has(s,'wing')).length>=3,now:()=>`翅をもつ種 ${rtSp(s=>has(s,'wing')).length}／3`,learn:'新しい環境や資源を使えるようにし、その後の多様化のきっかけになった形質を鍵革新という。昆虫では、翅と完全変態がとくに大きな影響を与えたと考えられている。'},
  {id:'r47',n:'進化的軍拡競走',d:'m',grp:'B',kind:'any',c:'捕食数が2回続けて前の捕食者フェイズより多くなる（例：3→5→6）。その2回の時代に、1種も絶滅させず、防御の形質（鞘翅・複眼・擬態・警告色・毒）を1つ以上付ける。',ok:()=>S.tk.a47,now:()=>'',learn:'捕食者と被食者のあいだで、一方の性質の進化が他方への選択圧になり、たがいに対抗する性質の進化がくり返し起こること。'},
  {id:'r48',n:'多様性と安定性',d:'h',kind:'clear',c:'どの時代の終わりにも、種の数が前の時代より減らない',ok:()=>!S.tk.spDec,now:()=>S.tk.spDec?'種の数が減った時代がある':'ここまで減っていない',learn:'種の多い群集ほど安定するのかは、生態学で長く議論されてきた問題で、条件によって答えが変わると考えられている。'},
  {id:'r49',n:'適応の積み重ね',d:'h',kind:'clear',c:'クリア時に、生き残った種（3種以上）がすべて形質3つ以上',ok:()=>{const a=rtAl();return a.length>=3&&a.every(s=>s.traits.length>=3);},now:()=>`形質3つ以上の種 ${rtSp(s=>s.traits.length>=3).length}／${Math.max(3,rtAl().length)}`,learn:'複雑な形質は、小さな変化が長い時間をかけて積み重なってできたと考えられている。'},
  {id:'r50',n:'資源分割',d:'m',kind:'any',req:['aqua','poll'],c:'1つの時代に、ふつうの餌・水生の餌・送粉の餌を、それぞれ別の種が食べる',ok:()=>S.tk.a50,now:()=>'',learn:'同じ地域にすむ生き物が、違う資源を使い分けることで、競争を減らして共存する。'},
  {id:'r52',n:'優占種',d:'m',kind:'clear',c:'クリア時に3種以上生き残り、1種の個体数がほかの種の合計より多い',ok:()=>{const a=rtAl();if(a.length<3)return false;const t=sum(a.map(s=>s.pop));return a.some(s=>s.pop>t-s.pop);},now:()=>`個体数：${rtAl().map(s=>s.pop).join('・')}`,learn:'群集の中で、数や量がとくに多く、群集の性質を大きく左右する種を優占種という。'},
  {id:'r53',n:'食物網',d:'h',kind:'clear',req:['carn','det','poll'],c:'肉食・送粉・腐食性の種が、同時にクリア時に生き残っている',ok:()=>['carn','poll','det'].every(t=>rtAny(s=>has(s,t))),now:()=>['carn','poll','det'].map(t=>`${TR[t].n}${rtAny(s=>has(s,t))?'○':'×'}`).join('・'),learn:'生き物どうしの「食う・食われる」の関係は、1本の鎖ではなく、網の目のようにつながっている。'},
- {id:'r54',n:'ニッチ分化',d:'m',pts:20,kind:'clear',c:'クリア時に、形質をもつ3種が生き残っていて、その3種のあいだで同じ形質が1つもない',ok:()=>rtDisj()>=3,now:()=>`同じ形質をもたない種 ${Math.min(rtDisj(),3)}／3`,learn:'似た種どうしが同じ場所で暮らすと、競争が弱まる方向に選択が働き、食べ物やすみ場所などの性質の違いが大きくなることがある（形質置換）。'},
+ {id:'r54',n:'ニッチ分化',d:'h',kind:'clear',c:'クリア時に、形質をもつ3種が生き残っていて、その3種のあいだで同じ形質が1つもない',ok:()=>rtDisj()>=3,now:()=>`同じ形質をもたない種 ${Math.min(rtDisj(),3)}／3`,learn:'似た種どうしが同じ場所で暮らすと、競争が弱まる方向に選択が働き、食べ物やすみ場所などの性質の違いが大きくなることがある（形質置換）。'},
 ];
 const RT_NS={id:'ns',n:'自然選択',d:'n',kind:'clear',learn:'生き残りや繁殖に有利な性質をもつ個体ほど多くの子を残し、その性質が集団に広がっていく。'};
 const RT_BAD=[['r54','r6'],['r54','r49'],['r10','r26'],['r10','r49'],['r12','r52'],['r48','r4'],['r48','r9'],['r48','r26']];
@@ -1002,12 +1003,12 @@ function rtEraEnd(){
  const n=alive().length;if(tk.spCnt!=null&&n<tk.spCnt)tk.spDec=true;tk.spCnt=n;
  rtTick();
 }
-const RTDIF=d=>`<span class="dif ${d}">${RTDL[d]}</span>`;
+const RTDIF=t=>`<span class="dif ${rtDk(t)}">${rtDL(t)}</span>`;
 function rtCard(th,mode){ // mode: big（始め）/ panel / pop
  const done=S.rt&&S.rt.done[th.id]&&mode!=='big';
  let st='';
  if(mode==='panel'){if(done)st=`<div class="ok">✓ 達成！${th.kind==='clear'?'':'（クリアすると得点）'}</div>`;else{const t=th.id==='ns'?nsNow():(th.now?th.now():'');if(t)st=`<div class="now">${t.startsWith('いまの状態')?esc(t):'いまの状態：'+esc(t)}</div>`;}}
- return `<div class="rt ${done?'done':''} ${mode==='big'?'big':''}"><div class="hd2"><b>${esc(th.n)}</b>${RTDIF(th.d)}<span class="pts">${rtP(th)}点</span></div><div class="cond">${rtCond(th,true)}</div>${st}</div>`;
+ return `<div class="rt ${done?'done':''} ${mode==='big'?'big':''}"><div class="hd2"><b>${esc(th.n)}</b>${RTDIF(th)}<span class="pts">${rtP(th)}点</span></div><div class="cond">${rtCond(th,true)}</div>${st}</div>`;
 }
 let rtOpen=false;
 function renderRT(){
@@ -1038,14 +1039,14 @@ function rtAchPopup(after){
 function rtZukanHTML(){
  const st=rtStore(),all=RTALL(),dn=all.filter(t=>st.done[t.id]).length,sn=all.filter(t=>st.seen[t.id]||t.id==='ns').length;
  let h='',cur='';
- for(const d of ['n','e','m','h']){
-  const list=all.filter(t=>t.d===d);
-  h+=`<h3 class="sec">${d==='n'?'毎ゲーム':`${RTDL[d]}（${RTPT[d]}点）`}</h3>`;
+ for(const d of ['n','e','m','h','x']){
+  const list=all.filter(t=>rtDk(t)===d);
+  h+=`<h3 class="sec">${d==='n'?'毎ゲーム':`${RTDL[d]}（${d==='x'?30:RTPT[d]}点）`}</h3>`;
   for(const t of list){
    const seen=t.id==='ns'||st.seen[t.id],done=st.done[t.id];
-   if(!seen){h+=`<div class="rtl un"><div class="hd2"><b>？？？</b>${RTDIF(t.d)}<span class="pts">${rtP(t)}点</span></div></div>`;continue;}
+   if(!seen){h+=`<div class="rtl un"><div class="hd2"><b>？？？</b>${RTDIF(t)}<span class="pts">${rtP(t)}点</span></div></div>`;continue;}
    const req=(t.req||[]).filter(c=>c!=='wing'||t.id==='r46').map(c=>{const k=c==='sym'?'symA':c;return `<span class="tg" style="--cc:${COL[k]}">${icon(k,16)}${esc(c==='sym'?'共生器官':TR[k].n)}</span>`;}).join('');
-   h+=`<div class="rtl ${done?'done':''}"><div class="hd2"><b>${done?'✓ ':''}${esc(t.n)}</b>${RTDIF(t.d)}${req}<span class="pts">${rtP(t)}点</span></div><div class="cond">${t.id==='ns'?'指定された2つの形質のどちらかをもつ種を、白亜紀の大量絶滅を越えてクリアまで生き残らせる':esc(t.c)}</div>${done?`<div class="lrn">${esc(t.learn)}</div>`:''}</div>`;
+   h+=`<div class="rtl ${done?'done':''}"><div class="hd2"><b>${done?'✓ ':''}${esc(t.n)}</b>${RTDIF(t)}${req}<span class="pts">${rtP(t)}点</span></div><div class="cond">${t.id==='ns'?'指定された2つの形質のどちらかをもつ種を、白亜紀の大量絶滅を越えてクリアまで生き残らせる':esc(t.c)}</div>${done?`<div class="lrn">${esc(t.learn)}</div>`:''}</div>`;
   }
  }
  return `<div class="rtop"><span>研究テーマ：<b>${dn}</b>／${all.length} 達成・<b>${sn}</b>／${all.length} 出現（この端末の記録）</span><button class="prio ${st.prio?'on':''}" id="rtprio">まだ達成していないテーマを優先：<b>${st.prio?'オン':'オフ'}</b></button></div>${h}`;
@@ -1748,7 +1749,7 @@ function micPopup(list,after){
  $('#modal').classList.add('show');dealSE(1);$('#okmic').onclick=()=>{$('#modal').classList.remove('show');if(after)after();};
 }
 function rtFinTable(){if(!S.rt)return '';rtFinal();const th=rtThemes();
- return `<h3 style="margin:14px 0 4px">研究テーマ</h3><table class="rtsum">${th.map(t=>`<tr class="${S.rt.done[t.id]?'ok':''}"><td>${S.rt.done[t.id]?'✓':'✗'}</td><td><b>${esc(t.n)}</b> <span class="mute">（${RTDL[t.d]}）</span></td><td class="n">${S.rt.done[t.id]?'+'+rtP(t):'<span class="mute">0</span>'}</td></tr>`).join('')}<tr><td></td><td><b>研究テーマ合計</b></td><td class="n"><b>+${rtPts()}</b></td></tr></table>`;}
+ return `<h3 style="margin:14px 0 4px">研究テーマ</h3><table class="rtsum">${th.map(t=>`<tr class="${S.rt.done[t.id]?'ok':''}"><td>${S.rt.done[t.id]?'✓':'✗'}</td><td><b>${esc(t.n)}</b> <span class="mute">（${rtDL(t)}）</span></td><td class="n">${S.rt.done[t.id]?'+'+rtP(t):'<span class="mute">0</span>'}</td></tr>`).join('')}<tr><td></td><td><b>研究テーマ合計</b></td><td class="n"><b>+${rtPts()}</b></td></tr></table>`;}
 function finalPopup(){
  const f=finalBon(),items=[];
  if(f.big)items.push(['big',`個体数 ${f.big/BIGPT} × ${BIGPT}点`,f.big]);
@@ -2582,11 +2583,11 @@ const MOK={
  r30:(g,p,al)=>al.some(s=>s.traits.filter(t=>DEFT.includes(t)).length>=3),
  r31:(g,p,al)=>al.some(s=>mHas(s,'poison')&&mHas(s,'warn')),
  r32:(g,p,al)=>al.some(s=>mHd(g,s,'carn')&&s.pop>=4),
- r33:(g,p,al,T)=>T.fertBorn>=8,
+ r33:(g,p,al,T)=>T.fertBorn>=6,
  r34:(g,p,al)=>al.some(s=>!mHas(s,'fert')&&s.pop>=6),
  r35:(g,p,al)=>al.some(s=>mHd(g,s,'wing')&&mHd(g,s,'aqua')),
  r36:(g,p,al,T)=>T.stored>=8,
- r37:(g,p,al,T)=>T.detFood>=10,
+ r37:(g,p,al,T)=>T.detFood>=8,
  r38:(g,p,al,T)=>T.nestKids>=3,
  r39:(g,p,al,T)=>T.micPop>=3,
  r40:(g,p,al,T)=>T.batesBlk>0,
@@ -2978,14 +2979,14 @@ function mpEvOne(g,e){const me=MPU.me;
  else if(e.k==='para')h=`<div class="mpic" style="color:${COL.para}">${icon('para',44)}</div><h2>寄生された！</h2><p><b style="color:${mpColOf(e.by)}">${esc(e.byN)}</b>の${esc(e.sp)}が、<b>あなたの${esc(e.host)}</b>に寄生した。</p><p class="mute">給餌の後、毎時代 個体数 −1。次の時代から、手札1枚で「抵抗」できる。</p>`;
  else if(e.k==='eco')h=`<h2>現在の生態系</h2><div class="mpeco">${e.b.map(B=>`<div class="mpecb" style="--pc:${mpColOf(B.o)}"><b>${B.o===me?'あなた':esc(B.oN)}</b>${B.sp.map(x=>`<div class="mpecs"><span class="nm">${esc(x.n)}</span>${mpDots(x.pop,0)}<span class="tr">${x.t.map(t=>`<span class="chip" style="font-size:13px;padding:1px 8px">${icon(t,16)}${esc(TR[t].n)}</span>`).join('')||'<span class="mute">形質なし</span>'}</span>${x.h?`<span class="ptag" style="font-size:12px">寄生 → ${esc(x.h)}</span>`:''}</div>`).join('')||'<p class="mute">種がいない</p>'}</div>`).join('')}</div>`;
  else if(e.k==='masswarn')h=`<div class="warnic">${WARN}</div><h2 style="margin-top:10px;color:var(--pred)">この時代では大量絶滅が起こりそうだ…</h2><p>この時代の給餌の後に、捕食者のかわりに<b>大量絶滅</b>が起こる。<br>種ごとに生存サイコロを振り、形質が多いほど生き残りやすい（休眠の種は必ず生き残る）。</p>`;
- else if(e.k==='start'){const cards=[...new Set(mFull(g))];h=`<h2>${g.adv?'今回の山札と研究テーマ':g.rt?'今回の研究テーマ':'ゲームを始める'}</h2>${g.adv?`<div class="chips" style="justify-content:center;margin:8px 0">${cards.map(t=>`<span class="chip">${icon(t,18)}${esc(TR[t].n)}</span>`).join('')}</div>`:''}${g.rt?`<div class="rtgrid" style="text-align:left;margin-top:8px">${g.rt.slots.map(sl=>{const th=mRtTh(sl.id);return `<div class="rt"><div class="hd2"><b>${esc(th.n)}</b>${RTDIF(th.d)}<span class="pts">${rtP(th)}点</span></div><div class="cond">${esc(mRtC(th))}</div></div>`;}).join('')}</div><p class="mute" style="font-size:13px">研究テーマは、画面上の欄でいつでも確かめられる。</p>`:`<p>2〜4人で、${mEras(g).length}つの時代を生きのびる${g.short?'':'（ロングゲーム）'}。新生代の終わりに点がいちばん高い人の勝ち。</p>`}<p class="mute" style="font-size:13px">「大型化」と「送粉」は石炭紀・白亜紀にもらえる。</p>`;}
+ else if(e.k==='start'){const cards=[...new Set(mFull(g))];h=`<h2>${g.adv?'今回の山札と研究テーマ':g.rt?'今回の研究テーマ':'ゲームを始める'}</h2>${g.adv?`<div class="chips" style="justify-content:center;margin:8px 0">${cards.map(t=>`<span class="chip">${icon(t,18)}${esc(TR[t].n)}</span>`).join('')}</div>`:''}${g.rt?`<div class="rtgrid" style="text-align:left;margin-top:8px">${g.rt.slots.map(sl=>{const th=mRtTh(sl.id);return `<div class="rt"><div class="hd2"><b>${esc(th.n)}</b>${RTDIF(th)}<span class="pts">${rtP(th)}点</span></div><div class="cond">${esc(mRtC(th))}</div></div>`;}).join('')}</div><p class="mute" style="font-size:13px">研究テーマは、画面上の欄でいつでも確かめられる。</p>`:`<p>2〜4人で、${mEras(g).length}つの時代を生きのびる${g.short?'':'（ロングゲーム）'}。新生代の終わりに点がいちばん高い人の勝ち。</p>`}<p class="mute" style="font-size:13px">「大型化」と「送粉」は石炭紀・白亜紀にもらえる。</p>`;}
  else if(e.k==='erabonus')h=`<h2>${esc(ERAS[e.era].n)}の時代ボーナス！</h2>${e.para?`<p><span style="color:${COL.para}">${icon('para',22)}</span> 寄生：${e.paraN.map(([n,v])=>`${esc(n)} +${v}`).join('・')}（合計 +${e.para}点）</p>`:''}${e.poll?`<p><span style="color:${COL.poll}">${icon('poll',22)}</span> 送粉：ほかの人に配った餌 → +${e.poll}点</p>`:''}<p class="mute">この時代の得点に含まれています。</p>`;
  else if(e.k==='mic')h=`<div class="mpic" style="color:${COL[e.c]||COL.symA}">${icon(e.c,44)}</div><h2>共生菌カードを得た！</h2><p>あなたの${esc(e.sp)}（共生器官）が、共生菌のカードを1枚得た。</p><p class="mute" style="font-size:13px">共生菌は、分岐・個体数+1・喪失に使える。使わずに残すと、クリア時に1枚2点。</p>`;
  else if(e.k==='rt'){const th=mRtTh(e.id),mine=e.by.includes(me),nw=e.nw?mRtTh(e.nw):null;
-  h=`<h2>${mine?'研究テーマ達成！':'研究テーマが達成された'}</h2><div class="rt done" style="text-align:left;margin:10px 0"><div class="hd2"><b>${esc(th.n)}</b>${RTDIF(th.d)}<span class="pts">${rtP(th)}点</span></div><div class="cond">${esc(mRtC(th))}</div><div class="ok">✓ ${e.by.map((p,i)=>p===me?'あなた':esc(e.byN[i])).join('・')}が達成</div></div>${th.learn?`<p class="rtlrn" style="text-align:left">${esc(th.learn)}</p>`:''}${nw?`<p class="mute" style="font-size:14px">新しい研究テーマ「${esc(nw.n)}」が加わった。</p>`:''}`;}
+  h=`<h2>${mine?'研究テーマ達成！':'研究テーマが達成された'}</h2><div class="rt done" style="text-align:left;margin:10px 0"><div class="hd2"><b>${esc(th.n)}</b>${RTDIF(th)}<span class="pts">${rtP(th)}点</span></div><div class="cond">${esc(mRtC(th))}</div><div class="ok">✓ ${e.by.map((p,i)=>p===me?'あなた':esc(e.byN[i])).join('・')}が達成</div></div>${th.learn?`<p class="rtlrn" style="text-align:left">${esc(th.learn)}</p>`:''}${nw?`<p class="mute" style="font-size:14px">新しい研究テーマ「${esc(nw.n)}」が加わった。</p>`:''}`;}
  else if(e.k==='pollgot')h=`<div class="mpic" style="color:${COL.poll}">${icon('poll',44)}</div><h2>送粉で餌が送られた！</h2><p><b style="color:${mpColOf(e.by)}">${esc(e.byN)}</b>から、送粉の餌が送られた。</p><p class="gain">${e.l.map(([n,k])=>`あなたの${esc(n)}に +${k}`).join('<br>')}</p>`;
  else if(e.k==='pollback')h=`<div class="mpic" style="color:${COL.poll}">${icon('poll',44)}</div><h2>送粉が重なった！</h2><p>ほかの人も同じ種に送粉したため、${e.sp.map(esc).join('・')}は必要な分がもう足りていた。</p><p class="loss">送粉の餌 ${e.cnt}つは受け取られず、なくなった</p><p class="mute" style="font-size:13px">点数は、実際に配れた分だけで数える。</p>`;
- else if(e.k==='rtnew'){const th=mRtTh(e.id);h=`<h2>新しい研究テーマ！</h2><div class="rt" style="text-align:left;margin:10px 0"><div class="hd2"><b>${esc(th.n)}</b>${RTDIF(th.d)}<span class="pts">${rtP(th)}点</span></div><div class="cond">${esc(mRtC(th))}</div><div class="now">${th.kind==='clear'?'クリア時に判定（条件を満たした全員）':'早い者勝ち'}</div></div>`;}
+ else if(e.k==='rtnew'){const th=mRtTh(e.id);h=`<h2>新しい研究テーマ！</h2><div class="rt" style="text-align:left;margin:10px 0"><div class="hd2"><b>${esc(th.n)}</b>${RTDIF(th)}<span class="pts">${rtP(th)}点</span></div><div class="cond">${esc(mRtC(th))}</div><div class="now">${th.kind==='clear'?'クリア時に判定（条件を満たした全員）':'早い者勝ち'}</div></div>`;}
  else if(e.k==='refill')h=`<h2>山札をまぜ直した</h2><p>山札が少なくなったので、使い終わったカード <b>${e.cnt}枚</b> をまぜ直して山札にもどした。</p><p class="mute" style="font-size:13px">使い終わったカード：分岐・個体数+1・喪失・抵抗に使ったカードや、絶滅した種の形質のカード</p>`;
  else if(e.k==='bonus'){const msg=e.t==='big'?'石炭紀は大森林が広がり、大気中の酸素濃度が高かったと推定されている。':'白亜紀には被子植物が多様化し、花を訪れる昆虫との関係が広がった。';
   h=`<div style="display:inline-grid;place-items:center;width:120px;height:120px;border-radius:24px;background:${COL[e.t]}22">${icon(e.t,96)}</div><h2 style="margin-top:10px">「${esc(TR[e.t].n)}」のカードがもらえる！</h2><p>${esc(msg)}全員の手札に「${esc(TR[e.t].n)}」が1枚加わる。</p><p class="mute" style="font-size:14px">${esc(MPE[e.t]||TR[e.t].e)}</p>`;}
@@ -3008,7 +3009,7 @@ function mpEvOne(g,e){const me=MPU.me;
 function mpRtBox(g){
  if(!g.rt)return '';
  const me=MPU.me,row=sl=>{const th=mRtTh(sl.id);const st=sl.by?(sl.by.length?`<div class="ok">✓ ${sl.by.map(p=>esc(g.P[p].name)).join('・')}が達成</div>`:'<div class="now">達成した人はいない</div>'):th.kind==='clear'?'<div class="now">クリア時に判定（条件を満たした全員）</div>':'<div class="now">早い者勝ち</div>';
-  return `<div class="rt ${sl.by&&sl.by.length?'done':''}"><div class="hd2"><b>${esc(th.n)}</b>${RTDIF(th.d)}<span class="pts">${rtP(th)}点</span></div><div class="cond">${esc(mRtC(th))}</div>${st}</div>`;};
+  return `<div class="rt ${sl.by&&sl.by.length?'done':''}"><div class="hd2"><b>${esc(th.n)}</b>${RTDIF(th)}<span class="pts">${rtP(th)}点</span></div><div class="cond">${esc(mRtC(th))}</div>${st}</div>`;};
  const mk=sl=>{const th=mRtTh(sl.id),ok=sl.by&&sl.by.includes(me);return `<span class="rtm ${ok?'ok':''}">${ok?'✓':sl.by&&sl.by.length?'×':'○'} ${esc(th.n)}</span>`;};
  return `<section class="card rtbox mprt"><button class="rthd" data-mp="rt" aria-expanded="${!!MPU.rtOpen}"><b>研究テーマ</b>${MPU.rtOpen?'':`<span class="rtms">${g.rt.slots.map(mk).join('')}</span>`}<span class="rtt">${MPU.rtOpen?'とじる ▲':'ひらく ▼'}</span></button>${MPU.rtOpen?`<div class="rtgrid" style="margin-top:8px">${g.rt.slots.map(row).join('')}</div>`:''}</section>`;
 }
