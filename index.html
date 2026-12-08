@@ -581,7 +581,6 @@ function applyTestRules(on){
  TR.warn.e=TR.warn.e.replace('「擬態」をもつ種には付けられない。','「擬態」「なりすまし」をもつ種には付けられない。');
  TR.para.e=TR.para.e.replace('「大型化」「多産」「貯食」「腐食性」をもつ種には付けられない。','「大型化」「多産」「貯食」「腐食性」「相変異」「発音」「営巣」をもつ種には付けられない。');
 }
-const GENE={'vestigial・Hox遺伝子群':'vestigial は翅の形成に必要な遺伝子。Hox遺伝子群は体節ごとに「どこに何をつくるか」を決める。','Pax6':'Pax6 は眼の形成を指令する遺伝子で、ハエと哺乳類で相同な遺伝子が使われている。','クチクラを硬くする遺伝子':'外骨格（クチクラ）の硬さは、クチクラをつくるタンパク質や、それを架橋して硬くする遺伝子のはたらきで決まる。','変態ホルモン経路':'幼若ホルモンとエクジソンが、脱皮と変態の時期を制御する。','インスリン経路':'インスリン経路は、栄養状態に応じて体の大きさを調節する。'};
 const DECK=Object.entries(TR).flatMap(([t,v])=>Array(v.k).fill(t));
 const MAXT=5,KEEPMAX=2,DRAW=3;
 const TIPS={
@@ -1102,14 +1101,12 @@ const REFS=[
   ['Emlen, D. J. (2008)','The evolution of animal weapons','Annual Review of Ecology, Evolution, and Systematics 39: 387–413','10.1146/annurev.ecolsys.39.110707.173502'],
   ['Denlinger, D. L. (2002)','Regulation of diapause','Annual Review of Entomology 47: 93–122','10.1146/annurev.ento.47.091201.145137'],
   ['Fallon, T. R. et al. (2018)','Firefly genomes illuminate parallel origins of bioluminescence in beetles','eLife 7: e36495','10.7554/eLife.36495'],
-  ['Pener, M. P. & Simpson, S. J. (2009)','Locust phase polyphenism: an update','Advances in Insect Physiology 36（Academic Press、書籍）',''],
   ['Greenfield, M. D. (1994)','Cooperation and conflict in the evolution of signal interactions','Annual Review of Ecology and Systematics 25: 97–126','10.1146/annurev.ecolsys.25.1.97'],
   ['Wong, J. W. Y., Meunier, J. & Kölliker, M. (2013)','The evolution of parental care in insects: the roles of ecology, life history and the social environment','Ecological Entomology 38: 123–137','10.1111/een.12000'],
   ['Bates, H. W. (1862)','Contributions to an insect fauna of the Amazon valley. Lepidoptera: Heliconidae','Transactions of the Linnean Society of London 23: 495–566','10.1111/j.1096-3642.1860.tb00146.x'],
   ['Mappes, J., Marples, N. & Endler, J. A. (2005)','The complex business of survival by aposematism','Trends in Ecology & Evolution 20: 598–603','10.1016/j.tree.2005.07.011'],
   ['Ruxton, G. D., Allen, W. L., Sherratt, T. N. & Speed, M. P. (2018)','Avoiding Attack, 2nd ed.','Oxford University Press（書籍）',''],
   ['Hölldobler, B. & Wilson, E. O. (2009)','The Superorganism','W. W. Norton（書籍）',''],
-  ['Truman, J. W. & Riddiford, L. M. (1999)','The origins of insect metamorphosis','Nature 401: 447–452','10.1038/46737'],
   ['Müller, F. (1879)','Ituna and Thyridia; a remarkable case of mimicry in butterflies','Transactions of the Entomological Society of London 1879 (Proceedings): xx–xxix（独語原著は Kosmos 5: 100–108）',''],
   ['Lewis, S. M. & Cratsley, C. K. (2008)','Flash signal evolution, mate choice, and predation in fireflies','Annual Review of Entomology 53: 293–321','10.1146/annurev.ento.53.103106.093346'],
   ['Zuk, M. & Kolluru, G. R. (1998)','Exploitation of sexual signals by predators and parasitoids','Quarterly Review of Biology 73: 415–438','10.1086/420412'],
@@ -1144,13 +1141,10 @@ const REFS=[
   ['Ollerton, J., Winfree, R. & Tarrant, S. (2011)','How many flowering plants are pollinated by animals?','Oikos 120: 321–326','10.1111/j.1600-0706.2010.18644.x'],
   ['Vander Wall, S. B. (1990)','Food Hoarding in Animals','University of Chicago Press（書籍）',''],
  ]],
- ['発生と遺伝子（図鑑の遺伝子メモ）',[
-  ['Lewis, E. B. (1978)','A gene complex controlling segmentation in Drosophila','Nature 276: 565–570','10.1038/276565a0'],
-  ['Kim, J. et al. (1996)','Integration of positional signals and regulation of wing formation and identity by Drosophila vestigial gene','Nature 382: 133–138','10.1038/382133a0'],
-  ['Halder, G., Callaerts, P. & Gehring, W. J. (1995)','Induction of ectopic eyes by targeted expression of the eyeless gene in Drosophila','Science 267: 1788–1792','10.1126/science.7892602'],
-  ['Andersen, S. O. (2010)','Insect cuticular sclerotization: a review','Insect Biochemistry and Molecular Biology 40: 166–178','10.1016/j.ibmb.2009.10.007'],
+ ['発生のしくみ（完全変態・相変異）',[
+  ['Truman, J. W. & Riddiford, L. M. (1999)','The origins of insect metamorphosis','Nature 401: 447–452','10.1038/46737'],
   ['Jindra, M., Palli, S. R. & Riddiford, L. M. (2013)','The juvenile hormone signaling pathway in insect development','Annual Review of Entomology 58: 181–204','10.1146/annurev-ento-120811-153700'],
-  ['Nijhout, H. F. et al. (2014)','The developmental control of size in insects','WIREs Developmental Biology 3: 113–134','10.1002/wdev.124'],
+  ['Pener, M. P. & Simpson, S. J. (2009)','Locust phase polyphenism: an update','Advances in Insect Physiology 36（Academic Press、書籍）',''],
  ]],
 ];
 function creditView(){
