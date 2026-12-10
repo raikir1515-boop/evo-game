@@ -462,7 +462,7 @@ body.mpon{overflow:hidden}
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const TAG={env:'環境',tp:'Topics',evo:'進化学',dev:'発生遺伝学'};
+const TAG={env:'環境',tp:'Topics',evo:'進化学',dev:'発生学'};
 const tg=k=>`<span class="tag ${k}">${TAG[k]}</span>`;
 const FOOD=[0,1,2,3,4,5],SOC=[1,1,1,2,2,2],POLL=[1,2,3,3,4,5],PRED1=[0,0,1,1,2,2],PRED2=[0,1,2,2,3,3];
 const PRED3=[1,1,2,2,3,3];
@@ -914,7 +914,7 @@ const RTH=[
  {id:'r26',n:'種の入れ替わり',d:'e',grp:'A',kind:'clear',c:'クリア時に種Aは絶滅し、ほかの種が3種以上生き残っている',ok:()=>{const a=spA();return a&&!a.alive&&rtAl().length>=3;},now:()=>{const a=spA();return `${a&&!a.alive?'種Aは絶滅した':'種Aは生きている'}・生きている種 ${rtAl().length}／3`;},learn:'生き物の歴史では、古い種が絶滅し、新しい種に置きかわることがくり返されてきた。化石の記録から、これまでに地球に現れた種の大部分は、すでに絶滅したと考えられている。'},
  {id:'r27',n:'創始者集団',d:'m',grp:'D',kind:'clear',c:'分岐で生まれた種が、個体数6でクリアする',ok:()=>rtAny(s=>s.bornEra!=null&&s.pop>=6),now:()=>{const p=rtSp(s=>s.bornEra!=null);return p.length?`分岐で生まれた種の個体数 ${Math.max(...p.map(s=>s.pop))}／6`:'分岐で生まれた種がいない';},learn:'少数の個体が新しい場所に移って集団をつくると、その集団の遺伝的な組成が、もとの集団からかたよることがある（創始者効果）。'},
  {id:'r28',n:'翅の二次的消失',d:'m',kind:'clear',c:'「喪失」で翅を捨てた種が、クリア時に翅をもたずに生き残っている',ok:()=>rtAny(s=>s.lostWing&&!has(s,'wing')),now:()=>rtAny(s=>s.lostWing&&!has(s,'wing'))?'翅を捨てた種が生きている':'翅を捨てた種がいない',learn:'翅をもつ昆虫の中から、翅を失った種が何度も独立に進化している。'},
- {id:'r29',n:'外適応',d:'e',kind:'any',req:['song'],adv:1,c:'翅をもつ種が、発音を付ける',ok:()=>S.tk.a29,now:()=>'',learn:'ある働きのもとで進化した特徴が、のちに別の働きももつようになることを外適応という。昆虫の翅は飛ぶことに使われてきたが、コオロギでは前翅が、こすり合わせて音を出す働きももつようになった。'},
+ {id:'r29',n:'外適応',d:'e',kind:'any',req:['song'],adv:1,c:'翅をもつ種が、発音を付ける',ok:()=>S.tk.a29,now:()=>'',learn:'ある働きのもとで進化した特徴が、のちに別の働きももつようになることを外適応という。コオロギが鳴くときは、飛ぶための翅と胸の筋肉の仕組みを使い、たたんだ前翅をこすり合わせて音を出している。'},
  {id:'r30',n:'多重防御',d:'m',kind:'any',c:'防御の形質（鞘翅・複眼・擬態・警告色・毒）を3つ以上もつ種がいる',ok:()=>rtAny(s=>DEFT.filter(t=>has(s,t)).length>=3),now:()=>`いちばん多い防御の形質 ${Math.max(0,...rtAl().map(s=>DEFT.filter(t=>has(s,t)).length))}／3`,learn:'多くの昆虫は、1つではなく複数の防御をあわせもち、捕食者の「見つける・襲う・食べる」のそれぞれの段階で、食べられにくくなっている。'},
  {id:'r31',n:'警告信号',d:'m',kind:'clear',req:['poison','warn'],c:'毒と警告色を両方もつ種が、クリア時に生き残っている',ok:()=>rtAny(s=>has(s,'poison')&&has(s,'warn')),now:()=>rtAny(s=>has(s,'poison')&&has(s,'warn'))?'毒と警告色を両方もつ種がいる':'',learn:'毒をもつ生き物の目立つ色は、捕食者に「食べるとまずい」と知らせる信号になる（警告色）。'},
  {id:'r32',n:'上位捕食者',d:'h',kind:'clear',req:['carn'],c:'肉食の種が、個体数4以上でクリアする（新生代に付けた肉食は数えない）',ok:()=>rtAny(s=>hd(s,'carn')&&s.pop>=4),now:()=>{const _m=rtNewMsg(['carn']);if(_m)return _m;const p=rtSp(s=>hd(s,'carn'));return p.length?`肉食の種の個体数 ${Math.max(...p.map(s=>s.pop))}／4`:'肉食の種がいない';},learn:'食物連鎖の上位にいる捕食者は、数は少なくても、群集全体のつり合いに大きな影響を与えることがある。'},
@@ -1079,13 +1079,9 @@ const REFS=[
   ['Chen, Z.-Q. & Benton, M. J. (2012)','The timing and pattern of biotic recovery following the end-Permian mass extinction','Nature Geoscience 5: 375–383','10.1038/ngeo1475'],
   ['Clapham, M. E. & Karr, J. A. (2012)','Environmental and biotic controls on the evolutionary history of insect body size','PNAS 109: 10927–10930','10.1073/pnas.1204026109'],
   ['Jablonski, D. (2001)','Lessons from the past: evolutionary impacts of mass extinctions','PNAS 98: 5393–5398','10.1073/pnas.101092598'],
-  ['Labandeira, C. C. & Sepkoski, J. J. (1993)','Insect diversity in the fossil record','Science 261: 310–315','10.1126/science.11536548'],
+  ['Labandeira, C. C. & Sepkoski, J. J. (1993)','Insect diversity in the fossil record','Science 261: 310–315（スミソニアン協会リポジトリ）','http://hdl.handle.net/10088/6563'],
   ['Nicholson, D. B., Mayhew, P. J. & Ross, A. J. (2015)','Changes to the fossil record of insects through fifteen years of discovery','PLoS ONE 10: e0128554','10.1371/journal.pone.0128554'],
   ['Casane, D. & Laurenti, P. (2013)','Why coelacanths are not ‘living fossils’','BioEssays 35: 332–338','10.1002/bies.201200145'],
-  ['Gould, S. J. & Eldredge, N. (1993)','Punctuated equilibrium comes of age','Nature 366: 223–227','10.1038/366223a0'],
-  ['Raup, D. M. (1991)','Extinction: Bad Genes or Bad Luck?','W. W. Norton（書籍）',''],
-  ['Grimaldi, D. & Engel, M. S. (2005)','Evolution of the Insects','Cambridge University Press（書籍）',''],
-  ['Misof, B. et al. (2014)','Phylogenomics resolves the timing and pattern of insect evolution','Science 346: 763–767','10.1126/science.1257570'],
   ['Whalley, P. & Jarzembowski, E. A. (1981)','A new assessment of Rhyniella, the earliest known insect, from the Devonian of Rhynie, Scotland','Nature 291: 317','10.1038/291317a0'],
   ['Harrison, J. F., Kaiser, A. & VandenBrooks, J. M. (2010)','Atmospheric oxygen level and the evolution of insect body size','Proc. R. Soc. B 277: 1937–1946','10.1098/rspb.2010.0001'],
   ['Benton, M. J. & Twitchett, R. J. (2003)','How to kill (almost) all life: the end-Permian extinction event','Trends in Ecology & Evolution 18: 358–365','10.1016/S0169-5347(03)00093-4'],
@@ -1095,60 +1091,28 @@ const REFS=[
  ]],
  ['昆虫の形質と進化',[
   ['Nicholson, D. B., Ross, A. J. & Mayhew, P. J. (2014)','Fossil evidence for key innovations in the evolution of insect diversity','Proc. R. Soc. B 281: 20141823','10.1098/rspb.2014.1823'],
-  ['Roff, D. A. (1990)','The evolution of flightlessness in insects','Ecological Monographs 60: 389–421','10.2307/1943013'],
   ['Dijkstra, K.-D. B., Monaghan, M. T. & Pauls, S. U. (2014)','Freshwater biodiversity and aquatic insect diversification','Annual Review of Entomology 59: 143–163','10.1146/annurev-ento-011613-161958'],
   ['Douglas, A. E. (2015)','Multiorganismal insects: diversity and function of resident microorganisms','Annual Review of Entomology 60: 17–34','10.1146/annurev-ento-010814-020822'],
   ['Emlen, D. J. (2008)','The evolution of animal weapons','Annual Review of Ecology, Evolution, and Systematics 39: 387–413','10.1146/annurev.ecolsys.39.110707.173502'],
-  ['Denlinger, D. L. (2002)','Regulation of diapause','Annual Review of Entomology 47: 93–122','10.1146/annurev.ento.47.091201.145137'],
   ['Fallon, T. R. et al. (2018)','Firefly genomes illuminate parallel origins of bioluminescence in beetles','eLife 7: e36495','10.7554/eLife.36495'],
-  ['Greenfield, M. D. (1994)','Cooperation and conflict in the evolution of signal interactions','Annual Review of Ecology and Systematics 25: 97–126','10.1146/annurev.ecolsys.25.1.97'],
-  ['Wong, J. W. Y., Meunier, J. & Kölliker, M. (2013)','The evolution of parental care in insects: the roles of ecology, life history and the social environment','Ecological Entomology 38: 123–137','10.1111/een.12000'],
+  ['Pfau, H. K. & Koch, U. T. (1994)','The functional morphology of singing in the cricket','Journal of Experimental Biology 195: 147–167','10.1242/jeb.195.1.147'],
   ['Bates, H. W. (1862)','Contributions to an insect fauna of the Amazon valley. Lepidoptera: Heliconidae','Transactions of the Linnean Society of London 23: 495–566','10.1111/j.1096-3642.1860.tb00146.x'],
-  ['Mappes, J., Marples, N. & Endler, J. A. (2005)','The complex business of survival by aposematism','Trends in Ecology & Evolution 20: 598–603','10.1016/j.tree.2005.07.011'],
-  ['Ruxton, G. D., Allen, W. L., Sherratt, T. N. & Speed, M. P. (2018)','Avoiding Attack, 2nd ed.','Oxford University Press（書籍）',''],
-  ['Hölldobler, B. & Wilson, E. O. (2009)','The Superorganism','W. W. Norton（書籍）',''],
-  ['Müller, F. (1879)','Ituna and Thyridia; a remarkable case of mimicry in butterflies','Transactions of the Entomological Society of London 1879 (Proceedings): xx–xxix（独語原著は Kosmos 5: 100–108）',''],
-  ['Lewis, S. M. & Cratsley, C. K. (2008)','Flash signal evolution, mate choice, and predation in fireflies','Annual Review of Entomology 53: 293–321','10.1146/annurev.ento.53.103106.093346'],
-  ['Zuk, M. & Kolluru, G. R. (1998)','Exploitation of sexual signals by predators and parasitoids','Quarterly Review of Biology 73: 415–438','10.1086/420412'],
-  ['Butenandt, A. et al. (1959)','Über den Sexual-Lockstoff des Seidenspinners Bombyx mori. Reindarstellung und Konstitution','Zeitschrift für Naturforschung B 14: 283–284',''],
-  ['Hosokawa, T. et al. (2016)','Obligate bacterial mutualists evolving from environmental bacteria in natural insect populations','Nature Microbiology 1: 15011','10.1038/nmicrobiol.2015.11'],
+  ['Lindström, L., Alatalo, R. V. & Mappes, J. (1997)','Imperfect Batesian mimicry—the effects of the frequency and the distastefulness of the model','Proc. R. Soc. B 264: 149–153','10.1098/rspb.1997.0022'],
+  ['Pfennig, D. W., Harcombe, W. R. & Pfennig, K. S. (2001)','Frequency-dependent Batesian mimicry','Nature 410: 323','10.1038/35066628'],
+  ['Sherratt, T. N. (2008)','The evolution of Müllerian mimicry','Naturwissenschaften 95: 681–695','10.1007/s00114-008-0403-y'],
+  ['Ollerton, J., Winfree, R. & Tarrant, S. (2011)','How many flowering plants are pollinated by animals?','Oikos 120: 321–326','10.1111/j.1600-0706.2010.18644.x'],
  ]],
  ['進化の考え方',[
-  ['Darwin, C. (1859)','On the Origin of Species','John Murray（書籍）',''],
-  ['Futuyma, D. J. & Kirkpatrick, M. (2017)','Evolution, 4th ed.','Sinauer（書籍）',''],
-  ['Schluter, D. (2000)','The Ecology of Adaptive Radiation','Oxford University Press（書籍）',''],
-  ['Losos, J. B. (2011)','Convergence, adaptation, and constraint','Evolution 65: 1827–1840','10.1111/j.1558-5646.2011.01289.x'],
-  ['Gould, S. J. & Vrba, E. S. (1982)','Exaptation—a missing term in the science of form','Paleobiology 8: 4–15','10.1017/S0094837300004310'],
-  ['Lenski, R. E., Ofria, C., Pennock, R. T. & Adami, C. (2003)','The evolutionary origin of complex features','Nature 423: 139–144','10.1038/nature01568'],
-  ['Dawkins, R. & Krebs, J. R. (1979)','Arms races between and within species','Proc. R. Soc. Lond. B 205: 489–511','10.1098/rspb.1979.0081'],
   ['Brockhurst, M. A. et al. (2014)','Running with the Red Queen: the role of biotic conflicts in evolution','Proc. R. Soc. B 281: 20141382','10.1098/rspb.2014.1382'],
   ['Ehrlich, P. R. & Raven, P. H. (1964)','Butterflies and plants: a study in coevolution','Evolution 18: 586–608','10.1111/j.1558-5646.1964.tb01674.x'],
-  ['Nei, M., Maruyama, T. & Chakraborty, R. (1975)','The bottleneck effect and genetic variability in populations','Evolution 29: 1–10','10.1111/j.1558-5646.1975.tb00807.x'],
-  ['Templeton, A. R. (1980)','The theory of speciation via the founder principle','Genetics 94: 1011–1038','10.1093/genetics/94.4.1011'],
- ]],
- ['個体群と群集の生態学',[
-  ['Begon, M., Townsend, C. R. & Harper, J. L. (2006)','Ecology: From Individuals to Ecosystems, 4th ed.','Blackwell（書籍）',''],
-  ['Lande, R. (1993)','Risks of population extinction from demographic and environmental stochasticity and random catastrophes','American Naturalist 142: 911–927','10.1086/285580'],
-  ['Pimm, S. L., Jones, H. L. & Diamond, J. (1988)','On the risk of extinction','American Naturalist 132: 757–785','10.1086/284889'],
-  ['Pianka, E. R. (1970)','On r- and K-selection','American Naturalist 104: 592–597','10.1086/282697'],
-  ['Reznick, D., Bryant, M. J. & Bashey, F. (2002)','r- and K-selection revisited: the role of population regulation in life-history evolution','Ecology 83: 1509–1520','10.1890/0012-9658(2002)083[1509:RAKSRT]2.0.CO;2'],
-  ['Schoener, T. W. (1974)','Resource partitioning in ecological communities','Science 185: 27–39','10.1126/science.185.4145.27'],
-  ['Forister, M. L. et al. (2012)','Revisiting the evolution of ecological specialization, with emphasis on insect–plant interactions','Ecology 93: 981–991','10.1890/11-0650.1'],
-  ['Pielou, E. C. (1966)','The measurement of diversity in different types of biological collections','Journal of Theoretical Biology 13: 131–144','10.1016/0022-5193(66)90013-0'],
-  ['McCann, K. S. (2000)','The diversity–stability debate','Nature 405: 228–233','10.1038/35012234'],
-  ['Pimm, S. L., Lawton, J. H. & Cohen, J. E. (1991)','Food web patterns and their consequences','Nature 350: 669–674','10.1038/350669a0'],
-  ['Estes, J. A. et al. (2011)','Trophic downgrading of planet Earth','Science 333: 301–306','10.1126/science.1205106'],
-  ['Ollerton, J., Winfree, R. & Tarrant, S. (2011)','How many flowering plants are pollinated by animals?','Oikos 120: 321–326','10.1111/j.1600-0706.2010.18644.x'],
-  ['Vander Wall, S. B. (1990)','Food Hoarding in Animals','University of Chicago Press（書籍）',''],
  ]],
  ['発生のしくみ（完全変態・相変異）',[
   ['Truman, J. W. & Riddiford, L. M. (1999)','The origins of insect metamorphosis','Nature 401: 447–452','10.1038/46737'],
-  ['Jindra, M., Palli, S. R. & Riddiford, L. M. (2013)','The juvenile hormone signaling pathway in insect development','Annual Review of Entomology 58: 181–204','10.1146/annurev-ento-120811-153700'],
-  ['Pener, M. P. & Simpson, S. J. (2009)','Locust phase polyphenism: an update','Advances in Insect Physiology 36（Academic Press、書籍）',''],
+  ['Cullen, D. A. et al. (2017)','From molecules to management: mechanisms and consequences of locust phase polyphenism','Advances in Insect Physiology 53: 167–285','10.1016/bs.aiip.2017.06.002'],
  ]],
 ];
 function creditView(){
- const ref=([a,t,j,d])=>`<li>${esc(a)}．${esc(t)}．<i>${esc(j)}</i>．${d?`<a href="https://doi.org/${d}" target="_blank" rel="noopener">doi:${esc(d)}</a>`:''}</li>`;
+ const ref=([a,t,j,d])=>`<li>${esc(a)}．${esc(t)}．<i>${esc(j)}</i>．${d?(/^https?:/.test(d)?`<a href="${esc(d)}" target="_blank" rel="noopener">${esc(d)}</a>`:`<a href="https://doi.org/${d}" target="_blank" rel="noopener">doi:${esc(d)}</a>`):''}</li>`;
  $('#mbox').innerHTML=`<h2>クレジット・参考文献</h2>
  <h3 class="sec">クレジット</h3><table class="crt"><tr><td>製作者</td><td>らいき</td></tr><tr><td>プログラム</td><td>プログラムの作成に AI（Claude、Anthropic社）を使用</td></tr><tr><td>BGM</td><td>Deep Exploration　written by 秦暁</td></tr><tr><td>効果音</td><td><a href="https://soundeffect-lab.info/" target="_blank" rel="noopener">効果音ラボ</a></td></tr></table>
  <h3 class="sec">参考文献</h3><p class="mute" style="font-size:12px;margin:0 0 6px">ゲームの説明や学びの文のもとにした文献。▶を押すと開く。</p>
@@ -1975,7 +1939,7 @@ function end(){
  <div id="rankbox"><p class="mute" style="margin-top:14px">ランキングを読み込んでいます…</p></div>
  <details style="margin-top:10px"><summary>得点の内訳</summary><table>${rows}${a.length?`<tr><td>大型化ボーナス（生き残った大型化の種の個体数1につき${BIGPT}点）</td><td class="n">+${f.big}</td></tr><tr><td>完全変態ボーナス（生き残った完全変態の種 1種につき${METAPT}点）</td><td class="n">+${f.meta}</td></tr><tr><td>武器形質ボーナス（個体数4以上の武器形質の種 1種につき${WEAPPT}点）</td><td class="n">+${f.weap}</td></tr><tr><td>警告色ボーナス（警告色の種が2種で${WARNPT}点・3種で${WARNPT3}点。いま ${nOf('warn')}種）</td><td class="n">+${f.warn}</td></tr>${f.sym?`<tr><td>共生菌ボーナス（共生菌1枚につき2点）</td><td class="n">+${f.sym}</td></tr>`:''}${S.rt?`<tr><td>研究テーマ（${rtThemes().filter(t=>S.rt.done[t.id]).map(t=>esc(t.n)).join('・')||'達成なし'}）</td><td class="n">+${f.rt}</td></tr>`:''}`:''}<tr><td><b>${a.length?'合計':'累計'}</b></td><td class="n"><b>${a.length?tot:c}</b></td></tr></table></details>
  ${a.length?'':'<p>地球の歴史でも、これまでに現れた種の大半は絶滅したと考えられている。</p>'}
- <p>時代の環境、生命史、遺伝学、進化発生学など、どれか一つだけでは進化を理解することはできない。プレイ中の「学びの記録」も読み返してみよう。</p>
+ <p>時代の環境、生命史、生態、発生学など、どれか一つだけでは進化を理解することはできない。プレイ中の「学びの記録」も読み返してみよう。</p>
  <div class="row" style="margin-top:12px"><button class="pri" id="again">もう一度あそぶ</button><button id="closeres">とじる（記録を見返す）</button></div>`;
  $('#modal').classList.add('show');
  $('#again').onclick=()=>{$('#modal').classList.remove('show');newGame(false);render();startPopup(()=>{$('#modal').classList.remove('show');S.waitStart=false;render();const f=S.onStart;S.onStart=null;if(f)f();});playBgm();};
